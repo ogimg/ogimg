@@ -1,25 +1,26 @@
-import { ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { ArrowLeft } from "lucide-react"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { SidePanel } from "@/components/layouts/SidePanel"
 
 export default function EditorPage() {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-white font-sans dark:bg-black">
-      <main className="flex flex-col items-center justify-center w-full h-full px-4 py-8">
-        <div className="flex flex-col items-center gap-6 text-center">
-          <h1 className="max-w-md text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            Editor page is cooking!!! <br />
-            it's coming soon.
-          </h1>
+    <div className="flex h-screen w-screen flex-col bg-white font-sans dark:bg-black">
+      <header className="flex items-center justify-between border-b border-border px-4 py-2">
+        <div className="text-sm font-medium text-black dark:text-zinc-50">Editor</div>
+        <Button asChild size="sm" className="rounded-full">
+          <Link href="/" className="flex items-center gap-2">
+            <ArrowLeft className="h-4 w-4" />
+            Go Back to Home
+          </Link>
+        </Button>
+      </header>
 
-          <Button asChild size="lg" className="rounded-full">
-            <Link href="/" className="flex items-center gap-2">
-              <ArrowLeft className="h-4 w-4" />
-              Go Back to Home
-            </Link>
-          </Button>
-        </div>
+      <main className="flex-1 overflow-hidden">
+        <SidePanel className="h-full w-full" />
       </main>
+
+      <div className="h-4" />
     </div>
   )
 }
