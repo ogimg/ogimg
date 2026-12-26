@@ -1,0 +1,211 @@
+import { getAsset, loadAssets } from '../editor/assets'
+import { readableInk } from '../editor/color'
+import type {
+  Design,
+  DrawLayer,
+  Layer,
+  RedactLayer,
+  ShapeLayer,
+  StepLayer,
+} from '../editor/types'
+import { fontFamily } from '../fonts'
+import { drawBackdrop, drawLight } from './backdrop'
+import { drawImageLayer } from './image'
+import { drawMark } from './marks'
+import { blurSurface, type Context, createSurface, shrink } from './surface'
+import { drawText, fitDesign, loadFonts } from './text'
+
+function drawShape(ctx: Context, layer: ShapeLayer) {
+  const { width, height, shape, strokeWidth } = layer
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  if (layer.dashed) ctx.setLineDash([strokeWidth * 0.1, strokeWidth * 2.2])
+  ctx.lineWidth = strokeWidth
+  ctx.strokeStyle = layer.stroke || 'transparent'
+
+  if (shape === 'line' || shape === 'arrow') {
+    const head = Math.min(width * 0.5, strokeWidth * 3.4)
+    const end = width / 2 - strokeWidth / 2
+    ctx.beginPath()
+    ctx.moveTo(-width / 2 + strokeWidth / 2, 0)
+    ctx.lineTo(end, 0)
+    ctx.stroke()
+    if (shape === 'arrow') {
+      ctx.setLineDash([])
+      ctx.beginPath()
+      ctx.moveTo(end - head, -head * 0.82)
+      ctx.lineTo(end, 0)
+      ctx.lineTo(end - head, head * 0.82)
+      ctx.stroke()
+    }
+    return
+  }
+
+  const inset = layer.stroke ? strokeWidth / 2 : 0
+  const w = Math.max(1, width - inset * 2)
+  const h = Math.max(1, height - inset * 2)
+  ctx.beginPath()
+  if (shape === 'ellipse') ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2)
+  else ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(layer.radius, w / 2, h / 2))
+  if (layer.fill) {
+    ctx.fillStyle = layer.fill
+    ctx.fill()
+  }
+  if (layer.stroke && strokeWidth) ctx.stroke()
+}
+
+function drawStroke(ctx: Context, layer: DrawLayer) {
+  const points = layer.points.map(({ x, y }) => ({
+    x: (x - 0.5) * layer.width,
+    y: (y - 0.5) * layer.height,
+  }))
+  if (!points.length) return
+  ctx.strokeStyle = layer.color
+  ctx.lineWidth = layer.strokeWidth
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  if (layer.highlighter) {
+    ctx.globalAlpha *= 0.55
+    ctx.globalCompositeOperation = 'multiply'
+  }
+  ctx.beginPath()
+  ctx.moveTo(points[0].x, points[0].y)
+  // Curving through midpoints smooths the raw pointer samples.
+  for (let i = 1; i < points.length - 1; i++) {
+    const next = points[i + 1]
+    ctx.quadraticCurveTo(
+      points[i].x,
+      points[i].y,
+      (points[i].x + next.x) / 2,
+      (points[i].y + next.y) / 2,
+    )
+  }
+  const last = points[points.length - 1]
+  ctx.lineTo(last.x + 0.01, last.y)
+  ctx.stroke()
+}
+
+function drawStep(ctx: Context, { width, value, color }: StepLayer) {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.arc(0, 0, width / 2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = readableInk(color)
+  ctx.lineWidth = width * 0.05
+  ctx.beginPath()
+  ctx.arc(0, 0, width * 0.42, 0, Math.PI * 2)
+  ctx.globalAlpha *= 0.35
+  ctx.stroke()
+  ctx.globalAlpha /= 0.35
+  ctx.fillStyle = readableInk(color)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
+  ctx.font = `650 ${width * (value > 9 ? 0.42 : 0.5)}px ${fontFamily('host')}`
+  ctx.fillText(String(value), 0, width * 0.03)
+}
+
+/** Hides whatever has already been painted underneath. */
+function drawRedact(ctx: Context, layer: RedactLayer, scale: number) {
+  const { width, height, amount } = layer
+  const { canvas, ctx: copy } = createSurface(width * scale, height * scale)
+  copy.translate(canvas.width / 2, canvas.height / 2)
+  copy.rotate((-layer.rotation * Math.PI) / 180)
+  copy.translate(-layer.x * scale, -layer.y * scale)
+  copy.drawImage(ctx.canvas, 0, 0)
+  ctx.beginPath()
+  ctx.roundRect(
+    -width / 2,
+    -height / 2,
+    width,
+    height,
+    Math.min(layer.radius, width / 2, height / 2),
+  )
+  ctx.clip()
+  if (layer.mode === 'pixelate') {
+    ctx.imageSmoothingEnabled = false
+    const cells = shrink(canvas, width / amount, height / amount)
+    ctx.drawImage(cells, -width / 2, -height / 2, width, height)
+    ctx.imageSmoothingEnabled = true
+    return
+  }
+  ctx.drawImage(
+    blurSurface(canvas, amount * scale),
+    -width / 2,
+    -height / 2,
+    width,
+    height,
+  )
+}
+
+function drawLayer(ctx: Context, layer: Layer, scale: number) {
+  ctx.save()
+  ctx.translate(layer.x, layer.y)
+  ctx.rotate((layer.rotation * Math.PI) / 180)
+  ctx.globalAlpha = layer.opacity / 100
+  switch (layer.type) {
+    case 'text':
+      drawText(ctx, layer)
+      break
+    case 'image': {
+      const image = getAsset(layer.asset)
+      if (image) drawImageLayer(ctx, layer, image, scale)
+      break
+    }
+    case 'shape':
+      drawShape(ctx, layer)
+      break
+    case 'draw':
+      drawStroke(ctx, layer)
+      break
+    case 'mark':
+      drawMark(ctx, layer.mark, layer.width, layer.height, layer.color)
+      break
+    case 'step':
+      drawStep(ctx, layer)
+      break
+    case 'redact':
+      drawRedact(ctx, layer, scale)
+      break
+  }
+  ctx.restore()
+}
+
+type RenderOptions = {
+  /** Raster pixels per canvas pixel. */
+  scale?: number
+  /** A layer to leave out, for example while its text is being edited. */
+  skip?: string | null
+}
+
+/** Paints a design. The same code draws thumbnails, the canvas and exports. */
+export function renderDesign(
+  ctx: Context,
+  design: Design,
+  { scale = 1, skip = null }: RenderOptions = {},
+) {
+  const { width, height, backdrop } = design
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  ctx.scale(scale, scale)
+  drawBackdrop(ctx, backdrop, width, height, scale)
+  for (const layer of design.layers) {
+    if (layer.hidden || layer.id === skip) continue
+    drawLayer(ctx, layer, scale)
+  }
+  drawLight(ctx, backdrop, width, height)
+}
+
+/** Loads the fonts and images a design needs, then measures its text. */
+export async function prepareDesign(design: Design): Promise<Design> {
+  await Promise.all([
+    loadFonts(design),
+    loadAssets([
+      design.backdrop.kind === 'image' ? design.backdrop.asset : '',
+      ...design.layers.map((layer) =>
+        layer.type === 'image' ? layer.asset : '',
+      ),
+    ]),
+  ])
+  return fitDesign(design)
+}

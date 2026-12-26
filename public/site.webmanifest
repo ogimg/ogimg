@@ -1,17 +1,17 @@
 {
   "name": "ogimg – Open Graph Image Generator",
   "short_name": "ogimg",
-  "description": "Design and export Open Graph images in your browser.",
+  "description": "Design Open Graph images in your browser. Free and open source.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fcfcfb",
-  "theme_color": "#2d55ef",
+  "background_color": "#fbfbfc",
+  "theme_color": "#0a0a0b",
   "categories": ["productivity", "utilities", "developer tools"],
   "icons": [
     {
       "src": "/favicon.png",
-      "sizes": "512x512",
+      "sizes": "750x750",
       "type": "image/png",
       "purpose": "any"
     },
@@ -22,16 +22,25 @@
       "purpose": "any"
     }
   ],
+  "screenshots": [
+    {
+      "src": "/ogimg-editor.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "The ogimg editor"
+    }
+  ],
   "shortcuts": [
     {
-      "name": "Create OG Image",
-      "short_name": "Create",
-      "description": "Start creating a new Open Graph image",
+      "name": "Open the editor",
+      "short_name": "Editor",
+      "description": "Start a new Open Graph image",
       "url": "/editor",
       "icons": [
         {
           "src": "/favicon.png",
-          "sizes": "512x512",
+          "sizes": "750x750",
           "type": "image/png"
         }
       ]

@@ -1,33 +1,44 @@
 # ogimg
 
-Design Open Graph images for link previews in your browser. The editor is free and open source, with light and dark themes, optional sound effects, and watermark-free exports.
+Design Open Graph images on a real canvas, right in your browser. Free, open source, no account and no watermark.
 
-[Browse templates](https://ogimg.art/#templates) · [Open the editor](https://ogimg.art/editor)
+[Open the editor](https://ogimg.art/editor) · [Browse templates](https://ogimg.art/#templates)
 
-## Make a link preview
+![The ogimg editor with a framed screenshot selected](public/ogimg-editor.png)
 
-1. Choose a template and try an accent color on the homepage. Select **Start designing** to carry both into the editor. You can also start with **Blank canvas**.
-2. Pick a canvas size. The default **Open Graph** preset is 1200 × 630 pixels.
-3. In **Text**, edit the title, subtitle, and footer. Choose a typeface and upload a logo. Drag on the canvas to position the text, or double-click to edit the title.
-4. Choose a **Backdrop** such as a dither pattern, gradient, or photo. Drop or paste a screenshot onto the canvas. In **Image**, choose **Side by side** or **Stacked** and adjust the frame, shadow, and tilt.
-5. Check the crop in **Preview** for LinkedIn, X, and Slack. In **Export**, download PNG, JPEG, or WebP at 1× or 2×, or copy a PNG to the clipboard.
+## What it does
 
-To publish the image, upload the export to your site. Enter its public URL in **Preview**, choose **Copy og:image tag**, and paste the tag into your page’s `<head>`.
+- **Layers.** Add any number of text, image, shape, arrow, drawing, icon and numbered step layers. Drag, resize and rotate them on the canvas, with snapping and multi-select.
+- **Print effects.** Turn photos and eight generated scenes into dither, scan, halftone or ASCII, in the ink and paper you choose.
+- **Frames and tilt.** Put screenshots in a macOS, Safari, Windows, glass, card, stack, fan or phone frame, and tilt them in 3D.
+- **Backdrops.** Prints, mesh gradients, solids and photos, plus backdrops built from your screenshot's own colors.
+- **Redaction.** Blur or pixelate part of a screenshot.
+- **Preview.** See the link as X, LinkedIn, Slack, Discord and Messages show it, then copy finished tags for HTML or Next.js.
+- **Export.** PNG, JPEG or WebP at 1×, 2× or 3×, or copy straight to the clipboard.
 
-The editor saves your latest draft and uploaded images in this browser. Use **Open editor** to resume it. Export a copy before clearing site data or switching devices.
+Designs save in your browser. Images you add are never uploaded.
 
-## Editor shortcuts
+## Shortcuts
 
-| Action         | macOS     | Windows and Linux |
-| -------------- | --------- | ----------------- |
-| Undo           | ⌘ Z       | Ctrl Z            |
-| Redo           | ⌘ Shift Z | Ctrl Shift Z      |
-| Paste an image | ⌘ V       | Ctrl V            |
-| Open export    | ⌘ E       | Ctrl E            |
+| Keys | Action |
+| --- | --- |
+| V, H | Select, pan |
+| T, I | Text, image |
+| R, O, L, A | Rectangle, ellipse, line, arrow |
+| P, M | Pen, highlighter |
+| N, B | Numbered step, blur or pixelate |
+| ⌘ Z, ⇧ ⌘ Z | Undo, redo |
+| ⌘ C, ⌘ V, ⌘ D | Copy, paste, duplicate |
+| ⌘ ], ⌘ [ | Bring forward, send backward. Add ⇧ for front and back |
+| ⌘ 0, ⌘ 1 | Fit canvas, actual size |
+| ⌘ E | Export |
+| Arrows | Nudge by 1px. Add ⇧ for 10px |
+
+While dragging, hold ⇧ to stay on one axis, ⌥ to drag a copy, and ⌘ to turn off snapping. On Windows and Linux, use Ctrl for ⌘ and Alt for ⌥.
 
 ## Run locally
 
-Use Node.js 24 and npm to match CI.
+Use Node.js 24 to match CI.
 
 ```bash
 git clone https://github.com/ogimg/ogimg.git
@@ -36,36 +47,54 @@ npm ci
 npm run dev
 ```
 
-Open the [homepage](http://localhost:3000) or go straight to the [editor](http://localhost:3000/editor). To run a production build locally, run `npm run build` followed by `npm start`.
+Open [localhost:3000](http://localhost:3000), or go straight to [the editor](http://localhost:3000/editor).
 
 ## Project structure
 
-The app uses Next.js 16, React 19, TypeScript, and Tailwind CSS.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, Radix and Zustand.
 
-- `app/` contains routes, metadata, and shared styles.
-- `components/landing/` contains the interactive showcase and template gallery.
-- `components/editor/` contains the canvas, controls, preview, and export dialogs.
-- `lib/editor/` contains templates, canvas rendering, edit history, and draft storage.
+```
+app/                  Routes, metadata and design tokens
+components/
+  ui/                 Button, dialog, popover, menu and other primitives
+  fields/             Sliders, tiles, pads and color controls
+  editor/             The editor: stage, dock, panels, inspector, dialogs
+  landing/            Homepage sections
+  layout/             Navbar, footer and hairlines
+  dither/, motion/    Hero shader and entrance effects
+lib/
+  editor/             Document model, store, history, geometry, templates
+  render/             Canvas renderer: text, images, frames, scenes, effects
+assets/fonts/         Self-hosted fonts
+tests/                Unit tests for lib/
+```
 
-See [DESIGN.md](DESIGN.md) for the visual system. Run `npm test` to check template colors and screenshot layouts.
+One renderer draws thumbnails, the live canvas and exports, so what you see is what you download. [DESIGN.md](DESIGN.md) covers the visual system.
+
+### Add a template
+
+Add an entry to `lib/editor/templates.ts`. Text is placed by its aligned edge and top, in canvas pixels. `npm test` checks that ids are unique and every image exists.
+
+### Add a scene
+
+A scene is a function in `lib/render/scenes.ts` that returns ink density for a point. Give it a name in `sceneNames` and it appears in the editor.
 
 ## Contributing
 
-Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). For bugs or feature requests, check the [issue tracker](https://github.com/ogimg/ogimg/issues).
-
-Open pull requests against `staging`. Run the same checks as CI before submitting changes.
+Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). Open pull requests against `staging`, and run the checks first:
 
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
-Use `npm run lint:fix` for Biome’s automatic fixes and `npm run format` for formatting. Release PRs promote `staging` into `main` with a merge commit.
+`npm run lint:fix` applies automatic fixes.
 
 ## License and credits
 
-ogimg is licensed under the [Apache License 2.0](LICENSE).
+ogimg is licensed under the [Apache License 2.0](LICENSE). Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md).
 
 Built by [Megh Bari](https://github.com/megh-bari) · [@meghtrix](https://x.com/meghtrix) · [@ogimg_art](https://x.com/ogimg_art) · [Sponsor](https://github.com/sponsors/megh-bari)
 

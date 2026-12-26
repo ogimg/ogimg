@@ -1,72 +1,92 @@
 ---
-version: alpha
+version: 2
 name: ogimg
-description: A browser editor for Open Graph images and link previews.
+description: A browser studio for Open Graph images.
 colors:
-  background: "#fcfcfb"
-  foreground: "#171719"
-  card: "#ffffff"
-  muted: "#f2f2f2"
-  muted-foreground: "#66676e"
-  border: "#e5e5e6"
-  primary: "#1a1a1c"
-  primary-foreground: "#ffffff"
-  brand: "#2d55ef"
-  workspace: "#f5f5f6"
-  dots: "#d8d9df"
+  background: "#fbfbfc"
+  workbench: "#f0f0f3"
+  panel: "#ffffff"
+  tile: "#f3f3f6"
+  tile-strong: "#e8e8ed"
+  foreground: "#0b0b0d"
+  muted-foreground: "#62626c"
+  faint: "#9c9ca6"
+  hairline: "#e4e4e9"
+  primary: "#0b0b0d"
+  ink: "#2440ff"
+  danger: "#d3281a"
 typography:
-  sans:
-    fontFamily: Inter
-  editorial:
-    fontFamily: Instrument Serif
   display:
-    fontFamily: Space Grotesk
+    fontFamily: Host Grotesk
+  sans:
+    fontFamily: Geist
   mono:
     fontFamily: Geist Mono
 ---
 
-## Overview
+## Idea
 
-ogimg lets people try a design, customize it and export a link preview. The artwork carries the color and texture. Keep the surrounding controls compact and neutral so the exported image stays easy to judge.
+ogimg prints pictures. Its mark is a ring with a rounded square cut out, and its texture is ordered dither. The hero is that ring, lit as a solid and printed in dots, with the headline sitting in the hole. Everything around the print stays quiet, neutral and rounded.
 
-## Colors
+## Color
 
-Use brand blue for focus rings and selection. Give the main action a solid, high-contrast fill. Keep secondary actions on the card surface with a thin border. Draw the workspace dots outside the artwork.
+The interface is black, white and grey. **Ink** is the only accent. It marks selection, focus and printed art, and nothing else. The main action uses `primary`, never ink.
 
-## Themes
+On the homepage, picking a swatch under the canvas changes `--ink`, so the hero, the card, the closing print and the focus rings all reprint together.
 
-Follow the system appearance until the visitor chooses a theme. Apply the choice to the interface and preserve the design's own colors in the gallery, canvas, social previews and downloads.
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| background | #fbfbfc | #0a0a0b | Page paper |
+| workbench | #f0f0f3 | #0a0a0b | Behind the editor panels |
+| panel | #ffffff | #151517 | Panels, menus, dialogs |
+| tile | #f3f3f6 | #202024 | Fields and choices inside a panel |
+| tile-strong | #e8e8ed | #2d2d33 | Hovered tile |
+| foreground | #0b0b0d | #f5f5f7 | Text |
+| muted-foreground | #62626c | #a2a2ac | Supporting text |
+| hairline | #e4e4e9 | #232328 | Rules |
+| ink | #2440ff | #8496ff | Selection, focus, print |
 
-| Role | Dark |
+Components use these names, never raw hex values. The exceptions are colors that belong to a design, such as swatches and window buttons.
+
+## Type
+
+Host Grotesk sets headings and the wordmark, in medium weight with tight tracking (-0.045em to -0.055em). Geist sets everything else. Numbers that change use tabular figures.
+
+## Shape
+
+Corners are concentric. A panel is 26px, and with 12px of padding the fields inside are 14px. Popovers are 22px and dialogs 28px. Depth comes from `shadow-panel` for resting surfaces and `shadow-float` for anything above them.
+
+## Hairlines
+
+`Rails` draws two vertical lines that carry the page. `Hairline` crosses them and leaves a small node at each meeting point. `PageSection` puts a hairline above a section and sets its spacing. Use these three, not one-off borders.
+
+## Fields
+
+Every setting is one of the components in `components/fields`:
+
+- `SliderField`: the whole bar is the control. Drag it, type over the number, or double-click to reset.
+- `Segmented`: two to six options, with a thumb that slides.
+- `Tile`: a choice you can recognize from a picture.
+- `PadField`: two related values on one surface, used for 3D tilt.
+- `ColorField`: a swatch that opens the picker.
+
+## Motion
+
+| Moment | Treatment |
 | --- | --- |
-| background | #111113 |
-| foreground | #f5f5f6 |
-| card | #1c1c1f |
-| muted | #28282c |
-| muted-foreground | #aaabb3 |
-| border | #343439 |
-| primary | #f4f4f5 |
-| primary-foreground | #161617 |
-| brand | #88a5ff |
-| workspace | #121214 |
-| dots | #333337 |
+| Page load | Content comes into focus once: blur, 14px rise, 900ms, 70ms stagger |
+| Scroll | `BlurIn` on a few large blocks. Never on every element |
+| Press | Scale to 0.97 in 160ms |
+| Menus and popovers | Scale from 0.97 at the trigger, 180ms in, 120ms out |
+| Theme | A circle opens from the button, 620ms |
+| Keyboard actions | No animation |
 
-## Typography
+Use `--ease-out` for entrances and `--ease-in-out` for movement on screen. Under reduced motion, movement becomes a short fade and the hero holds a still frame.
 
-Set the interface in Inter. Pair a tightly spaced heading with an italic serif second line on the homepage. In the artwork, let the chosen font shape the title and keep supporting copy in Inter. Wrap the title and scale the text block together when it exceeds the canvas.
+## Sound
 
-## Layout
+Sounds are short, quiet and synthesized in `lib/sound.ts`. They confirm an action the person took and never play on their own. Everything must make sense with sound off.
 
-Center the active example in the homepage carousel and leave part of each neighboring design visible. Place the color controls directly below the examples.
+## Writing
 
-In the editor, keep the canvas between template choices and a scrollable inspector. On narrow screens, move templates into a drawer and stack controls below the canvas. Keep the canvas aspect ratio independent of the available space.
-
-## Elevation & Depth
-
-Use a soft shadow to separate floating navigation and tools from the page. Separate adjacent panes with borders. Keep interface shadows outside the exported image.
-
-## Components
-
-Render template previews and exports with the same drawing logic. Show the selected template with a check and the chosen color with a ring. Provide accessible labels for icon buttons and visible keyboard focus.
-
-Use short ease-out transitions for presses and theme icons. Give carousel movement more time than a button press. Respect reduced motion, remember the mute setting and keep every action understandable with sound off.
+Plain verbs and sentence case. A button says what happens. An error says what went wrong and what to do next.

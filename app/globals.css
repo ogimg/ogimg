@@ -3,82 +3,104 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--muted);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--muted);
-  --color-accent-foreground: var(--foreground);
-  --color-border: var(--border);
-  --color-input: var(--border);
-  --color-ring: var(--brand);
-  --font-sans: var(--ui);
-  --font-mono: var(--mono);
-}
-
+/*
+ * Tokens are named by role. Components never use raw colors, so light and dark
+ * stay in step. See DESIGN.md for how each one is meant to be used.
+ */
 :root {
-  --background: #fcfcfb;
-  --foreground: #171719;
-  --card: #fff;
-  --muted: #f2f2f2;
-  --muted-foreground: #66676e;
-  --border: #e5e5e6;
-  --primary: #1a1a1c;
-  --primary-foreground: #fff;
-  --brand: #2d55ef;
-  --workspace: #f5f5f6;
-  --dots: #d8d9df;
-  --shadow: 0 1px 3px #0d152309, 0 5px 16px #0d152305;
-  --float: 0 1px 3px #0c19340d, 0 8px 30px #0c193410;
+  color-scheme: light;
+  --background: #fbfbfc;
+  --workbench: #f0f0f3;
+  --panel: #ffffff;
+  --tile: #f3f3f6;
+  --tile-strong: #e8e8ed;
+  --foreground: #0b0b0d;
+  --muted-foreground: #62626c;
+  --faint: #9c9ca6;
+  --hairline: #e4e4e9;
+  --primary: #0b0b0d;
+  --primary-foreground: #ffffff;
+  --ink: #2440ff;
+  --ink-soft: #e9ecff;
+  --danger: #d3281a;
+  --panel-shadow:
+    0 0 0 1px rgb(11 11 40 / 0.055), 0 1px 2px rgb(11 11 40 / 0.03),
+    0 12px 32px -18px rgb(11 11 40 / 0.14);
+  --float-shadow:
+    0 0 0 1px rgb(11 11 40 / 0.07), 0 2px 6px rgb(11 11 40 / 0.05),
+    0 24px 48px -20px rgb(11 11 40 / 0.26);
 }
 
 .dark {
-  --background: #111113;
-  --foreground: #f5f5f6;
-  --card: #1c1c1f;
-  --muted: #28282c;
-  --muted-foreground: #aaabb3;
-  --border: #343439;
-  --primary: #f4f4f5;
-  --primary-foreground: #161617;
-  --brand: #88a5ff;
-  --workspace: #121214;
-  --dots: #333337;
-  --shadow: 0 1px 3px #0002, 0 5px 16px #0001;
-  --float: 0 1px 3px #0003, 0 8px 30px #0003;
+  color-scheme: dark;
+  --background: #0a0a0b;
+  --workbench: #0a0a0b;
+  --panel: #151517;
+  --tile: #202024;
+  --tile-strong: #2d2d33;
+  --foreground: #f5f5f7;
+  --muted-foreground: #a2a2ac;
+  --faint: #6c6c76;
+  --hairline: #232328;
+  --primary: #f5f5f7;
+  --primary-foreground: #0b0b0d;
+  --ink: #8496ff;
+  --ink-soft: #1d2342;
+  --danger: #ff7a6b;
+  --panel-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.055), inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --float-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.085), inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 28px 56px -20px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-workbench: var(--workbench);
+  --color-panel: var(--panel);
+  --color-tile: var(--tile);
+  --color-tile-strong: var(--tile-strong);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-hairline: var(--hairline);
+  --color-border: var(--hairline);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-danger: var(--danger);
+  --color-ring: var(--ink);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-geist), ui-monospace, monospace;
+
+  --shadow-panel: var(--panel-shadow);
+  --shadow-float: var(--float-shadow);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --animate-accordion-down: accordion-down 0.24s var(--ease-out);
+  --animate-accordion-up: accordion-up 0.18s var(--ease-out);
 }
 
 @layer base {
   * {
-    border-color: var(--border);
+    border-color: var(--hairline);
   }
   html {
-    scroll-padding-top: 100px;
+    scroll-padding-top: 88px;
   }
   body {
-    color: var(--foreground);
     background: var(--background);
-  }
-  button,
-  a {
-    -webkit-tap-highlight-color: transparent;
-  }
-  button:not(:disabled),
-  select,
-  summary,
-  input[type="range"],
-  input[type="color"] {
-    cursor: pointer;
-  }
-  button:disabled {
-    opacity: 0.4;
-    cursor: default;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   h1,
   h2,
@@ -88,124 +110,105 @@
   p {
     text-wrap: pretty;
   }
+  button,
+  a,
+  label,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
   :focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 3px;
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
-  svg.lucide {
-    stroke-width: 1.8;
-    flex-shrink: 0;
+  ::selection {
+    background: var(--ink);
+    color: #fff;
   }
 }
 
-.brand,
-.preferences,
-.icon-btn,
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+/* Thin scrollbars inside panels. */
+@utility scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tile-strong) transparent;
 }
 
-.brand {
-  font-size: 26px;
-  line-height: 1;
-  letter-spacing: -0.065em;
-  font-weight: 710;
-  gap: 9px;
-  padding-bottom: 3px;
-}
-
-.brand img {
-  transition: transform 0.18s ease-out;
-}
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  color: var(--muted-foreground);
+/* Presses answer at once and settle quickly. */
+@utility pressable {
   transition:
-    transform 0.15s ease-out,
-    background-color 0.15s,
-    color 0.15s;
-}
-.icon-btn svg {
-  width: 18px;
-  height: 18px;
-}
-.action {
-  gap: 9px;
-  font-size: 14px;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-weight: 550;
-  padding: 0 16px;
-  min-height: 39px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: var(--shadow);
-  transition:
-    transform 0.16s ease-out,
-    background-color 0.16s,
-    border-color 0.16s;
-}
-.action.primary {
-  color: var(--primary-foreground);
-  border-color: var(--primary);
-  background: var(--primary);
-  box-shadow:
-    inset 0 1px 1px #ffffff38,
-    0 2px 4px #0001;
-}
-.action svg {
-  transition: transform 0.18s ease-out;
-}
-@media (hover: hover) {
-  .brand:hover img {
-    transform: rotate(-8deg);
-  }
-  .icon-btn:enabled:hover {
-    color: var(--foreground);
-    background: var(--muted);
-  }
-  .action:hover {
-    background: var(--muted);
-  }
-  .action.primary:hover {
-    background: color-mix(in srgb, var(--primary) 86%, var(--card));
-  }
-  a.action.primary:hover svg {
-    transform: translate(2px, -1px);
+    transform 160ms var(--ease-out),
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    opacity 140ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
 }
-.action:active,
-.icon-btn:enabled:active {
-  transform: scale(0.96);
+
+/*
+ * The page-load entrance: content comes into focus once. `--i` staggers it.
+ * It is CSS only, so it runs before React hydrates and never blocks reading.
+ */
+@utility focus-in {
+  animation: focus-in 900ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
+
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(14px);
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* The theme change opens as a circle from the button that was pressed. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
-  .preferences svg {
-    animation: reveal 0.18s ease-out;
-  }
 }
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(3px) scale(0.94);
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    /* biome-ignore lint/complexity/noImportantStyles: A motion preference overrides component animation. */
-    animation-duration: 0s !important;
-    /* biome-ignore lint/complexity/noImportantStyles: Honor reduced motion across CSS modules. */
-    transition-duration: 0s !important;
+  .focus-in {
+    animation: fade-only 200ms ease both;
+  }
+  @keyframes fade-only {
+    from {
+      opacity: 0;
+    }
   }
 }

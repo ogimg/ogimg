@@ -2,43 +2,87 @@
 
 import { Moon, Sun, Volume2, VolumeX } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { useEffect, useState } from 'react'
-import { playSound, setSound, soundEnabled } from '@/lib/sound'
+import { type MouseEvent, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
+import { Button } from '@/components/ui/button'
+import { Tooltip } from '@/components/ui/tooltip'
+import { isMuted, playSound, setMuted, subscribeMuted } from '@/lib/sound'
 
-export function Preferences() {
-  const { resolvedTheme, setTheme } = useTheme()
-  const [enabled, setEnabled] = useState(true)
-  useEffect(() => setEnabled(soundEnabled()), [])
-  const soundLabel = enabled ? 'Mute sounds' : 'Enable sounds'
-
+export function SoundToggle() {
+  const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false)
+  const label = muted ? 'Turn sounds on' : 'Turn sounds off'
   return (
-    <div className="preferences">
-      <button
-        type="button"
-        className="icon-btn"
-        title={soundLabel}
-        aria-label={soundLabel}
+    <Tooltip label={label} side="bottom">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={label}
         onClick={() => {
-          setSound(!enabled)
-          setEnabled(!enabled)
-          playSound('select')
+          setMuted(!muted)
+          playSound('toggle')
         }}
       >
-        {enabled ? <Volume2 /> : <VolumeX />}
-      </button>
-      <button
-        type="button"
-        className="icon-btn"
-        title="Toggle theme"
-        aria-label="Toggle theme"
-        onClick={() => {
-          playSound('theme')
-          setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
-        }}
+        {muted ? <VolumeX /> : <Volume2 />}
+      </Button>
+    </Tooltip>
+  )
+}
+
+export function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme()
+
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    const next = resolvedTheme === 'dark' ? 'light' : 'dark'
+    playSound('theme')
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    if (!document.startViewTransition || reduced) {
+      setTheme(next)
+      return
+    }
+    const box = event.currentTarget.getBoundingClientRect()
+    const x = box.left + box.width / 2
+    const y = box.top + box.height / 2
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    )
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(next))
+      // next-themes writes the class in an effect. Set it now for the snapshot.
+      document.documentElement.classList.toggle('dark', next === 'dark')
+    })
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${radius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 620,
+            easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+      })
+      .catch(() => {})
+  }
+
+  return (
+    <Tooltip label="Switch theme" side="bottom">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Switch theme"
+        onClick={toggle}
       >
         <Sun className="dark:hidden" />
         <Moon className="hidden dark:block" />
-      </button>
-    </div>
+      </Button>
+    </Tooltip>
   )
 }
