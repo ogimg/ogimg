@@ -16,7 +16,7 @@ export function BorderDemo() {
   const pending = useRef(0)
   const design = useMemo(() => {
     const picture = createImage({
-      ...samples.board,
+      ...samples.editor,
       id: 'picture',
       x: 450,
       y: 370,

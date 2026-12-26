@@ -3,11 +3,11 @@
 import { useMemo, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { Segmented, SliderField } from '@/components/fields'
+import { useInk } from '@/components/theme/ink'
 import { createDesign, defaultBackdrop, noEffect } from '@/lib/editor/create'
 import { effectNames } from '@/lib/editor/presets'
 import { samples } from '@/lib/editor/samples'
 import type { EffectKind } from '@/lib/editor/types'
-import { useInk } from '../ink'
 
 const effects: EffectKind[] = ['dither', 'diffuse', 'halftone', 'ascii']
 

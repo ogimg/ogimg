@@ -168,8 +168,8 @@ export const defaultBackdrop: Backdrop = {
   kind: 'solid',
   color: '#ffffff',
   gradient: { type: 'linear', angle: 135, stops: ['#c7d2ff', '#ffd9c7'] },
-  craft: 'paper',
-  craftDepth: 60,
+  wallpaper: 'drape',
+  depth: 60,
   scene: 'clouds',
   density: 60,
   zoom: 100,
@@ -234,11 +234,8 @@ export const isBlank = ({ layers, backdrop }: Design) =>
 /** The color a new text or icon layer should use to stay legible. */
 export function backdropPaper(backdrop: Backdrop) {
   if (backdrop.kind === 'scene') return backdrop.effect.paper || '#ffffff'
-  if (backdrop.kind === 'gradient') return backdrop.gradient.stops[0]
-  if (backdrop.kind === 'craft') {
-    const { stops } = backdrop.gradient
-    return stops[Math.floor(stops.length / 2)]
-  }
+  if (backdrop.kind === 'gradient' || backdrop.kind === 'wallpaper')
+    return backdrop.gradient.stops[0]
   if (backdrop.kind === 'image') return '#17171a'
   return backdrop.kind === 'solid' ? backdrop.color : '#ffffff'
 }

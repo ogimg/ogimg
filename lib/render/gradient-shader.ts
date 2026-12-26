@@ -1,7 +1,8 @@
-import type { GradientType } from '../editor/types'
+import type { GradientType, WallpaperId } from '../editor/types'
+import { wallpaperKit, wallpaperShaders } from './wallpaper-shader'
 
 /**
- * One fragment shader per gradient style. Colors arrive in OKLab, are mixed
+ * One fragment shader per gradient style and per wallpaper. Colors arrive in OKLab, are mixed
  * there, and become sRGB at the very end. Distances are measured in artboard
  * pixels, so a 3x export is the preview with more detail, not another picture.
  *
@@ -246,5 +247,11 @@ void main() {
 }
 `
 
-export const fragmentShader = (type: GradientType) =>
-  prelude + styles[type] + finish
+export type ShaderId = GradientType | WallpaperId
+
+const isWallpaper = (id: ShaderId): id is WallpaperId => id in wallpaperShaders
+
+export const fragmentShader = (id: ShaderId) =>
+  prelude +
+  (isWallpaper(id) ? wallpaperKit + wallpaperShaders[id] : styles[id]) +
+  finish

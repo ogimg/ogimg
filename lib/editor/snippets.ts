@@ -21,7 +21,7 @@ export function htmlTags(meta: LinkMeta) {
     `<meta property="${name}" content="${escapeHtml(String(value))}" />`
   return [
     property('og:title', meta.title),
-    property('og:description', meta.description),
+    ...(meta.description ? [property('og:description', meta.description)] : []),
     property('og:url', meta.url),
     property('og:type', 'website'),
     property('og:image', meta.image),
@@ -38,8 +38,9 @@ export function nextMetadata(meta: LinkMeta) {
   return `import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: ${quote(meta.title)},
-  description: ${quote(meta.description)},
+  title: ${quote(meta.title)},${
+    meta.description && `\n  description: ${quote(meta.description)},`
+  }
   openGraph: {
     url: ${quote(meta.url)},
     images: [

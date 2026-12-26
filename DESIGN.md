@@ -41,7 +41,7 @@ On the homepage, picking a swatch under the canvas changes `--ink`, so the hero,
 | background | #fbfbfc | #0a0a0b | Page paper |
 | workbench | #f0f0f3 | #0a0a0b | Behind the editor panels |
 | panel | #ffffff | #151517 | Cards, menus, dialogs |
-| board | #ebebef | #101012 | The dotted table under the canvas |
+| board | #ebebef | #101012 | The sheet under the canvas |
 | tile | #f3f3f6 | #202024 | Fields and choices inside a panel |
 | tile-strong | #e8e8ed | #2d2d33 | Hovered tile |
 | foreground | #0b0b0d | #f5f5f7 | Text |
@@ -58,6 +58,10 @@ Host Grotesk sets headings and the wordmark, in medium weight with tight trackin
 ## Shape
 
 Corners are concentric. A card is 24px, and with 12px of padding the fields inside are 14px. Popovers are 22px and dialogs 28px. Depth comes from `shadow-panel` for resting surfaces and `shadow-float` for anything above them. The stage goes the other way: `stage-well` sinks it below the cards, and the canvas lies on it with `shadow-board`.
+
+## Drafting paper
+
+`sheet` is a 24px grid with a cross at every fourth line. It means "nothing here yet, or work in progress", so it lies under the canvas, on an empty canvas, behind the link preview, on empty states and under the logos on the brand page. One cross is always in the middle. Two sheets with the same middle line up, which is why the grid runs on from the table through an empty canvas.
 
 ## The editor
 
@@ -87,15 +91,19 @@ Looks live in the left panel, under the two pictures a site can start from: its 
 
 The whole page is one long sheet that scrolls. Pressing it picks the section underneath, and dragging frames any other part. Everything outside the frame is dimmed. The list beside it does the same from the keyboard. A cut from the sheet is used at once, and a sharper photo takes its place when it arrives, so nobody waits.
 
-## Crafts
+## Wallpapers
 
-Backgrounds in the Craft set look made by hand: paper, thread, beads and ink. Each has one light, from the top left, and one idea. They are drawn in code from two to eight colors, so any palette works. Do not trace another tool's backgrounds or use stock pictures.
+A wallpaper is a surface with light on it: cloth, sand, glass, sky. Each has one idea and one light, and leaves a calm area for words. It is a shader that reads two to eight colors as a ramp, so any palette works, and it looks the same at every export size. Do not trace another tool's backgrounds or use stock pictures.
+
+## Showing ogimg
+
+The landing page explains ogimg with ogimg: its own link, its own words, a picture of its own editor (`components/landing/own.ts`). No made-up customers, reviews or numbers. Placeholder words in a component say what belongs there, such as "Their name".
 
 ## Pictures
 
 A picture sits in a glass border: a see-through rim that lets the backdrop's color in, with corners concentric to the picture inside. It may run off the right and bottom edges, so the part worth reading is larger. No window bars and no devices. They add detail that says nothing about the picture.
 
-Template artwork is drawn from parts of an interface, such as a dial, a switch or a few keys, large enough to read at thumbnail size. Never use a shrunken screenshot of an app.
+The landing page may show ogimg's own editor. Template artwork is drawn from parts of an interface, such as a dial, a switch or a few keys, large enough to read at thumbnail size. Never use a shrunken screenshot of an app.
 
 ## Hairlines
 
@@ -107,7 +115,7 @@ Every setting is one of the components in `components/fields`:
 
 - `Card`: a group of settings that opens and closes, with a summary for when it is closed.
 - `SliderField`: the whole bar is the control. Drag it, type over the number, or double-click to reset.
-- `Segmented`: two to six options, with a thumb that slides.
+- `Segmented`: two to six options, with a thumb that slides. On a grey surface use `raised`, which has a white track.
 - `Tile`: a choice you can recognize from a picture. `TileGrid` shows the first few and offers the rest.
 - `NumberField`: an exact size in pixels, with one letter as its label.
 - `PadField`: two related values on one surface, used for 3D tilt.
@@ -129,6 +137,8 @@ Every setting is one of the components in `components/fields`:
 | New colors, new layout | The icon turns half a circle with every press |
 | Theme | A clean edge wipes across the page in 700ms. Dark comes down from the top, light comes up from the bottom |
 | Looks on the homepage | One dissolves into the next every 2.8s while in view, and stops as soon as the pointer enters |
+| Clouds in the hero | Below the headline the dots thin out, then turn pale, and end before the canvas does |
+| The keyboard | A key lights up in ink and sinks within one frame, and rises in 150ms. It types by itself until someone joins in |
 | Keyboard actions | No animation |
 
 Use `--ease-out` for entrances and `--ease-in-out` for movement on screen. Under reduced motion, movement becomes a short fade and the hero holds a still frame.

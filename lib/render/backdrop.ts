@@ -2,9 +2,8 @@ import { getAsset } from '../editor/assets'
 import { hexToRgb } from '../editor/color'
 import type { Backdrop } from '../editor/types'
 import { artworkAsset, drawArtwork, isArtwork } from './artwork'
-import { drawCraft } from './craft'
 import { drawField, drawTone, effectGrid, imageField } from './effects'
-import { drawGradient } from './gradient'
+import { drawGradient, drawWallpaper } from './gradient'
 import { smoothstep } from './noise'
 import { drawPattern } from './pattern'
 import { clearance, sampleScene } from './scenes'
@@ -205,20 +204,15 @@ export function drawBackdrop(
   const key = [width, height, scale, ready, JSON.stringify(look)].join('|')
   const raster = cache(key, () => {
     const { canvas, ctx: paint } = createSurface(width * scale, height * scale)
-    paint.scale(canvas.width / width, canvas.height / height)
+    const density = canvas.width / width
+    paint.scale(density, canvas.height / height)
     if (backdrop.kind === 'solid') {
       paint.fillStyle = backdrop.color
       paint.fillRect(0, 0, width, height)
     } else if (backdrop.kind === 'gradient') {
-      drawGradient(
-        paint,
-        backdrop.gradient,
-        width,
-        height,
-        canvas.width / width,
-      )
-    } else if (backdrop.kind === 'craft') {
-      drawCraft(paint, backdrop, width, height)
+      drawGradient(paint, backdrop.gradient, width, height, density)
+    } else if (backdrop.kind === 'wallpaper') {
+      drawWallpaper(paint, backdrop, width, height, density)
     } else if (backdrop.kind === 'image') {
       drawPhoto(paint, backdrop, width, height, scale)
       drawClearing(paint, backdrop.clear, backdrop.color, width, height)

@@ -215,20 +215,22 @@ export type ArtworkId =
 
 export type SceneId = FieldId | ArtworkId
 
-/** Backgrounds that look made by hand. See lib/render/craft. */
-export type CraftId =
-  | 'paper'
-  | 'ribbon'
-  | 'organ'
-  | 'overprint'
-  | 'pleats'
-  | 'stage'
-  | 'beads'
-  | 'quarry'
-  | 'weave'
-  | 'mosaic'
-  | 'arches'
-  | 'scales'
+/** Lit surfaces, each one a small shader. See lib/render/wallpaper-shader.ts. */
+export type WallpaperId =
+  | 'drape'
+  | 'aurora'
+  | 'horizon'
+  | 'eclipse'
+  | 'liquid'
+  | 'dunes'
+  | 'bloom'
+  | 'shafts'
+  | 'smoke'
+  | 'panes'
+  | 'haze'
+  | 'slats'
+  | 'contours'
+  | 'orb'
 
 export type PatternId =
   | 'none'
@@ -310,13 +312,13 @@ export type Gradient = {
 }
 
 export type Backdrop = {
-  kind: 'none' | 'solid' | 'gradient' | 'craft' | 'scene' | 'image'
+  kind: 'none' | 'solid' | 'gradient' | 'wallpaper' | 'scene' | 'image'
   color: string
-  /** A craft is made in the same colors as the gradient. */
+  /** A wallpaper is made in the same colors as the gradient. */
   gradient: Gradient
-  craft: CraftId
-  /** How strong its light and shade are, 0–100. */
-  craftDepth: number
+  wallpaper: WallpaperId
+  /** How strong the light on a wallpaper is, 0–100. */
+  depth: number
   scene: SceneId
   /** Overall density of the printed scene, 0–100. */
   density: number

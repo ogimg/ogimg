@@ -13,11 +13,14 @@ const colors: Record<TokenKind, string | undefined> = {
 export function CodeBlock({
   code,
   numbered,
+  wrap,
   className,
 }: {
   code: string
   /** Shows line numbers, which are left out of a selection. */
   numbered?: boolean
+  /** Breaks long lines instead of scrolling them. */
+  wrap?: boolean
   className?: string
 }) {
   const lines = useMemo(() => highlight(code), [code])
@@ -30,7 +33,12 @@ export function CodeBlock({
         className,
       )}
     >
-      <code className="grid w-max min-w-full">
+      <code
+        className={cn(
+          'grid min-w-full',
+          wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'w-max',
+        )}
+      >
         {lines.map((tokens, line) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a line is its position.
           <span key={line} className="flex min-h-[1lh]">

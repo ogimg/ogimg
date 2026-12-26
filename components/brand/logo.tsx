@@ -21,13 +21,22 @@ export function LogoMark({ className }: { className?: string }) {
   )
 }
 
+export const Wordmark = ({ className }: { className?: string }) => (
+  <span
+    className={cn(
+      'block font-display font-semibold text-[21px] leading-none tracking-[-0.045em]',
+      className,
+    )}
+  >
+    ogimg
+  </span>
+)
+
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn('flex items-center gap-2.5', className)}>
       <LogoMark className="size-6.5" />
-      <span className="font-display font-semibold text-[21px] leading-none tracking-[-0.045em]">
-        ogimg
-      </span>
+      <Wordmark />
     </span>
   )
 }

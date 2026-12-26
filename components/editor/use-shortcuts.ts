@@ -1,28 +1,7 @@
 import { useEffect } from 'react'
-import type { Tool } from '@/lib/editor/types'
+import { mixKeys, toolKeys } from '@/lib/editor/shortcuts'
 import { useEditorStore, useViewStore } from './context'
 import type { Commands } from './use-commands'
-
-const toolKeys: Record<string, Tool> = {
-  v: 'select',
-  h: 'hand',
-  t: 'text',
-  r: 'rect',
-  o: 'ellipse',
-  l: 'line',
-  a: 'arrow',
-  p: 'pen',
-  m: 'highlighter',
-  n: 'step',
-  b: 'redact',
-}
-
-/** With Shift held, these remix the backdrop. */
-const mixKeys: Record<string, 'colors' | 'layout' | 'all'> = {
-  c: 'colors',
-  l: 'layout',
-  r: 'all',
-}
 
 const arrows: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],

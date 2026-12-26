@@ -25,13 +25,7 @@ export const proofParts: Part[] = [
     build: ({ ink, quiet, accent }) => [
       title('98%', 0, 0, 220, ink, { tracking: -0.065, lineHeight: 0.95 }),
       box(4, 226, 96, 8, accent, { radius: 4, name: 'Rule' }),
-      words(
-        'of links get a second look\nwith a preview image',
-        4,
-        258,
-        32,
-        quiet,
-      ),
+      words('Say what the number\nis about', 4, 258, 32, quiet),
     ],
   },
   {
@@ -40,8 +34,8 @@ export const proofParts: Part[] = [
     group: 'Proof',
     build: ({ ink, quiet }) =>
       [
-        ['12k', 'stars'],
-        ['48', 'templates'],
+        ['14', 'wallpapers'],
+        ['38', 'fonts'],
         ['0', 'sign-ups'],
       ].flatMap(([value, label], i) => [
         ...(i
@@ -64,7 +58,7 @@ export const proofParts: Part[] = [
     build: ({ ink, quiet }) => [
       ...stars(24, 24, 48),
       row('4.9', 316, 25, 44, ink, { font: 'host', weight: 600 }),
-      row('from 2,310 reviews', 0, 84, 28, quiet),
+      row('where the score is from', 0, 84, 28, quiet),
     ],
   },
   {
@@ -72,7 +66,7 @@ export const proofParts: Part[] = [
     name: 'Faces',
     group: 'Proof',
     build: ({ ink, quiet, accent, card }) => {
-      const people = ['AK', 'LM', 'JO', 'SP', 'RV']
+      const people = ['A', 'B', 'C', 'D', 'E']
       const colors = family(accent)
       return [
         ...people.flatMap((initials, i) =>
@@ -81,8 +75,8 @@ export const proofParts: Part[] = [
             strokeWidth: 6,
           }),
         ),
-        row('Used by 2,400 teams', 404, 28, 34, ink, { weight: 600 }),
-        row('and one very patient cat', 404, 66, 26, quiet),
+        row('Who uses it', 404, 28, 34, ink, { weight: 600 }),
+        row('Add their initials', 404, 66, 26, quiet),
       ]
     },
   },
@@ -93,17 +87,13 @@ export const proofParts: Part[] = [
     build: (theme) => [
       surface(theme, 620, 340),
       ...stars(50, 58, 30),
-      title(
-        'I stopped opening a design\ntool for this.',
-        36,
-        92,
-        40,
-        theme.cardInk,
-        { weight: 500, lineHeight: 1.2 },
-      ),
-      ...face('TB', 70, 274, 68, theme.accent),
-      row('Tomás Bravo', 122, 258, 26, theme.cardInk, { weight: 600 }),
-      row('Solo developer', 122, 290, 22, theme.cardQuiet),
+      title('What someone said\nabout your work.', 36, 92, 40, theme.cardInk, {
+        weight: 500,
+        lineHeight: 1.2,
+      }),
+      ...face('A', 70, 274, 68, theme.accent),
+      row('Their name', 122, 258, 26, theme.cardInk, { weight: 600 }),
+      row('Where they work', 122, 290, 22, theme.cardQuiet),
     ],
   },
 ]

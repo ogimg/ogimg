@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { subscribeAssets } from '@/lib/editor/assets'
 import type { Design } from '@/lib/editor/types'
 import { prepareDesign, renderDesign } from '@/lib/render'
+import { paintSoon } from '@/lib/render/queue'
 import { cn } from '@/lib/utils'
 
 type DesignPreviewProps = {
@@ -24,6 +25,8 @@ export function DesignPreview({
   const canvas = useRef<HTMLCanvasElement>(null)
   const [visible, setVisible] = useState(false)
   const [painted, setPainted] = useState(false)
+  /** The first picture can wait its turn. A change is shown at once. */
+  const fresh = useRef(true)
 
   useEffect(() => {
     if (!canvas.current) return
@@ -43,6 +46,7 @@ export function DesignPreview({
     if (!visible) return
     let current = true
     let ready: Design | null = null
+    let cancel = () => {}
     function draw() {
       const ctx = canvas.current?.getContext('2d')
       if (!current || !ready || !canvas.current || !ctx) return
@@ -53,15 +57,19 @@ export function DesignPreview({
         canvas.current.height = height
       }
       renderDesign(ctx, ready, { scale })
+      fresh.current = false
       setPainted(true)
     }
     prepareDesign(design).then((next) => {
+      if (!current) return
       ready = next
-      draw()
+      if (fresh.current) cancel = paintSoon(draw)
+      else draw()
     })
     const stop = subscribeAssets(draw)
     return () => {
       current = false
+      cancel()
       stop()
     }
   }, [design, width, visible])

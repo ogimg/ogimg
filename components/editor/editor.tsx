@@ -180,7 +180,7 @@ function Workspace({ link }: { link: string }) {
             <div className="absolute inset-0">
               <Stage
                 inset={stageInset}
-                className="stage-well focus-in size-full rounded-[26px] [--i:1]"
+                className="stage-well focus-in size-full rounded-[26px] [--i:1] [--sheet-y:-6px]"
                 board={
                   <>
                     {blank && <BlankBoard />}
@@ -286,7 +286,7 @@ const Loading = () => (
     </div>
     <div className="flex min-h-0 flex-1 gap-3">
       <div className="w-[264px] rounded-[24px] bg-panel shadow-panel max-lg:hidden" />
-      <div className="stage-well relative flex-1 rounded-[26px]" />
+      <div className="stage-well relative flex-1 rounded-[26px] [--sheet-y:-6px]" />
       <div className="w-[304px] rounded-[24px] bg-panel shadow-panel max-lg:hidden" />
     </div>
   </main>

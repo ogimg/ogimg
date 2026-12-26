@@ -21,6 +21,7 @@ uniform float u_dark;
 uniform vec3 u_ink;
 uniform vec2 u_light;
 uniform vec3 u_ripple;
+uniform float u_fade;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 345.45));
@@ -110,8 +111,13 @@ void main() {
   float tone = q.y > 0.3 ? 0.0 : clouds(q);
   tone *= u_dark > 0.5 ? 1.0 : 0.88;
   tone = tone * u_reveal + wave * 0.24;
-  tone *= smoothstep(floorY + 0.01, floorY + 0.4, p.y);
 
-  float on = step(bayer8(cell) + 0.012, tone);
+  // Below the headline the print thins out, and the last dots turn pale, so
+  // the sky ends in the paper and not on a line.
+  float left = clamp((p.y - floorY) / u_fade, 0.0, 1.0);
+  tone *= smoothstep(0.0, 0.9, left);
+  float pale = smoothstep(0.04, 0.62, left);
+
+  float on = step(bayer8(cell) + 0.012, tone) * pale;
   gl_FragColor = vec4(u_ink * on, on);
 }`

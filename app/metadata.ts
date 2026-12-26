@@ -81,6 +81,7 @@ export const baseMetaData: Metadata = {
 
   alternates: {
     canonical: SITE_URL,
+    types: { 'text/markdown': '/index.md', 'text/plain': '/llms.txt' },
   },
 
   classification: 'Web Development, SEO Tools, Open Graph Images',

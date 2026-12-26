@@ -1,14 +1,14 @@
 import { getAsset } from '../editor/assets'
 import { luminance, mix, rgbToHex } from '../editor/color'
-import { crafts } from '../editor/crafts'
 import { sceneBackdrop } from '../editor/create'
 import type {
   Backdrop,
-  CraftId,
   Gradient,
   GradientType,
   SceneId,
+  WallpaperId,
 } from '../editor/types'
+import { wallpapers } from '../editor/wallpapers'
 import { shrink } from './surface'
 
 const cache = new Map<string, string[]>()
@@ -149,10 +149,10 @@ export function backdropsFrom(
     const { kind, effect } = sceneBackdrop(scene, ink, paper)
     return { kind, scene, effect, density, seed: seed + 3 }
   }
-  const craft = (id: CraftId, stops: string[]): BackdropPatch => ({
-    kind: 'craft',
-    craft: id,
-    seed: crafts[id].seed + seed * 0.7,
+  const wallpaper = (id: WallpaperId, stops: string[]): BackdropPatch => ({
+    kind: 'wallpaper',
+    wallpaper: id,
+    seed: wallpapers[id].seed + seed * 0.7,
     gradient: { type: 'mesh', angle: 135, stops },
   })
   const pale = [
@@ -173,7 +173,7 @@ export function backdropsFrom(
       ],
       { angle: 40 },
     ),
-    craft('paper', [
+    wallpaper('dunes', [
       light,
       mix(accent, light, 0.5),
       accent,
@@ -193,7 +193,7 @@ export function backdropsFrom(
       ground: dark,
       tune: { size: 50, softness: 86 },
     }),
-    craft('ribbon', [dark, accent, mix(second, '#ffffff', 0.35), light]),
+    wallpaper('drape', [dark, accent, mix(second, '#ffffff', 0.35), light]),
     gradient('mesh', [accent, second, dark, third], {
       tune: { warp: 30, glass: 60, ribs: 22 },
     }),

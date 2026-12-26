@@ -3,15 +3,13 @@ import { Compare } from '@/components/landing/compare'
 import { Faq } from '@/components/landing/faq'
 import { Features } from '@/components/landing/features'
 import { Hero } from '@/components/landing/hero'
-import { InkProvider } from '@/components/landing/ink'
-import { LinkLooks } from '@/components/landing/link-looks'
-import { Places } from '@/components/landing/places'
 import { Playground } from '@/components/landing/playground'
-import { TemplateGallery } from '@/components/landing/template-gallery'
+import { Section } from '@/components/landing/sections'
 import { Footer } from '@/components/layout/footer'
 import { Hairline, PageSection, Rails } from '@/components/layout/hairline'
 import { Navbar } from '@/components/layout/navbar'
 import { BlurIn } from '@/components/motion/blur-in'
+import { InkProvider } from '@/components/theme/ink'
 import { templates } from '@/lib/editor/templates'
 
 export default function Home() {
@@ -27,7 +25,7 @@ export default function Home() {
             title="One link in, ten covers out"
             intro="ogimg opens your site, takes its hero, headline and colors, and lays them out in every way that suits them."
           >
-            <LinkLooks />
+            <Section id="links" />
           </PageSection>
           <PageSection
             title="Which one would you open?"
@@ -42,7 +40,7 @@ export default function Home() {
             intro="Check the crop and the title in five apps before you publish."
           >
             <BlurIn>
-              <Places />
+              <Section id="places" />
             </BlurIn>
           </PageSection>
           <PageSection
@@ -59,7 +57,7 @@ export default function Home() {
             intro={`${templates.length} editable designs. Every word, shape and dot can change.`}
           >
             <BlurIn>
-              <TemplateGallery />
+              <Section id="templates" />
             </BlurIn>
           </PageSection>
           <PageSection id="faq" title="Good to know">

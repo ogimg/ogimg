@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { contrast, isHex } from '../lib/editor/color.ts'
-import { craftIds, crafts } from '../lib/editor/crafts.ts'
 import { createDesign, defaultBackdrop } from '../lib/editor/create.ts'
 import {
   fontGroups,
@@ -15,6 +14,8 @@ import { cardParts } from '../lib/editor/parts/cards.ts'
 import { themeOf } from '../lib/editor/parts/kit.ts'
 import { proofParts } from '../lib/editor/parts/proof.ts'
 import { wordParts } from '../lib/editor/parts/words.ts'
+import { wallpaperIds, wallpapers } from '../lib/editor/wallpapers.ts'
+import { wallpaperShaders } from '../lib/render/wallpaper-shader.ts'
 import { parseChoice, silent } from '../lib/sound/index.ts'
 import { soundPackIds, soundPacks } from '../lib/sound/packs.ts'
 
@@ -58,11 +59,14 @@ test('components can be read on light and on dark', () => {
   }
 })
 
-test('every craft comes in colors that exist', () => {
-  assert.equal(craftIds.length, 12)
-  for (const id of craftIds) {
-    assert.ok(crafts[id].colors.length >= 3, id)
-    assert.ok(crafts[id].colors.every(isHex), id)
+test('every wallpaper has a shader and colors that exist', () => {
+  assert.equal(wallpaperIds.length, 14)
+  for (const id of wallpaperIds) {
+    assert.match(wallpaperShaders[id], /vec3 paint\(vec2 uv\)/, id)
+    for (const colors of wallpapers[id].colorways) {
+      assert.ok(colors.length >= 3 && colors.length <= 8, id)
+      assert.ok(colors.every(isHex), id)
+    }
   }
 })
 

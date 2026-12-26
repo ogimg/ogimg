@@ -1,6 +1,13 @@
 import { defaultBackdrop } from './create'
 import { framedHeight } from './frames'
-import type { Design, FrameKind, ImageLayer, Subject } from './types'
+import type {
+  Backdrop,
+  Design,
+  FrameKind,
+  ImageLayer,
+  Subject,
+  WallpaperId,
+} from './types'
 
 const current: FrameKind[] = ['none', 'glass', 'card', 'stack', 'fan']
 
@@ -19,13 +26,43 @@ function upgradeImage(layer: StoredImage): ImageLayer {
   return { ...framed, height: framedHeight(framed) }
 }
 
+/** Backgrounds that came before wallpapers, and what took their place. */
+const successors: Record<string, WallpaperId> = {
+  paper: 'dunes',
+  quarry: 'dunes',
+  ribbon: 'drape',
+  organ: 'panes',
+  pleats: 'slats',
+  mosaic: 'slats',
+  overprint: 'haze',
+  stage: 'orb',
+  arches: 'bloom',
+  scales: 'bloom',
+  beads: 'contours',
+  weave: 'contours',
+}
+
+type StoredBackdrop = Omit<Backdrop, 'kind'> & {
+  kind: Backdrop['kind'] | 'craft'
+  craft?: string
+  craftDepth?: number
+}
+
+function upgradeBackdrop(stored: StoredBackdrop): Backdrop {
+  const { kind, craft, craftDepth, ...rest } = stored
+  // Settings that came later start at their defaults.
+  const next = { ...defaultBackdrop, ...rest }
+  if (kind !== 'craft') return { ...next, kind }
+  const wallpaper = successors[craft ?? ''] ?? next.wallpaper
+  return { ...next, kind: 'wallpaper', wallpaper }
+}
+
 /** Brings a design saved by an earlier version up to date. */
 export function upgradeDesign(design: Design): Design {
   const { subject } = design
   return {
     ...design,
-    // Settings that came later start at their defaults.
-    backdrop: { ...defaultBackdrop, ...design.backdrop },
+    backdrop: upgradeBackdrop(design.backdrop),
     layers: design.layers.map((layer) =>
       layer.type === 'image' ? upgradeImage(layer) : layer,
     ),

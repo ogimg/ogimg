@@ -7,8 +7,8 @@ export const wordParts: Part[] = [
     name: 'Headline',
     group: 'Words',
     build: ({ ink, quiet }) => [
-      title('Ship it on\nFriday', 0, 0, 104, ink),
-      words('Tests, previews and rollbacks\nin one place.', 4, 240, 34, quiet),
+      title('Say the big\nthing first', 0, 0, 104, ink),
+      words('Then add the detail that\nmakes people stay.', 4, 240, 34, quiet),
     ],
   },
   {
@@ -35,18 +35,11 @@ export const wordParts: Part[] = [
     group: 'Words',
     build: ({ ink, quiet, accent }) => [
       icon('quote', 32, 30, 64, accent),
-      title(
-        'We cut our release notes\nfrom an hour to a minute.',
-        0,
-        88,
-        58,
-        ink,
-        {
-          lineHeight: 1.14,
-          weight: 500,
-        },
-      ),
-      row('Ines Moreau, engineering lead', 2, 262, 28, quiet),
+      title('Something good that\nsomeone said about it.', 0, 88, 58, ink, {
+        lineHeight: 1.14,
+        weight: 500,
+      }),
+      row('Their name, and what they do', 2, 262, 28, quiet),
     ],
   },
   {
@@ -88,8 +81,8 @@ export const wordParts: Part[] = [
     group: 'Words',
     build: ({ card, cardInk, cardQuiet, cardLine, accent }) => {
       const on = readableInk(accent)
-      const lines = ['14 steps', '3 tools', 'An afternoon']
-      const after = ['2 steps', '1 tool', 'A coffee']
+      const lines = ['A bare link', 'No picture', 'Scrolled past']
+      const after = ['A cover', 'A headline', 'Opened']
       return [
         box(0, 0, 330, 316, card, {
           radius: 28,

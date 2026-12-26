@@ -4,7 +4,7 @@ Design Open Graph images on a real canvas, right in your browser. Free, open sou
 
 [Open the editor](https://ogimg.art/editor) · [Browse templates](https://ogimg.art/#templates)
 
-![The ogimg editor with a picture in a glass border](public/ogimg-editor.png)
+![The ogimg editor with a wallpaper and a headline on the canvas](public/ogimg-editor.png)
 
 ## What it does
 
@@ -15,11 +15,11 @@ Design Open Graph images on a real canvas, right in your browser. Free, open sou
 - **Print effects.** Turn photos and fourteen scenes into dither, scan, halftone or ASCII, in the ink and paper you choose.
 - **Borders and tilt.** Give a picture a glass border and set its width, strength and corners. Card, stack and fan are there too, and everything tilts in 3D.
 - **Gradients.** Seven styles: mesh, fluid, silk, orbs, linear, radial and conic. Drag the colors on the canvas, lock the ones you like and shuffle the rest, then add ribbed glass or pixels. Ask for new colors, a new layout or a surprise, or browse a batch of fresh mixes. Everything blends in OKLab.
-- **Craft.** Twelve backgrounds that look made by hand, drawn in code: cut paper, satin, pipes, overprint, pleats, a stage, beads and more. They work in any palette.
-- **Backdrops.** Gradients, crafts, prints, solids and photos, with eleven patterns and seven kinds of light, plus backdrops built from your picture's own colors. Black and white words turn over by themselves when a new backdrop would hide them.
+- **Wallpapers.** Fourteen lit surfaces painted by your graphics card: cloth, dunes, northern lights, an eclipse, ribbed glass, petals and more. Each has three colorways, takes any palette, and never looks the same twice.
+- **Backdrops.** Gradients, wallpapers, prints, solids and photos, with eleven patterns and seven kinds of light, plus backdrops built from your picture's own colors. Black and white words turn over by themselves when a new backdrop would hide them.
 - **Fonts.** 38 open source typefaces, searchable and shown in your own words, and thirteen pairs that set the whole design in one press.
 - **Redaction.** Blur or pixelate part of a screenshot.
-- **Preview.** See the link as X, LinkedIn, Slack, Discord and Messages show it, then copy finished tags for HTML or Next.js.
+- **Preview.** See the link as X, LinkedIn, Slack, Discord and Messages show it, in light and in dark. ogimg points out a title that will be cut off or a size that will be cropped, then hands you finished tags for HTML or Next.js.
 - **Export.** PNG, JPEG or WebP at 1×, 2× or 3×, or copy straight to the clipboard.
 - **Sound.** Six small sets of interface sounds, made in the browser. Off until you pick one.
 - **Projects.** Everything you make is kept at `/projects`: search, sort, rename, duplicate, download or delete, one at a time or many at once.
@@ -80,13 +80,16 @@ components/
   fields/             Sliders, tiles, pads and color controls
   editor/             The editor: stage, dock, panels, inspector, export
   landing/            Homepage sections, with live demos in features/
+  site/               What the brand and sponsors pages share
+  keyboard/           The mechanical keyboard
   projects/           The projects page
   layout/             Navbar, footer and hairlines
   dither/, motion/    Hero shader and entrance effects
 lib/
   editor/             Document model, store, groups, templates, looks, components
   capture/            Opens a website and photographs all of it or a part
-  render/             Canvas renderer: text, images, gradients, crafts, effects
+  render/             Canvas renderer: text, images, gradients, wallpapers, effects
+  site/               llms.txt and index.md, written from the same data as the pages
   sound/              Interface sounds, made from tones and noise
 assets/fonts/         Self-hosted fonts
 tests/                Unit tests for lib/
@@ -110,9 +113,13 @@ Looks lay out one picture and its words, whatever site they came from. Add a rec
 
 Presets are plain data in `lib/editor/presets.ts`. A new style needs an entry in `gradientStyles` in `lib/editor/gradient.ts` and a `paint` function in `lib/render/gradient-shader.ts`. Its sliders and its tile in the editor follow from those two.
 
-### Add a craft
+### Add a wallpaper
 
-A craft is a function in `lib/render/craft` that paints a 1200 × 630 board. Its bench gives it blended colors, seeded random numbers and soft shadows. Add its id to `CraftId`, and its name and colors to `lib/editor/crafts.ts`.
+A wallpaper is one `paint` function in `lib/render/wallpaper-shader.ts`. It gets the colors as a ramp, a seed, a scale and the strength of the light, and shares the gradient engine. Add its id to `WallpaperId`, and its name and colorways to `lib/editor/wallpapers.ts`.
+
+### Add a sponsor, or a contact address
+
+Sponsors are a list in `constants/sponsors.ts`, shown on `/sponsors`. Fill in `CONTACT_EMAIL` in `constants/site.ts` and the footer, `llms.txt` and `index.md` all show it.
 
 ### Add a font
 

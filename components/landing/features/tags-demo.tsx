@@ -5,21 +5,22 @@ import { CodeBlock } from '@/components/code-block'
 import { CopyButton } from '@/components/copy-button'
 import { Segmented } from '@/components/fields'
 import { htmlTags, nextMetadata } from '@/lib/editor/snippets'
+import { own } from '../own'
 
 type Language = 'html' | 'next'
 
 const meta = {
-  title: 'Drafts now sync while you type',
-  description: 'Offline edits merge by themselves.',
-  url: 'https://yoursite.com/changelog',
-  image: 'https://yoursite.com/og.png',
+  title: own.title,
+  description: 'Free, open source, no account.',
+  url: `https://${own.domain}`,
+  image: `https://${own.domain}/og.png`,
   width: 1200,
   height: 630,
 }
 
 const files: Record<Language, { label: string; file: string }> = {
-  next: { label: 'Next.js', file: 'app/changelog/page.tsx' },
-  html: { label: 'HTML', file: 'changelog.html' },
+  next: { label: 'Next.js', file: 'app/layout.tsx' },
+  html: { label: 'HTML', file: 'index.html' },
 }
 
 /** The finished tags, in the form your project needs. */

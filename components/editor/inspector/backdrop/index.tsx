@@ -7,10 +7,10 @@ import { Card, ColorField, Swatch, Tile, TileGrid } from '@/components/fields'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { subscribeAssets } from '@/lib/editor/assets'
-import { crafts } from '@/lib/editor/crafts'
 import { defaultBackdrop, noEffect } from '@/lib/editor/create'
 import { solidPresets } from '@/lib/editor/presets'
 import type { Backdrop, Effect } from '@/lib/editor/types'
+import { dressed } from '@/lib/editor/wallpapers'
 import { isArtwork } from '@/lib/render/artwork'
 import { backdropsFrom, imagePalette } from '@/lib/render/palette'
 import { playSound } from '@/lib/sound'
@@ -18,17 +18,17 @@ import { useEditor } from '../../context'
 import { pickFile } from '../../pick-file'
 import { useCommands } from '../../use-commands'
 import { FontPairsCard } from '../font-pairs-card'
-import { CraftCard, CraftPicker } from './craft-cards'
 import { ColorsCard, FinishCard, ShapeCard } from './gradient-cards'
 import { GradientPicker, MixButtons } from './mix-cards'
 import { PhotoPicker, PhotoPrintCard } from './photo-cards'
 import { PrintCard, ScenePicker } from './scene-cards'
 import { LightCard, PatternCard } from './texture-cards'
 import { thumb } from './thumb'
+import { WallpaperCard, WallpaperPicker } from './wallpaper-cards'
 
 const kinds: { value: Backdrop['kind']; label: string }[] = [
   { value: 'gradient', label: 'Gradient' },
-  { value: 'craft', label: 'Craft' },
+  { value: 'wallpaper', label: 'Wallpaper' },
   { value: 'scene', label: 'Print' },
   { value: 'image', label: 'Photo' },
   { value: 'solid', label: 'Solid' },
@@ -38,17 +38,17 @@ const kinds: { value: Backdrop['kind']; label: string }[] = [
 function KindPicture({ kind }: { kind: Backdrop['kind'] }) {
   const looks: Record<Backdrop['kind'], string> = {
     scene:
-      'bg-[radial-gradient(var(--foreground)_1.4px,transparent_1.5px)] bg-[length:5px_5px]',
+      'bg-panel bg-[radial-gradient(var(--foreground)_1.3px,transparent_1.4px)] bg-[length:5px_5px]',
     gradient: 'bg-linear-135 from-[#8ea2ff] to-[#ffb199]',
-    craft:
-      'bg-[linear-gradient(168deg,#ffd9b8_34%,#f0704f_35%_62%,#8a2f52_63%)]',
+    wallpaper:
+      'bg-[radial-gradient(circle_at_50%_84px,#05060f_62px,#fff1d6_63px,#ff9d6b_66px,#4b5bff_72px,#141b52_82px,#05060f_98px)]',
     solid: 'bg-foreground',
     image: 'bg-linear-to-b from-[#a9c8ff] from-50% to-[#5f7f5a] to-50%',
     none: 'bg-[conic-gradient(var(--tile-strong)_25%,var(--panel)_0_50%,var(--tile-strong)_0_75%,var(--panel)_0)] bg-[length:10px_10px]',
   }
   return (
     <span
-      className={`size-5 shrink-0 rounded-full shadow-panel ${looks[kind]}`}
+      className={`h-8 w-full rounded-[10px] shadow-[inset_0_0_0_1px_var(--hairline)] ${looks[kind]}`}
     />
   )
 }
@@ -72,7 +72,7 @@ function KindPicker({
             onChange(kind.value)
             playSound('select')
           }}
-          className="pressable flex h-11 items-center gap-1.5 rounded-[14px] bg-tile px-2.5 text-[13px] text-muted-foreground outline-2 outline-transparent outline-offset-2 transition-[outline-color,color,background-color] duration-150 hover:bg-tile-strong hover:text-foreground aria-pressed:text-foreground aria-pressed:outline-ink"
+          className="pressable grid justify-items-center gap-1 rounded-[14px] bg-tile p-1 pb-1.5 text-muted-foreground text-xs outline-2 outline-transparent outline-offset-2 transition-[outline-color,color,background-color] duration-150 hover:bg-tile-strong hover:text-foreground aria-pressed:text-foreground aria-pressed:outline-ink"
         >
           <KindPicture kind={kind.value} />
           {kind.label}
@@ -173,7 +173,7 @@ function SolidPicker({ color: active }: { color: string }) {
 }
 
 /** The kinds that can be remixed with one press. */
-const mixes: Backdrop['kind'][] = ['gradient', 'craft', 'scene']
+const mixes: Backdrop['kind'][] = ['gradient', 'wallpaper', 'scene']
 
 /** Everything behind the layers, one card for each kind of decision. */
 export function BackdropCards() {
@@ -183,15 +183,9 @@ export function BackdropCards() {
   const commands = useCommands()
 
   function setKind(kind: Backdrop['kind']) {
-    if (kind === 'craft') {
-      // The first visit shows a craft as it comes, not in leftover colors.
-      const { colors, seed } = crafts[backdrop.craft]
-      update({
-        kind,
-        seed,
-        zoom: 100,
-        gradient: { ...backdrop.gradient, stops: colors, points: undefined },
-      })
+    if (kind === 'wallpaper') {
+      // The first visit shows one as it comes, not in leftover colors.
+      update({ kind, zoom: 100, ...dressed(backdrop.wallpaper) })
       return
     }
     if (kind === 'image' && !backdrop.asset && subject) {
@@ -230,7 +224,7 @@ export function BackdropCards() {
         {mixes.includes(kind) && <MixButtons />}
         <AutoBackdrops />
         {kind === 'gradient' && <GradientPicker />}
-        {kind === 'craft' && <CraftPicker backdrop={backdrop} />}
+        {kind === 'wallpaper' && <WallpaperPicker backdrop={backdrop} />}
         {kind === 'scene' && <ScenePicker backdrop={backdrop} />}
         {kind === 'solid' && <SolidPicker color={backdrop.color} />}
         {kind === 'image' && <PhotoPicker backdrop={backdrop} />}
@@ -242,10 +236,11 @@ export function BackdropCards() {
           <FinishCard />
         </>
       )}
-      {kind === 'craft' && (
+      {kind === 'wallpaper' && (
         <>
-          <CraftCard backdrop={backdrop} />
+          <WallpaperCard backdrop={backdrop} />
           <ColorsCard />
+          <FinishCard />
         </>
       )}
       {kind === 'scene' && <PrintCard backdrop={backdrop} />}

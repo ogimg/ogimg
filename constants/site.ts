@@ -17,6 +17,14 @@ export const SITE_INFO = {
   logo: '/logo.svg',
 } as const
 
+/** Shown in the footer once there is an address to write to. */
+export const CONTACT_EMAIL: string = ''
+
+export const LICENSE = {
+  name: 'Apache 2.0',
+  url: 'https://github.com/ogimg/ogimg/blob/HEAD/LICENSE',
+} as const
+
 export const SOCIAL_LINKS = {
   github: 'https://github.com/ogimg/ogimg',
   githubIssues: 'https://github.com/ogimg/ogimg/issues',

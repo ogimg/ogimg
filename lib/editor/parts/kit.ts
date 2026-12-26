@@ -34,7 +34,7 @@ function accentOf({ subject, backdrop }: Design) {
   if (subject?.accent) return subject.accent
   const { kind, gradient, effect } = backdrop
   const candidates =
-    kind === 'gradient' || kind === 'craft'
+    kind === 'gradient' || kind === 'wallpaper'
       ? gradient.stops
       : kind === 'scene'
         ? [effect.ink]

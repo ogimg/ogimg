@@ -124,11 +124,11 @@ export const cardParts: Part[] = [
     group: 'Cards',
     build: (theme) => [
       surface(theme, 640, 372),
-      ...face('NR', 74, 78, 76, theme.accent),
-      row('Nadia Rahimi', 130, 60, 29, theme.cardInk, { weight: 600 }),
-      row('@nadia', 130, 96, 24, theme.cardQuiet),
+      ...face('Y', 74, 78, 76, theme.accent),
+      row('Your name', 130, 60, 29, theme.cardInk, { weight: 600 }),
+      row('@you', 130, 96, 24, theme.cardQuiet),
       words(
-        'Small thing I made this weekend:\nevery link I share now looks like\nsomeone cared about it.',
+        'Write the post you want people\nto see here, in two or three\nshort lines.',
         36,
         142,
         33,
@@ -136,9 +136,9 @@ export const cardParts: Part[] = [
         { lineHeight: 1.36 },
       ),
       icon('heart', 50, 322, 28, '#ff4d6d'),
-      row('1,204', 74, 322, 25, theme.cardQuiet),
+      row('128', 74, 322, 25, theme.cardQuiet),
       icon('chat', 184, 322, 28, theme.cardQuiet),
-      row('86', 208, 322, 25, theme.cardQuiet),
+      row('16', 208, 322, 25, theme.cardQuiet),
     ],
   },
   {
@@ -173,7 +173,7 @@ export const cardParts: Part[] = [
       return [
         surface(theme, 600, 400),
         row('Clicks this week', 36, 56, 27, theme.cardQuiet),
-        title('8,214', 34, 80, 62, theme.cardInk),
+        title('1,280', 34, 80, 62, theme.cardInk),
         box(428, 34, 138, 48, theme.cardTile, { radius: 24, name: 'Change' }),
         row('+24%', 497, 58, 25, '#12a05c', { align: 'center', weight: 600 }),
         ...bars.map((share, i) => {
@@ -236,7 +236,7 @@ export const cardParts: Part[] = [
           row(line, 74, 214 + i * 52, 28, theme.cardInk),
         ],
       ),
-      row('and 41 small fixes', 74, 316, 25, theme.cardQuiet),
+      row('and many small fixes', 74, 316, 25, theme.cardQuiet),
     ],
   },
   {

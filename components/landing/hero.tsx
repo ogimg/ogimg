@@ -4,9 +4,9 @@ import { Github } from 'lucide-react'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { DitherClouds } from '@/components/dither/dither-clouds'
+import { useInk } from '@/components/theme/ink'
 import { Button } from '@/components/ui/button'
 import { SOCIAL_LINKS } from '@/constants/site'
-import { useInk } from './ink'
 import { LinkStart } from './link-start'
 
 const order = (index: number) => ({ '--i': index }) as CSSProperties
@@ -18,7 +18,7 @@ export function Hero() {
     <section className="relative flex h-[min(860px,calc(100svh-56px))] min-h-[600px] items-center justify-center">
       <DitherClouds
         ink={tone}
-        className="absolute inset-x-0 top-0 h-[calc(100%+min(340px,36vw))] w-full pointer-events-none"
+        className="absolute inset-x-0 top-0 h-[calc(100%+min(420px,42vw))] w-full pointer-events-none"
       />
       <div className="relative grid w-full max-w-[840px] grid-cols-[minmax(0,1fr)] justify-items-center px-6 pb-20 text-center">
         <h1

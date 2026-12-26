@@ -8,24 +8,28 @@ import { samples } from '@/lib/editor/samples'
 import type { Subject } from '@/lib/editor/types'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import { own } from './own'
 
-/** Stands in for a captured site. The layouts below are the real ones. */
+/** ogimg, as ogimg sees it. The layouts below are the real ones. */
 const subject: Subject = {
-  ...samples.board,
-  page: samples.board,
+  ...samples.editor,
+  page: samples.editor,
   card: null,
-  title: 'Small tools for slow, careful work',
-  description: 'Dials, type and color, made to be used every day.',
-  site: 'yoursite.com',
-  icon: '',
+  title: own.title,
+  description: own.description,
+  site: own.domain,
+  icon: '/logo.svg',
   font: 'host',
-  paper: '#eceef4',
+  paper: '#fbfbfc',
   ink: '#0b0b0d',
   accent: '#2440ff',
   look: '',
 }
 
 const stay = 2800
+
+/** Hold the row open while the ten looks are being laid out. */
+const places = Array.from({ length: 10 }, (_, index) => index)
 
 /** One link, laid out by the editor's own looks, one after another. */
 export function LinkLooks() {
@@ -87,6 +91,13 @@ export function LinkLooks() {
         </div>
       </div>
       <div className="grid grid-cols-5 gap-2.5 md:grid-cols-10">
+        {!looks.length &&
+          places.map((place) => (
+            <span
+              key={place}
+              className="aspect-[1200/630] rounded-[11px] bg-tile"
+            />
+          ))}
         {looks.map(({ id, name, design }, index) => (
           <button
             key={id}

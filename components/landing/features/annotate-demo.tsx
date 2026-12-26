@@ -18,17 +18,21 @@ import type { Layer } from '@/lib/editor/types'
 
 type Note = 'point' | 'count' | 'hide'
 
+const step = (value: number, x: number, y: number) =>
+  createStep({ id: `step-${value}`, value, x, y, width: 58, height: 58 })
+
+/** Placed by eye on the picture of the editor. */
 const notes: Record<Note, Layer[]> = {
   point: [
     createShape({
       id: 'arrow',
       shape: 'arrow',
-      x: 300,
-      y: 366,
-      width: 150,
+      x: 330,
+      y: 398,
+      width: 130,
       height: 9,
       strokeWidth: 9,
-      rotation: -128,
+      rotation: -140,
       stroke: '#f5411c',
     }),
     createText({
@@ -37,43 +41,32 @@ const notes: Record<Note, Layer[]> = {
       font: 'caveat',
       weight: 700,
       tracking: 0,
-      size: 56,
-      x: 316,
-      y: 432,
+      size: 58,
+      x: 338,
+      y: 470,
       color: '#f5411c',
       fill: '#ffffff',
     }),
   ],
-  count: [
-    createStep({ id: 'one', value: 1, x: 118, y: 150, width: 62, height: 62 }),
-    createStep({ id: 'two', value: 2, x: 372, y: 128, width: 62, height: 62 }),
-    createStep({
-      id: 'three',
-      value: 3,
-      x: 540,
-      y: 330,
-      width: 62,
-      height: 62,
-    }),
-  ],
+  count: [step(1, 92, 196), step(2, 366, 232), step(3, 574, 330)],
   hide: [
     createRedact({
       id: 'pixels',
-      x: 170,
-      y: 200,
-      width: 210,
-      height: 190,
-      amount: 20,
-      radius: 14,
+      x: 258,
+      y: 338,
+      width: 176,
+      height: 82,
+      amount: 16,
+      radius: 10,
     }),
     createRedact({
       id: 'blur',
       mode: 'blur',
-      x: 486,
-      y: 400,
-      width: 240,
-      height: 110,
-      amount: 18,
+      x: 88,
+      y: 330,
+      width: 136,
+      height: 340,
+      amount: 14,
       radius: 14,
     }),
   ],
@@ -84,8 +77,8 @@ export function AnnotateDemo() {
   const [note, setNote] = useState<Note>('point')
   const design = useMemo(() => {
     const picture = createImage({
-      ...samples.board,
-      id: 'board',
+      ...samples.editor,
+      id: 'editor',
       x: 370,
       y: 292,
       width: 700,

@@ -9,6 +9,8 @@ type SegmentedProps<T extends string> = {
   value: T
   options: { value: T; label: ReactNode; title?: string }[]
   onChange: (value: T) => void
+  /** A white track, for a place on the page where grey would disappear. */
+  raised?: boolean
   className?: string
 }
 
@@ -18,6 +20,7 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  raised,
   className,
 }: SegmentedProps<T>) {
   const index = options.findIndex((option) => option.value === value)
@@ -46,12 +49,21 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={cn('relative flex h-11 rounded-[14px] bg-tile p-1', className)}
+      className={cn(
+        'relative flex h-11 rounded-[14px] p-1',
+        raised ? 'bg-panel shadow-panel' : 'bg-tile',
+        className,
+      )}
     >
       {index >= 0 && (
         <span
           aria-hidden
-          className="absolute inset-y-1 left-1 rounded-[11px] bg-panel shadow-panel transition-transform duration-200 ease-out dark:bg-tile-strong"
+          className={cn(
+            'absolute inset-y-1 left-1 rounded-[11px] transition-transform duration-200 ease-out',
+            raised
+              ? 'bg-tile-strong/80 dark:bg-tile-strong'
+              : 'bg-panel shadow-panel dark:bg-tile-strong',
+          )}
           style={{
             width: `calc((100% - 8px) / ${options.length})`,
             transform: `translateX(${index * 100}%)`,

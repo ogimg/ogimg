@@ -19,6 +19,7 @@ const uniformNames = [
   'u_ink',
   'u_light',
   'u_ripple',
+  'u_fade',
 ] as const
 
 function createProgram(gl: WebGLRenderingContext) {
@@ -96,6 +97,8 @@ export function DitherClouds({
     let last = 0
     let visible = true
     let heroHeight = host.clientHeight
+    /** Length of the fade at the bottom, in hero heights. */
+    let fade = 0.6
 
     function paint(now: number) {
       if (!gl) return
@@ -111,6 +114,8 @@ export function DitherClouds({
       gl.uniform1f(at.u_time, still.matches ? 20 : seconds + 20)
       const opening = still.matches ? 1 : Math.min(1, seconds / 1.8)
       gl.uniform1f(at.u_reveal, 1 - (1 - opening) ** 3)
+      // The fade starts where the hero ends its words, whatever the screen.
+      gl.uniform1f(at.u_fade, fade)
       gl.uniform1f(at.u_dark, look.current.dark ? 1 : 0)
       gl.uniform3f(at.u_ink, tint[0] / 255, tint[1] / 255, tint[2] / 255)
       gl.uniform2f(at.u_light, light.x, light.y)
@@ -135,6 +140,7 @@ export function DitherClouds({
     function resize() {
       if (!element || !host || !gl) return
       heroHeight = host.clientHeight
+      fade = (element.clientHeight - heroHeight * 0.62) / heroHeight
       element.width = Math.ceil(element.clientWidth / dot)
       element.height = Math.ceil(element.clientHeight / dot)
       gl.viewport(0, 0, element.width, element.height)

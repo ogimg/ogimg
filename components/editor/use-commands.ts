@@ -7,7 +7,6 @@ import {
   type PagePicture,
   type Scheme,
 } from '@/lib/capture/types'
-import { craftIds } from '@/lib/editor/crafts'
 import {
   createDesign,
   createId,
@@ -55,6 +54,7 @@ import type {
   TextLayer,
 } from '@/lib/editor/types'
 import { importImage } from '@/lib/editor/upload'
+import { randomWallpaper } from '@/lib/editor/wallpapers'
 import { prepareDesign } from '@/lib/render'
 import { centerInk, keepReadable } from '@/lib/render/readable'
 import { loadFont, refitText } from '@/lib/render/text'
@@ -354,12 +354,11 @@ function createCommands(store: EditorStore) {
       const seed = Math.round(Math.random() * 200) / 10
       const recolored = () => shuffleColors(gradient, harmony, mood)
       playSound('toggle')
-      if (kind === 'craft') {
-        const craft = craftIds[Math.floor(Math.random() * craftIds.length)]
+      if (kind === 'wallpaper') {
         updateBackdrop({
           ...(what !== 'colors' && { seed }),
-          ...(what !== 'layout' && { gradient: recolored() }),
-          ...(what === 'all' && { craft }),
+          ...(what === 'colors' && { gradient: recolored() }),
+          ...(what === 'all' && randomWallpaper(gradient)),
         })
       } else if (kind === 'scene') {
         const next = randomScene()

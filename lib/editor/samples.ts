@@ -1,11 +1,13 @@
 /**
  * Original pictures that ship with ogimg, for templates and the demo button.
- * All but `board` have a clear background, so they sit on any backdrop.
+ * All but `board` and `editor` have a clear background, so they sit on any backdrop.
  *
  * Designs saved before these were drawn still use `dashboard`, `code` and
  * `phone`, which is why those files stay in `public/samples`.
  */
 export const samples = {
+  /** ogimg itself, used where the landing page needs a real product. */
+  editor: { asset: '/samples/editor.webp', ratio: 1600 / 1000 },
   board: { asset: '/samples/board.webp', ratio: 2400 / 1500 },
   chart: { asset: '/samples/chart.webp', ratio: 1600 / 859 },
   goal: { asset: '/samples/goal.webp', ratio: 1100 / 1097 },
@@ -16,3 +18,20 @@ export const samples = {
   summit: { asset: '/samples/summit.webp', ratio: 1500 / 860 },
   ring: { asset: '/samples/ring.webp', ratio: 1500 / 1000 },
 } as const
+
+export type PagePart = {
+  id: 'hero' | 'links' | 'features' | 'templates'
+  name: string
+  asset: string
+  ratio: number
+}
+
+/** Four sections of ogimg's own page, for the landing page's picker. */
+export const pageParts: PagePart[] = (
+  ['hero', 'links', 'features', 'templates'] as const
+).map((id) => ({
+  id,
+  name: id === 'links' ? 'covers' : id,
+  asset: `/samples/page-${id}.webp`,
+  ratio: 1440 / 860,
+}))

@@ -1,66 +1,162 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Keyboard, type KeyboardHandle } from '@/components/keyboard/keyboard'
+import { legendOf } from '@/components/keyboard/layout'
+import {
+  findShortcut,
+  type Shortcut,
+  shortcutGroups,
+  shortcuts,
+} from '@/lib/editor/shortcuts'
 import { playSound } from '@/lib/sound'
 
-const keys: { key: string; label: string; match: string }[] = [
-  { key: 'V', label: 'Select', match: 'v' },
-  { key: 'T', label: 'Text', match: 't' },
-  { key: 'I', label: 'Image', match: 'i' },
-  { key: 'W', label: 'Website', match: 'w' },
-  { key: 'R', label: 'Shape', match: 'r' },
-  { key: 'A', label: 'Arrow', match: 'a' },
-  { key: 'P', label: 'Pen', match: 'p' },
-  { key: 'N', label: 'Steps', match: 'n' },
-  { key: 'B', label: 'Redact', match: 'b' },
-  { key: '⇧', label: 'Constrain', match: 'Shift' },
-  { key: '⌥', label: 'Copy drag', match: 'Alt' },
-  { key: '⌘', label: 'No snapping', match: 'Meta' },
-]
+const legendsOf = ({ keys }: Shortcut) => keys.map(legendOf)
 
-/** The keycaps answer to the real keyboard. */
+/** Typed by itself until someone joins in: text, new colors, copy, export. */
+const tour = ['Text', 'Surprise me', 'Arrow', 'Duplicate', 'Export']
+  .map((label) => shortcuts.find((item) => item.label === label))
+  .filter((item) => item !== undefined)
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && target.matches('input, textarea, select')
+
+/**
+ * A keyboard that follows the real one. It only listens while it is on screen
+ * and never takes a key away from the page.
+ */
 export function KeyDemo() {
-  const [down, setDown] = useState<string | null>(null)
+  const [active, setActive] = useState<Shortcut>()
   const board = useRef<HTMLDivElement>(null)
+  const keys = useRef<KeyboardHandle>(null)
+  const held = useRef(new Set<string>())
+  /** Set once a person has pressed something. */
+  const joined = useRef(false)
+
+  function press(code: string) {
+    if (!joined.current) {
+      joined.current = true
+      keys.current?.release()
+    }
+    held.current.add(code)
+    keys.current?.press(code)
+    setActive(findShortcut(held.current))
+    playSound('tick')
+  }
+
+  function release(code?: string) {
+    if (code) held.current.delete(code)
+    else held.current.clear()
+    keys.current?.release(code)
+  }
+
+  function show(shortcut: Shortcut) {
+    joined.current = true
+    release()
+    for (const code of shortcut.keys) keys.current?.press(code)
+    setActive(shortcut)
+    playSound('tick')
+  }
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the handlers only touch refs and a setter.
   useEffect(() => {
     let visible = false
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-    })
+    let turn = 0
+    let lift = 0
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting
+        if (!visible) release()
+      },
+      { threshold: 0.35 },
+    )
     if (board.current) observer.observe(board.current)
-    function press(event: KeyboardEvent) {
-      if (!visible || event.repeat) return
-      if ((event.target as HTMLElement).matches?.('input, textarea')) return
-      const name = event.key.length === 1 ? event.key.toLowerCase() : event.key
-      if (!keys.some((item) => item.match === name)) return
-      setDown(name)
-      playSound('tick')
+
+    const timer = setInterval(() => {
+      if (!visible || joined.current || still || document.hidden) return
+      const next = tour[turn++ % tour.length]
+      for (const code of next.keys) keys.current?.press(code)
+      setActive(next)
+      lift = window.setTimeout(() => {
+        if (!joined.current) keys.current?.release()
+      }, 520)
+    }, 1500)
+
+    function onDown(event: KeyboardEvent) {
+      if (!visible || event.repeat || isTyping(event.target)) return
+      press(event.code)
     }
-    const release = () => setDown(null)
-    window.addEventListener('keydown', press)
-    window.addEventListener('keyup', release)
-    window.addEventListener('blur', release)
+    function onUp({ code }: KeyboardEvent) {
+      // macOS sends no key-up for letters that were held with Command.
+      release(code.startsWith('Meta') ? undefined : code)
+    }
+    const letGo = () => release()
+    window.addEventListener('keydown', onDown)
+    window.addEventListener('keyup', onUp)
+    window.addEventListener('blur', letGo)
     return () => {
       observer.disconnect()
-      window.removeEventListener('keydown', press)
-      window.removeEventListener('keyup', release)
-      window.removeEventListener('blur', release)
+      clearInterval(timer)
+      clearTimeout(lift)
+      window.removeEventListener('keydown', onDown)
+      window.removeEventListener('keyup', onUp)
+      window.removeEventListener('blur', letGo)
     }
   }, [])
+
   return (
-    <div ref={board} className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-      {keys.map(({ key, label, match }) => (
-        <div
-          key={key}
-          data-down={down === match || undefined}
-          className="grid h-[96px] content-between rounded-[18px] bg-panel p-3.5 shadow-[0_0_0_1px_var(--hairline),0_4px_0_0_var(--hairline)] transition-[transform,box-shadow,background-color,color] duration-100 ease-out data-down:translate-y-[3px] data-down:bg-ink data-down:text-white data-down:shadow-[0_0_0_1px_var(--ink),0_1px_0_0_var(--ink)] dark:data-down:text-[#0a0a0b]"
-        >
-          <kbd className="font-display font-medium text-xl leading-none">
-            {key}
-          </kbd>
-          <span className="text-xs opacity-65">{label}</span>
-        </div>
-      ))}
+    <div className="mx-auto grid w-full max-w-[980px] gap-8">
+      <Keyboard
+        board={board}
+        handle={keys}
+        screen={
+          active
+            ? { label: active.label, keys: legendsOf(active).join(' ') }
+            : { label: 'Press any key', keys: '' }
+        }
+        onPress={press}
+        onRelease={() => release()}
+      />
+      <div className="grid gap-x-10 gap-y-6 md:grid-cols-3">
+        {shortcutGroups.map(({ title, shortcuts: items }) => (
+          <div key={title}>
+            <h4 className="px-3 pb-2 font-medium text-sm">{title}</h4>
+            <ul>
+              {items.map((item) => (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    data-on={active === item || undefined}
+                    onPointerDown={() => show(item)}
+                    onPointerUp={() => release()}
+                    onPointerLeave={() => release()}
+                    onClick={({ detail }) => {
+                      // A click without a pointer came from the keyboard.
+                      if (detail) return
+                      show(item)
+                      setTimeout(release, 260)
+                    }}
+                    className="group flex h-9 w-full items-center justify-between rounded-[11px] px-3 text-[14px] text-muted-foreground transition-colors duration-150 hover:bg-tile hover:text-foreground data-on:bg-tile data-on:text-foreground"
+                  >
+                    {item.label}
+                    <span className="flex gap-1">
+                      {legendsOf(item).map((legend) => (
+                        <kbd
+                          key={legend}
+                          className="grid h-6 min-w-6 place-items-center rounded-[7px] bg-panel px-1.5 font-medium font-sans text-[12px] text-foreground shadow-[0_0_0_1px_var(--hairline),0_1.5px_0_0_var(--hairline)] transition-[background-color,color] duration-150 group-data-on:bg-ink group-data-on:text-white dark:group-data-on:text-[#0a0a0b]"
+                        >
+                          {legend}
+                        </kbd>
+                      ))}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

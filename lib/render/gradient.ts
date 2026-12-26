@@ -8,8 +8,8 @@ import {
   settingOf,
 } from '../editor/gradient'
 import { hexToOklab } from '../editor/oklab'
-import type { Gradient, GradientSetting, GradientType } from '../editor/types'
-import { fragmentShader, vertexShader } from './gradient-shader'
+import type { Backdrop, Gradient, GradientSetting } from '../editor/types'
+import { fragmentShader, type ShaderId, vertexShader } from './gradient-shader'
 import { type Context, createSurface } from './surface'
 
 type Uniforms = Record<string, number[]>
@@ -19,7 +19,7 @@ type Program = {
 }
 type Painter = {
   gl: WebGL2RenderingContext
-  programs: Map<GradientType, Program>
+  programs: Map<ShaderId, Program>
 }
 
 /** Large exports are painted in tiles, because GPUs limit the canvas size. */
@@ -41,13 +41,13 @@ function getPainter(): Painter | null {
   return painter
 }
 
-function getProgram({ gl, programs }: Painter, type: GradientType) {
-  const hit = programs.get(type)
+function getProgram({ gl, programs }: Painter, id: ShaderId) {
+  const hit = programs.get(id)
   if (hit) return hit
   const program = gl.createProgram()
   for (const [kind, source] of [
     [gl.VERTEX_SHADER, vertexShader],
-    [gl.FRAGMENT_SHADER, fragmentShader(type)],
+    [gl.FRAGMENT_SHADER, fragmentShader(id)],
   ] as const) {
     const shader = gl.createShader(kind)
     if (!shader) throw new Error('No shader could be created.')
@@ -77,7 +77,7 @@ function getProgram({ gl, programs }: Painter, type: GradientType) {
     program,
     set: (name, value) => setters.get(name)?.(value),
   }
-  programs.set(type, made)
+  programs.set(id, made)
   return made
 }
 
@@ -156,24 +156,22 @@ function drawSimple(
   ctx.drawImage(canvas, 1, 1, cols - 2, rows - 2, 0, 0, width, height)
 }
 
-/** `scale` is the number of device pixels in one artboard pixel. */
-export function drawGradient(
+/** Runs one shader over the whole artboard. */
+function run(
+  { gl, ...rest }: Painter,
+  id: ShaderId,
+  uniforms: Uniforms,
   ctx: Context,
-  gradient: Gradient,
   width: number,
   height: number,
   scale: number,
 ) {
-  const active = getPainter()
-  if (!active) return drawSimple(ctx, gradient, width, height)
-  const { gl } = active
-  const { program, set } = getProgram(active, gradient.type)
+  const { program, set } = getProgram({ gl, ...rest }, id)
   const w = Math.max(1, Math.round(width * scale))
   const h = Math.max(1, Math.round(height * scale))
   // biome-ignore lint/correctness/useHookAtTopLevel: a WebGL call, not a React hook.
   gl.useProgram(program)
-  for (const [name, value] of Object.entries(uniformsOf(gradient)))
-    set(name, value)
+  for (const [name, value] of Object.entries(uniforms)) set(name, value)
   set('u_size', [w, h])
   set('u_scale', [w / width])
 
@@ -193,4 +191,37 @@ export function drawGradient(
     }
   }
   ctx.restore()
+}
+
+/** `scale` is the number of device pixels in one artboard pixel. */
+export function drawGradient(
+  ctx: Context,
+  gradient: Gradient,
+  width: number,
+  height: number,
+  scale: number,
+) {
+  const active = getPainter()
+  if (!active) return drawSimple(ctx, gradient, width, height)
+  const uniforms = uniformsOf(gradient)
+  run(active, gradient.type, uniforms, ctx, width, height, scale)
+}
+
+/** A wallpaper takes its colors and its finish from the gradient. */
+export function drawWallpaper(
+  ctx: Context,
+  { wallpaper, gradient, seed, depth, zoom }: Backdrop,
+  width: number,
+  height: number,
+  scale: number,
+) {
+  const active = getPainter()
+  if (!active)
+    return drawSimple(ctx, { ...gradient, type: 'linear' }, width, height)
+  const uniforms = {
+    ...uniformsOf(gradient),
+    u_seed: [seed],
+    u_set: [depth / 60, zoom / 100, 0, 0],
+  }
+  run(active, wallpaper, uniforms, ctx, width, height, scale)
 }
