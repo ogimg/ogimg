@@ -201,7 +201,7 @@ const NewCard = () => (
 )
 
 const Empty = () => (
-  <div className="relative grid min-h-[min(560px,62dvh)] place-items-center overflow-hidden rounded-[30px] shadow-panel">
+  <div className="focus-in relative grid min-h-[480px] flex-1 place-items-center overflow-hidden rounded-[30px] shadow-panel">
     <BlankBoard />
     <div className="relative m-5 grid max-w-sm justify-items-center gap-3 rounded-[34px] bg-panel p-8 text-center shadow-float">
       <h2 className="font-display font-medium text-2xl tracking-[-0.035em]">
@@ -255,9 +255,9 @@ export function ProjectsPage() {
   }, [selected, projects])
 
   return (
-    <div className="min-h-dvh bg-workbench">
+    <div className="flex min-h-dvh flex-col bg-workbench">
       <header className="sticky top-0 z-30 bg-workbench/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-[1320px] items-center gap-2 px-4 md:px-8">
+        <div className="flex h-[68px] items-center gap-2 px-4 md:px-8">
           <Link
             href="/"
             aria-label="ogimg home"
@@ -292,7 +292,13 @@ export function ProjectsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1320px] px-4 pt-3 pb-24 md:px-8">
+      <main
+        className={cn(
+          'flex flex-1 flex-col px-4 pt-1 md:px-8',
+          // An empty page is one board, from the header to the bottom edge.
+          saved?.length === 0 ? 'pb-4 md:pb-8' : 'pb-24',
+        )}
+      >
         {saved === null ? null : saved.length === 0 ? (
           <Empty />
         ) : (

@@ -38,7 +38,8 @@ On the homepage, picking a swatch under the canvas changes `--ink`, so the hero,
 | --- | --- | --- | --- |
 | background | #fbfbfc | #0a0a0b | Page paper |
 | workbench | #f0f0f3 | #0a0a0b | Behind the editor panels |
-| panel | #ffffff | #151517 | Panels, menus, dialogs |
+| panel | #ffffff | #151517 | Cards, menus, dialogs |
+| board | #ebebef | #101012 | The dotted table under the canvas |
 | tile | #f3f3f6 | #202024 | Fields and choices inside a panel |
 | tile-strong | #e8e8ed | #2d2d33 | Hovered tile |
 | foreground | #0b0b0d | #f5f5f7 | Text |
@@ -54,7 +55,19 @@ Host Grotesk sets headings and the wordmark, in medium weight with tight trackin
 
 ## Shape
 
-Corners are concentric. A panel is 26px, and with 12px of padding the fields inside are 14px. Popovers are 22px and dialogs 28px. Depth comes from `shadow-panel` for resting surfaces and `shadow-float` for anything above them.
+Corners are concentric. A card is 24px, and with 12px of padding the fields inside are 14px. Popovers are 22px and dialogs 28px. Depth comes from `shadow-panel` for resting surfaces and `shadow-float` for anything above them. The stage goes the other way: `stage-well` sinks it below the cards, and the canvas lies on it with `shadow-board`.
+
+## The editor
+
+Three columns: what to start from, the canvas, and settings. The top bar reads left to right as project, history, output.
+
+The canvas stays in the middle of the stage. It never drifts while it fits, and once zoomed in it moves only as far as its own edges. Its size sits above it and the tools sit below it, on the same white surface.
+
+Settings are cards. One card holds one decision, opens and closes in place, and stays the way it was left. A closed card says what it is set to, so nothing has to be opened to be read. Cards that most designs never touch start closed.
+
+The toolbar has one button per kind of thing: text, image, website, shapes, notes, stickers. Tools of one family share a button, and every tool keeps its key. A tool that would do nothing right now, such as moving a canvas that fits, is not shown.
+
+The export button names the file it will make. Copying and the format are beside it.
 
 ## Starting
 
@@ -76,9 +89,10 @@ Template artwork is drawn from parts of an interface, such as a dial, a switch o
 
 Every setting is one of the components in `components/fields`:
 
+- `Card`: a group of settings that opens and closes, with a summary for when it is closed.
 - `SliderField`: the whole bar is the control. Drag it, type over the number, or double-click to reset.
 - `Segmented`: two to six options, with a thumb that slides.
-- `Tile`: a choice you can recognize from a picture.
+- `Tile`: a choice you can recognize from a picture. `TileGrid` shows the first few and offers the rest.
 - `NumberField`: an exact size in pixels, with one letter as its label.
 - `PadField`: two related values on one surface, used for 3D tilt.
 - `ColorField`: a swatch that opens the picker.
@@ -92,7 +106,8 @@ Every setting is one of the components in `components/fields`:
 | Website capture | A dither print rolls across the empty canvas while the site opens, then lifts off in Bayer order over 800ms to show the design |
 | Press | Scale to 0.97 in 160ms |
 | Menus and popovers | Scale from 0.97 at the trigger, 180ms in, 120ms out |
-| Theme | The new theme rises from the bottom edge and pushes the old one up as it dims, 780ms |
+| Cards | Height follows `ease-spring`, a spring with no bounce: 320ms to open, 260ms to close |
+| Theme | A clean edge wipes across the page in 700ms. Dark comes down from the top, light comes up from the bottom |
 | Looks on the homepage | One dissolves into the next every 2.8s while in view, and stops as soon as the pointer enters |
 | Keyboard actions | No animation |
 

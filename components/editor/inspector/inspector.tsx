@@ -19,18 +19,17 @@ import type { Layer } from '@/lib/editor/types'
 import { useEditor, useSelectedLayer } from '../context'
 import { layerIcon, layerTitle } from '../panels/layers-panel'
 import { useCommands } from '../use-commands'
-import { BackdropSection } from './backdrop-section'
+import { BackdropCards } from './backdrop'
 import {
-  DrawSections,
-  ImageSections,
-  MarkSections,
-  PlacementSection,
-  RedactSections,
-  ShapeSections,
-  StepSections,
-  TextSections,
-} from './layer-sections'
-import { SizeSection } from './size-section'
+  DrawCards,
+  ImageCards,
+  MarkCards,
+  PlacementCard,
+  RedactCards,
+  ShapeCards,
+  StepCards,
+  TextCards,
+} from './layer-cards'
 
 const alignments: { value: Alignment; label: string; icon: LucideIcon }[] = [
   { value: 'left', label: 'Align left', icon: AlignStartVertical },
@@ -44,7 +43,7 @@ const alignments: { value: Alignment; label: string; icon: LucideIcon }[] = [
 function AlignRow() {
   const commands = useCommands()
   return (
-    <div className="mb-1 flex rounded-[14px] bg-tile p-1">
+    <div className="flex rounded-[14px] bg-tile p-1">
       {alignments.map(({ value, label, icon: Icon }) => (
         <Tooltip key={value} label={label}>
           <button
@@ -114,54 +113,60 @@ function SelectionHeader({
   )
 }
 
-function LayerSections({ layer }: { layer: Layer }) {
+function LayerCards({ layer }: { layer: Layer }) {
   switch (layer.type) {
     case 'text':
-      return <TextSections layer={layer} />
+      return <TextCards layer={layer} />
     case 'image':
-      return <ImageSections layer={layer} />
+      return <ImageCards layer={layer} />
     case 'shape':
-      return <ShapeSections layer={layer} />
+      return <ShapeCards layer={layer} />
     case 'mark':
-      return <MarkSections layer={layer} />
+      return <MarkCards layer={layer} />
     case 'step':
-      return <StepSections layer={layer} />
+      return <StepCards layer={layer} />
     case 'draw':
-      return <DrawSections layer={layer} />
+      return <DrawCards layer={layer} />
     case 'redact':
-      return <RedactSections layer={layer} />
+      return <RedactCards layer={layer} />
   }
 }
 
+/** The selected layers: what they are, and what to do with them. */
+const Selected = ({ title, icon }: { title: string; icon?: LucideIcon }) => (
+  <section className="rounded-[24px] bg-panel px-3 pb-3 shadow-panel">
+    <SelectionHeader title={title} icon={icon} />
+    <AlignRow />
+  </section>
+)
+
+/** Settings for the selection, or for the canvas when nothing is selected. */
 export function Inspector() {
   const layer = useSelectedLayer()
   const count = useEditor((state) => state.selection.length)
 
   if (layer)
     return (
-      <div key={layer.id} className="px-3 pb-3">
-        <SelectionHeader title={layerTitle(layer)} icon={layerIcon(layer)} />
-        <AlignRow />
-        <LayerSections layer={layer} />
-        <PlacementSection layer={layer} />
+      <div key={layer.id} className="grid gap-2.5">
+        <Selected title={layerTitle(layer)} icon={layerIcon(layer)} />
+        <LayerCards layer={layer} />
+        <PlacementCard layer={layer} />
       </div>
     )
 
   if (count > 1)
     return (
-      <div className="px-3 pb-3">
-        <SelectionHeader title={`${count} layers`} />
-        <AlignRow />
-        <p className="px-1 py-3 text-[13px] text-muted-foreground">
+      <div className="grid gap-2.5">
+        <Selected title={`${count} layers`} />
+        <p className="px-4 text-[13px] text-muted-foreground">
           Drag to move them together, or pull a corner to scale the group.
         </p>
       </div>
     )
 
   return (
-    <div className="px-3 pb-3">
-      <SizeSection />
-      <BackdropSection />
+    <div className="grid gap-2.5">
+      <BackdropCards />
     </div>
   )
 }

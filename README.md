@@ -12,7 +12,8 @@ Design Open Graph images on a real canvas, right in your browser. Free, open sou
 - **Layers.** Add any number of text, image, shape, arrow, drawing, icon and numbered step layers. Drag, resize and rotate them on the canvas, with snapping and multi-select.
 - **Print effects.** Turn photos and fourteen scenes into dither, scan, halftone or ASCII, in the ink and paper you choose.
 - **Borders and tilt.** Give a picture a glass border and set its width, strength and corners. Card, stack and fan are there too, and everything tilts in 3D.
-- **Backdrops.** Prints, mesh gradients, solids and photos, plus backdrops built from your screenshot's own colors.
+- **Gradients.** Seven styles: mesh, fluid, silk, orbs, linear, radial and conic. Drag the colors on the canvas, lock the ones you like and shuffle the rest, then add ribbed glass or pixels. Everything blends in OKLab.
+- **Backdrops.** Gradients, prints, solids and photos, plus backdrops built from your picture's own colors.
 - **Redaction.** Blur or pixelate part of a screenshot.
 - **Preview.** See the link as X, LinkedIn, Slack, Discord and Messages show it, then copy finished tags for HTML or Next.js.
 - **Export.** PNG, JPEG or WebP at 1×, 2× or 3×, or copy straight to the clipboard.
@@ -24,7 +25,7 @@ Designs save in your browser. Images you add are never uploaded. A link is opene
 
 | Keys | Action |
 | --- | --- |
-| V, H | Select, pan |
+| V, H | Select, move a zoomed canvas |
 | T, I, W | Text, image, website |
 | R, O, L, A | Rectangle, ellipse, line, arrow |
 | P, M | Pen, highlighter |
@@ -33,7 +34,8 @@ Designs save in your browser. Images you add are never uploaded. A link is opene
 | ⌘ C, ⌘ V, ⌘ D | Copy, paste, duplicate |
 | ⌘ ], ⌘ [ | Bring forward, send backward. Add ⇧ for front and back |
 | ⌘ 0, ⌘ 1 | Fit canvas, actual size |
-| ⌘ E | Export |
+| ⌘ E, ⇧ ⌘ E | Export, choose format and size |
+| ⇧ ⌘ C | Copy the image as PNG |
 | ⇧ ⌘ ⌫ | Clear the canvas |
 | Arrows | Nudge by 1px. Add ⇧ for 10px |
 
@@ -69,7 +71,7 @@ app/                  Routes, metadata and design tokens
 components/
   ui/                 Button, dialog, popover, menu and other primitives
   fields/             Sliders, tiles, pads and color controls
-  editor/             The editor: stage, dock, panels, inspector, dialogs
+  editor/             The editor: stage, dock, panels, inspector, export
   landing/            Homepage sections, with live demos in features/
   projects/           The projects page
   layout/             Navbar, footer and hairlines
@@ -77,7 +79,7 @@ components/
 lib/
   editor/             Document model, store, history, templates, looks
   capture/            Opens a website and reads its hero, words and colors
-  render/             Canvas renderer: text, images, frames, scenes, effects
+  render/             Canvas renderer: text, images, gradients, scenes, effects
 assets/fonts/         Self-hosted fonts
 tests/                Unit tests for lib/
 ```
@@ -91,6 +93,10 @@ Add an entry to `lib/editor/templates/studio.ts`. Text is placed by its aligned 
 ### Add a look
 
 Looks lay out one picture and its words, whatever site they came from. Add a recipe to `lib/editor/looks.ts`. It receives the headline, colors and picture, and returns a backdrop and layers.
+
+### Add a gradient
+
+Presets are plain data in `lib/editor/presets.ts`. A new style needs an entry in `gradientStyles` in `lib/editor/gradient.ts` and a `paint` function in `lib/render/gradient-shader.ts`. Its sliders and its tile in the editor follow from those two.
 
 ### Add a scene
 
@@ -111,7 +117,7 @@ npm run build
 
 ## License and credits
 
-ogimg is licensed under the [Apache License 2.0](LICENSE). Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md).
+ogimg is licensed under the [Apache License 2.0](LICENSE). Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). The gradient shaders are adapted from [gradii](https://github.com/keshav-exe/gradii) by Keshav Bagaade, under the MIT License. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 Built by [Megh Bari](https://github.com/megh-bari) · [@meghtrix](https://x.com/meghtrix) · [@ogimg_art](https://x.com/ogimg_art) · [Sponsor](https://github.com/sponsors/megh-bari)
 

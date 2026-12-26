@@ -39,7 +39,10 @@ const Avatar = ({ className }: { className?: string }) => (
   />
 )
 
-/** How a link unfurls in each app. Simplified, and drawn from the live design. */
+/**
+ * How a link unfurls in each app. Simplified, and drawn from the live design.
+ * Pictures in a chat grow when the card sits in a wide `@container`.
+ */
 export function LinkCard({
   place,
   design,
@@ -106,7 +109,7 @@ export function LinkCard({
             <p className="line-clamp-2 text-[13px] text-muted-foreground">
               {description}
             </p>
-            <div className="mt-2 max-w-[360px] overflow-hidden rounded-lg shadow-panel">
+            <div className="mt-2 max-w-[360px] @3xl:max-w-[720px] overflow-hidden rounded-lg shadow-panel">
               {image}
             </div>
           </div>
@@ -120,7 +123,7 @@ export function LinkCard({
         <span className="size-9 shrink-0 rounded-full bg-white/15" />
         <div className="grid min-w-0 flex-1 gap-2.5 pt-1.5">
           <span className="h-2 w-[28%] rounded-full bg-white/15" />
-          <div className="max-w-[420px] rounded-lg border-[#8496ff] border-l-4 bg-[#2a2c33] p-3">
+          <div className="max-w-[420px] @3xl:max-w-[760px] rounded-lg border-[#8496ff] border-l-4 bg-[#2a2c33] p-3">
             <p className="text-white/60 text-xs">{domain}</p>
             <p className="mt-1 truncate font-semibold text-[#8fb4ff] text-sm">
               {title}

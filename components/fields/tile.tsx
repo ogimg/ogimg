@@ -1,6 +1,7 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { Children, type ReactNode, useState } from 'react'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 
@@ -60,17 +61,44 @@ export function Tile({
   )
 }
 
-export const TileGrid = ({
-  columns = 3,
-  children,
-}: {
+type TileGridProps = {
   columns?: 2 | 3 | 4 | 5 | 6
+  /** Shows only the first few until the person asks for the rest. */
+  limit?: number
   children: ReactNode
-}) => (
-  <div
-    className="grid gap-2"
-    style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-  >
-    {children}
-  </div>
-)
+}
+
+export function TileGrid({ columns = 3, limit, children }: TileGridProps) {
+  const [all, setAll] = useState(false)
+  const tiles = Children.toArray(children)
+  const folds = limit !== undefined && tiles.length > limit
+  return (
+    <div className="grid gap-2.5">
+      <div
+        className="grid gap-2"
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      >
+        {folds && !all ? tiles.slice(0, limit) : tiles}
+      </div>
+      {folds && (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => {
+            setAll(!all)
+            playSound('toggle')
+          }}
+          className="pressable flex h-9 items-center justify-center gap-1.5 rounded-xl text-[13px] text-muted-foreground hover:bg-tile hover:text-foreground"
+        >
+          {all ? 'Show fewer' : `Show all ${tiles.length}`}
+          <ChevronDown
+            className={cn(
+              'size-3.5 transition-transform duration-200 ease-out',
+              all && 'rotate-180',
+            )}
+          />
+        </button>
+      )}
+    </div>
+  )
+}

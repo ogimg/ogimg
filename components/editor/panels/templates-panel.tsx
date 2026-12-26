@@ -1,7 +1,16 @@
 'use client'
 
-import { Plus } from 'lucide-react'
+import {
+  BookOpen,
+  Briefcase,
+  type LucideIcon,
+  PenLine,
+  Plus,
+  Rocket,
+  Sparkle,
+} from 'lucide-react'
 import { DesignPreview } from '@/components/design-preview'
+import { Card } from '@/components/fields'
 import { createDesign, resizeDesign } from '@/lib/editor/create'
 import { fromTemplate } from '@/lib/editor/store'
 import {
@@ -12,6 +21,14 @@ import {
 import { prepareDesign } from '@/lib/render'
 import { playSound } from '@/lib/sound'
 import { useEditor } from '../context'
+
+const groupIcons: Record<Template['group'], LucideIcon> = {
+  Launch: Rocket,
+  Originals: Sparkle,
+  Writing: PenLine,
+  Portfolio: Briefcase,
+  Docs: BookOpen,
+}
 
 export function TemplatesPanel({ onPick }: { onPick?: () => void }) {
   const update = useEditor((state) => state.update)
@@ -51,20 +68,26 @@ export function TemplatesPanel({ onPick }: { onPick?: () => void }) {
   }
 
   return (
-    <div className="grid gap-5 p-3 pt-1">
+    <div className="grid gap-2.5">
       <button
         type="button"
         onClick={clear}
-        className="pressable flex h-11 items-center justify-center gap-2 rounded-[14px] bg-tile font-medium text-[13px] hover:bg-tile-strong"
+        className="pressable flex h-12 items-center justify-center gap-2 rounded-[18px] bg-panel font-medium text-[13px] shadow-panel hover:bg-tile"
       >
         <Plus className="size-4" /> Blank canvas
       </button>
-      {templateGroups.map((group) => (
-        <section key={group} className="grid gap-2.5">
-          <h3 className="px-1 text-muted-foreground text-xs">{group}</h3>
-          {templates
-            .filter((template) => template.group === group)
-            .map((template) => (
+      {templateGroups.map((group, index) => {
+        const items = templates.filter((template) => template.group === group)
+        return (
+          <Card
+            key={group}
+            id={`templates-${group.toLowerCase()}`}
+            title={group}
+            icon={groupIcons[group]}
+            summary={items.length}
+            folded={index > 0}
+          >
+            {items.map((template) => (
               <button
                 key={template.id}
                 type="button"
@@ -75,8 +98,9 @@ export function TemplatesPanel({ onPick }: { onPick?: () => void }) {
                 <DesignPreview design={template.design} width={500} />
               </button>
             ))}
-        </section>
-      ))}
+          </Card>
+        )
+      })}
     </div>
   )
 }

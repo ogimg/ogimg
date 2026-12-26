@@ -43,7 +43,7 @@ export function Features() {
       <Feature
         className="lg:col-span-4"
         title="One design, every size"
-        text="Eight canvases, or your own. The layers move with you when you switch."
+        text="Thirteen canvases, or your own. The layers move with you when you switch."
       >
         <SizesDemo />
       </Feature>

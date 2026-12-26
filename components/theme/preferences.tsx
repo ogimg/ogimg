@@ -31,7 +31,7 @@ export function SoundToggle() {
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
 
-  /** The new theme rises from the bottom and pushes the old one up. */
+  /** Dark comes down from the top. Light comes back up from the bottom. */
   function toggle() {
     const next = resolvedTheme === 'dark' ? 'light' : 'dark'
     playSound('theme')
@@ -47,24 +47,18 @@ export function ThemeToggle() {
       // next-themes writes the class in an effect. Set it now for the snapshot.
       document.documentElement.classList.toggle('dark', next === 'dark')
     })
-    const move = (layer: 'old' | 'new', keyframes: Keyframe[]) =>
-      document.documentElement.animate(keyframes, {
-        duration: 780,
-        easing: 'cubic-bezier(0.76, 0, 0.2, 1)',
-        fill: 'both',
-        pseudoElement: `::view-transition-${layer}(root)`,
-      })
+    const from = next === 'dark' ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)'
     transition.ready
-      .then(() => {
-        move('new', [
-          { clipPath: 'inset(100% 0 0 0)', transform: 'translateY(12vh)' },
-          { clipPath: 'inset(0 0 0 0)', transform: 'none' },
-        ])
-        move('old', [
-          { transform: 'none', filter: 'brightness(1)' },
-          { transform: 'translateY(-12vh)', filter: 'brightness(0.72)' },
-        ])
-      })
+      .then(() =>
+        document.documentElement.animate(
+          { clipPath: [from, 'inset(0 0 0 0)'] },
+          {
+            duration: 700,
+            easing: 'cubic-bezier(0.76, 0, 0.2, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        ),
+      )
       .catch(() => {})
   }
 

@@ -1,8 +1,9 @@
 import { getAsset } from '../editor/assets'
 import { hexToRgb } from '../editor/color'
-import type { Backdrop, Gradient } from '../editor/types'
+import type { Backdrop } from '../editor/types'
 import { artworkAsset, drawArtwork, isArtwork } from './artwork'
 import { drawField, drawTone, effectGrid, imageField } from './effects'
+import { drawGradient } from './gradient'
 import { smoothstep } from './noise'
 import { clearance, sampleScene } from './scenes'
 import {
@@ -17,101 +18,6 @@ import {
 
 const cache = createSurfaceCache(40_000_000)
 const lightCache = createSurfaceCache(10_000_000)
-
-/** Where each color of a mesh gradient sits, before it is turned. */
-const anchors = [
-  [-0.5, -0.45],
-  [0.55, -0.4],
-  [0.4, 0.5],
-  [-0.45, 0.5],
-  [0.05, 0.02],
-  [0.6, 0.1],
-]
-
-function drawMesh(
-  ctx: Context,
-  { stops, angle }: Gradient,
-  width: number,
-  height: number,
-) {
-  const cols = 72
-  const rows = Math.max(8, Math.round((cols * height) / width))
-  const { canvas, ctx: small } = createSurface(cols, rows)
-  const image = small.createImageData(cols, rows)
-  const turn = ((angle - 135) * Math.PI) / 180
-  const points = stops.map((color, i) => {
-    const [ax, ay] = anchors[i % anchors.length]
-    return {
-      x: ax * Math.cos(turn) - ay * Math.sin(turn),
-      y: ax * Math.sin(turn) + ay * Math.cos(turn),
-      // Blending squared values keeps the midpoints bright, not muddy.
-      rgb: hexToRgb(color).map((c) => c * c),
-    }
-  })
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      const x = col / (cols - 1) - 0.5
-      const y = row / (rows - 1) - 0.5
-      const total = [0, 0, 0]
-      let weight = 0
-      for (const point of points) {
-        const pull =
-          1 / ((x - point.x) ** 2 + (y - point.y) ** 2 + 0.018) ** 1.7
-        weight += pull
-        for (let c = 0; c < 3; c++) total[c] += point.rgb[c] * pull
-      }
-      const at = (row * cols + col) * 4
-      for (let c = 0; c < 3; c++)
-        image.data[at + c] = Math.sqrt(total[c] / weight)
-      image.data[at + 3] = 255
-    }
-  }
-  small.putImageData(image, 0, 0)
-  ctx.imageSmoothingQuality = 'high'
-  // Overscan hides the clamped edge pixels of the small raster.
-  ctx.drawImage(canvas, 1, 1, cols - 2, rows - 2, 0, 0, width, height)
-}
-
-function drawGradient(
-  ctx: Context,
-  gradient: Gradient,
-  width: number,
-  height: number,
-) {
-  const { type, angle, stops } = gradient
-  if (type === 'mesh') return drawMesh(ctx, gradient, width, height)
-  let paint: CanvasGradient
-  if (type === 'radial') {
-    const turn = ((angle - 90) * Math.PI) / 180
-    const x = width / 2 + Math.cos(turn) * width * 0.32
-    const y = height / 2 + Math.sin(turn) * height * 0.42
-    paint = ctx.createRadialGradient(
-      x,
-      y,
-      0,
-      x,
-      y,
-      Math.hypot(width, height) * 0.72,
-    )
-  } else {
-    const turn = ((angle - 90) * Math.PI) / 180
-    const reach =
-      (Math.abs(width * Math.cos(turn)) + Math.abs(height * Math.sin(turn))) / 2
-    const dx = Math.cos(turn) * reach
-    const dy = Math.sin(turn) * reach
-    paint = ctx.createLinearGradient(
-      width / 2 - dx,
-      height / 2 - dy,
-      width / 2 + dx,
-      height / 2 + dy,
-    )
-  }
-  stops.forEach((color, i) => {
-    paint.addColorStop(stops.length > 1 ? i / (stops.length - 1) : 0, color)
-  })
-  ctx.fillStyle = paint
-  ctx.fillRect(0, 0, width, height)
-}
 
 function drawPhoto(
   ctx: Context,
@@ -381,7 +287,13 @@ export function drawBackdrop(
       paint.fillStyle = backdrop.color
       paint.fillRect(0, 0, width, height)
     } else if (backdrop.kind === 'gradient') {
-      drawGradient(paint, backdrop.gradient, width, height)
+      drawGradient(
+        paint,
+        backdrop.gradient,
+        width,
+        height,
+        canvas.width / width,
+      )
     } else if (backdrop.kind === 'image') {
       drawPhoto(paint, backdrop, width, height, scale)
       drawClearing(paint, backdrop.clear, backdrop.color, width, height)

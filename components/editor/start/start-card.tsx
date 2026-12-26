@@ -51,7 +51,7 @@ export function StartCard({
   return (
     <div
       data-stage-ui
-      className="-translate-x-1/2 -translate-y-1/2 absolute top-[calc(50%-36px)] left-1/2 grid w-[272px] cursor-default justify-items-center gap-3"
+      className="-translate-x-1/2 -translate-y-1/2 absolute top-[calc(50%-6px)] left-1/2 grid w-[272px] cursor-default justify-items-center gap-3"
     >
       <div
         key={linking ? 'link' : 'choose'}
@@ -96,7 +96,7 @@ export function StartCard({
           </div>
         )}
       </div>
-      <p className="rounded-full bg-workbench/80 px-3 py-1 text-center text-muted-foreground text-xs">
+      <p className="rounded-full bg-panel/80 px-3 py-1 text-center text-muted-foreground text-xs">
         {linking
           ? 'Uses the top of the page as your picture'
           : 'Or paste a link or an image'}

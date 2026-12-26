@@ -1,77 +1,59 @@
 'use client'
 
 import {
-  Copy,
-  Eraser,
-  Eye,
   Layers,
   LayoutTemplate,
-  Lock,
   type LucideIcon,
-  MoveDown,
-  MoveUp,
-  PanelLeft,
-  Redo2,
   SlidersHorizontal,
   Sparkles,
-  Trash2,
-  Undo2,
-  Unlock,
 } from 'lucide-react'
-import Link from 'next/link'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { Logo, LogoMark } from '@/components/brand/logo'
+import { Logo } from '@/components/brand/logo'
 import { Segmented } from '@/components/fields'
-import { SoundToggle, ThemeToggle } from '@/components/theme/preferences'
-import { Button } from '@/components/ui/button'
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/menu'
-import { Tooltip } from '@/components/ui/tooltip'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { isBlank } from '@/lib/editor/create'
 import type { Design } from '@/lib/editor/types'
 import { cn } from '@/lib/utils'
 import { EditorProvider, useEditor, useEditorStore } from './context'
-import { DesignsMenu } from './dialogs/designs-menu'
-import { ExportMenu } from './dialogs/export-menu'
 import { PreviewDialog } from './dialogs/preview-dialog'
 import { Dock } from './dock'
+import { useExport } from './export/use-export'
 import { Inspector } from './inspector/inspector'
+import { LayerMenu } from './layer-menu'
 import { loadInitialDesign } from './load-design'
 import { LayersPanel } from './panels/layers-panel'
 import { LooksPanel } from './panels/looks-panel'
 import { TemplatesPanel } from './panels/templates-panel'
 import { pickFile } from './pick-file'
+import { SizeMenu } from './stage/size-menu'
 import { Stage } from './stage/stage'
 import { BlankBoard } from './start/blank-board'
 import { CaptureStatus, CaptureVeil } from './start/capture-veil'
 import { StartCard } from './start/start-card'
-import { useAutosave } from './use-autosave'
-import { type Commands, useCommands } from './use-commands'
+import { TopBar } from './top-bar'
+import { useCommands } from './use-commands'
 import { useShortcuts } from './use-shortcuts'
 
-const Panel = ({
+/** A column of cards. What does not fit scrolls away under a soft edge. */
+const Column = ({
   label,
+  header,
   className,
   children,
 }: {
   label: string
+  header?: ReactNode
   className?: string
   children: ReactNode
 }) => (
   <aside
     aria-label={label}
-    className={cn(
-      'flex min-h-0 flex-col overflow-hidden rounded-[26px] bg-panel shadow-panel',
-      className,
-    )}
+    className={cn('flex min-h-0 flex-col gap-2.5', className)}
   >
-    {children}
+    {header}
+    <div className="card-scroll -mx-3 -my-2.5 min-h-0 flex-1 px-3 py-2.5">
+      {children}
+    </div>
   </aside>
 )
 
@@ -98,201 +80,13 @@ const tabOptions = (withLooks: boolean) =>
         label: tabLabel(icon, label),
       }))
 
-function TopBar({
-  leftOpen,
-  onToggleLeft,
-  exporting,
-  setExporting,
-  onPreview,
-}: {
-  leftOpen: boolean
-  onToggleLeft: () => void
-  exporting: boolean
-  setExporting: (open: boolean) => void
-  onPreview: () => void
-}) {
-  const undo = useEditor((state) => state.undo)
-  const redo = useEditor((state) => state.redo)
-  const canUndo = useEditor((state) => state.history.past.length > 0)
-  const canRedo = useEditor((state) => state.history.future.length > 0)
-  const blank = useEditor((state) => isBlank(state.design))
-  const commands = useCommands()
-  const saving = useAutosave()
-
-  return (
-    <header className="flex h-10 items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-1 md:gap-2">
-        <Tooltip label="Back to home" side="bottom">
-          <Link
-            href="/"
-            aria-label="ogimg home"
-            className="pressable rounded-xl px-1.5 py-1.5"
-          >
-            <Logo className="max-md:hidden" />
-            <LogoMark className="md:hidden" />
-          </Link>
-        </Tooltip>
-        <span className="mx-1 h-5 w-px bg-hairline max-md:hidden" />
-        <Tooltip
-          label={leftOpen ? 'Hide left panel' : 'Show left panel'}
-          side="bottom"
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Toggle left panel"
-            aria-pressed={leftOpen}
-            onClick={onToggleLeft}
-            className="max-lg:hidden"
-          >
-            <PanelLeft />
-          </Button>
-        </Tooltip>
-        <DesignsMenu />
-        <output
-          className={cn(
-            'whitespace-nowrap text-xs',
-            // Good news can hide on a small screen. Bad news cannot.
-            saving === 'failed' ? 'text-danger' : 'text-faint max-xl:hidden',
-          )}
-        >
-          {saving === 'failed' ? (
-            <>
-              Not saved
-              <span className="max-xl:sr-only">
-                . Export before you close this tab.
-              </span>
-            </>
-          ) : saving === 'saving' ? (
-            'Saving'
-          ) : (
-            'Saved'
-          )}
-        </output>
-      </div>
-      <div className="flex shrink-0 items-center gap-0.5">
-        <Tooltip label="Undo" keys="⌘ Z" side="bottom">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Undo"
-            disabled={!canUndo}
-            onClick={undo}
-          >
-            <Undo2 />
-          </Button>
-        </Tooltip>
-        <Tooltip label="Redo" keys="⇧ ⌘ Z" side="bottom">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Redo"
-            disabled={!canRedo}
-            onClick={redo}
-          >
-            <Redo2 />
-          </Button>
-        </Tooltip>
-        <span className="contents max-md:hidden">
-          <Tooltip label="Clear canvas" keys="⇧ ⌘ ⌫" side="bottom">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Clear canvas"
-              disabled={blank}
-              onClick={commands.clear}
-            >
-              <Eraser />
-            </Button>
-          </Tooltip>
-        </span>
-        <span className="mx-1.5 h-5 w-px bg-hairline max-md:hidden" />
-        <span className="contents max-md:hidden">
-          <SoundToggle />
-        </span>
-        <ThemeToggle />
-        <Button
-          variant="secondary"
-          onClick={onPreview}
-          aria-label="Preview"
-          className="mx-1.5 max-md:hidden"
-        >
-          <Eye /> Preview
-        </Button>
-        <ExportMenu open={exporting} onOpenChange={setExporting} />
-      </div>
-    </header>
-  )
-}
-
-function LayerMenu({
-  commands,
-  children,
-}: {
-  commands: Commands
-  children: ReactNode
-}) {
-  const store = useEditorStore()
-  const selection = useEditor((state) => state.selection)
-  const locked = useEditor((state) =>
-    state.design.layers.some((l) => state.selection.includes(l.id) && l.locked),
-  )
-  const none = selection.length === 0
-  const reorder = (to: 'front' | 'forward' | 'backward' | 'back') => () =>
-    store.getState().reorder(selection, to)
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent>
-        <ContextMenuItem
-          disabled={none}
-          onSelect={commands.duplicate}
-          keys="⌘ D"
-        >
-          <Copy /> Duplicate
-        </ContextMenuItem>
-        <ContextMenuItem
-          disabled={none}
-          onSelect={() =>
-            store.getState().updateLayers(selection, { locked: !locked })
-          }
-        >
-          {locked ? <Unlock /> : <Lock />} {locked ? 'Unlock' : 'Lock'}
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem
-          disabled={none}
-          onSelect={reorder('front')}
-          keys="⇧ ⌘ ]"
-        >
-          <MoveUp /> Bring to front
-        </ContextMenuItem>
-        <ContextMenuItem
-          disabled={none}
-          onSelect={reorder('back')}
-          keys="⇧ ⌘ ["
-        >
-          <MoveDown /> Send to back
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem
-          disabled={none}
-          danger
-          onSelect={commands.remove}
-          keys="⌫"
-        >
-          <Trash2 /> Delete
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
-  )
-}
+/** Room for the size on top, the dock at the bottom and air on the sides. */
+const stageInset = { x: 40, top: 72, bottom: 84 }
 
 function Workspace({ link }: { link: string }) {
   const store = useEditorStore()
   const commands = useCommands()
   const hasSelection = useEditor((state) => state.selection.length > 0)
-  const empty = useEditor((state) => state.design.layers.length === 0)
   const blank = useEditor((state) => isBlank(state.design))
   const capturing = useEditor((state) => state.capturing !== null)
   const subject = useEditor((state) => state.design.subject)
@@ -302,7 +96,9 @@ function Workspace({ link }: { link: string }) {
   const [mobile, setMobile] = useState<'edit' | LeftTab>('edit')
   /** Whether the person is typing a link, on the canvas or in the dock. */
   const [linking, setLinking] = useState(false)
-  const [exporting, setExporting] = useState(false)
+  const output = useExport()
+  /** Whether the export options are open. */
+  const [choosing, setChoosing] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [dropping, setDropping] = useState(false)
 
@@ -310,7 +106,7 @@ function Workspace({ link }: { link: string }) {
     () => pickFile((file) => commands.importFiles([file])),
     [commands],
   )
-  const openExport = useCallback(() => setExporting(true), [])
+  const chooseFormat = useCallback(() => setChoosing(true), [])
   const askForLink = useCallback(() => setLinking(true), [])
 
   // A new picture brings new looks, so show them. Without one the tab is gone.
@@ -330,7 +126,9 @@ function Workspace({ link }: { link: string }) {
   useShortcuts({
     commands,
     enabled: !previewing,
-    onExport: openExport,
+    onExport: output.download,
+    onCopyImage: output.copy,
+    onChooseFormat: chooseFormat,
     onPickImage: pickImage,
     onAskForLink: askForLink,
   })
@@ -358,39 +156,39 @@ function Workspace({ link }: { link: string }) {
       <TopBar
         leftOpen={leftOpen}
         onToggleLeft={() => setLeftOpen(!leftOpen)}
-        exporting={exporting}
-        setExporting={setExporting}
         onPreview={() => setPreviewing(true)}
+        output={output}
+        choosing={choosing}
+        onChoosingChange={setChoosing}
       />
 
       <div className="flex min-h-0 flex-1 gap-3 max-lg:flex-col max-lg:gap-2.5">
         {wide && leftOpen && (
-          <Panel
+          <Column
             label="Templates and layers"
             className="focus-in w-[264px] shrink-0"
-          >
-            <div className="p-2.5">
+            header={
               <Segmented
                 label="Left panel"
                 value={left}
                 options={tabOptions(Boolean(subject))}
                 onChange={setLeft}
+                className="shrink-0 bg-tile-strong/70 dark:bg-tile"
               />
-            </div>
-            <div className="scroll-area min-h-0 flex-1">
-              {left === 'looks' && subject && <LooksPanel subject={subject} />}
-              {left === 'templates' && <TemplatesPanel />}
-              {left === 'layers' && <LayersPanel />}
-            </div>
-          </Panel>
+            }
+          >
+            {left === 'looks' && subject && <LooksPanel subject={subject} />}
+            {left === 'templates' && <TemplatesPanel />}
+            {left === 'layers' && <LayersPanel />}
+          </Column>
         )}
 
-        <div className="relative min-h-0 min-w-0 flex-1 max-lg:min-h-[34dvh]">
+        <div className="@container/stage relative min-h-0 min-w-0 flex-1 max-lg:min-h-[36dvh]">
           <LayerMenu commands={commands}>
             <div className="absolute inset-0">
               <Stage
-                inset={{ x: 20, top: 12, bottom: 84 }}
-                className="focus-in size-full rounded-[26px] [--i:1]"
+                inset={stageInset}
+                className="stage-well focus-in size-full rounded-[26px] [--i:1]"
                 board={
                   <>
                     {blank && <BlankBoard />}
@@ -398,7 +196,7 @@ function Workspace({ link }: { link: string }) {
                   </>
                 }
               >
-                {empty && !capturing && (
+                {blank && !capturing && (
                   <StartCard
                     linking={linking}
                     onLinkingChange={setLinking}
@@ -416,11 +214,16 @@ function Workspace({ link }: { link: string }) {
               </span>
             </div>
           )}
-          <div className="focus-in pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-1 [--i:3]">
+          <div className="focus-in pointer-events-none absolute inset-x-0 top-3 flex justify-center [--i:3]">
+            <div className="pointer-events-auto">
+              <SizeMenu />
+            </div>
+          </div>
+          <div className="focus-in pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3 [--i:3]">
             <div className="pointer-events-auto max-w-full">
               <Dock
                 onPickImage={pickImage}
-                linking={linking && !empty}
+                linking={linking && !blank}
                 onLinkingChange={setLinking}
               />
             </div>
@@ -428,17 +231,17 @@ function Workspace({ link }: { link: string }) {
         </div>
 
         {wide ? (
-          <Panel
+          <Column
             label="Settings"
             className="focus-in w-[304px] shrink-0 [--i:2]"
           >
-            <div className="scroll-area min-h-0 flex-1">
-              <Inspector />
-            </div>
-          </Panel>
+            <Inspector />
+          </Column>
         ) : (
-          <Panel label="Editing tools" className="h-[42dvh] shrink-0">
-            <div className="p-2">
+          <Column
+            label="Editing tools"
+            className="h-[42dvh] shrink-0"
+            header={
               <Segmented
                 label="Panel"
                 value={mobile}
@@ -457,19 +260,17 @@ function Workspace({ link }: { link: string }) {
                   ...tabOptions(Boolean(subject)),
                 ]}
                 onChange={setMobile}
+                className="shrink-0 bg-tile-strong/70 dark:bg-tile"
               />
-            </div>
-            <div className="scroll-area min-h-0 flex-1">
-              {mobile === 'edit' && <Inspector />}
-              {mobile === 'looks' && subject && (
-                <LooksPanel subject={subject} />
-              )}
-              {mobile === 'templates' && (
-                <TemplatesPanel onPick={() => setMobile('edit')} />
-              )}
-              {mobile === 'layers' && <LayersPanel />}
-            </div>
-          </Panel>
+            }
+          >
+            {mobile === 'edit' && <Inspector />}
+            {mobile === 'looks' && subject && <LooksPanel subject={subject} />}
+            {mobile === 'templates' && (
+              <TemplatesPanel onPick={() => setMobile('edit')} />
+            )}
+            {mobile === 'layers' && <LayersPanel />}
+          </Column>
         )}
       </div>
 
@@ -495,9 +296,9 @@ const Loading = () => (
       <Logo />
     </div>
     <div className="flex min-h-0 flex-1 gap-3">
-      <div className="w-[264px] rounded-[26px] bg-panel shadow-panel max-lg:hidden" />
-      <div className="flex-1" />
-      <div className="w-[304px] rounded-[26px] bg-panel shadow-panel max-lg:hidden" />
+      <div className="w-[264px] rounded-[24px] bg-panel shadow-panel max-lg:hidden" />
+      <div className="stage-well relative flex-1 rounded-[26px]" />
+      <div className="w-[304px] rounded-[24px] bg-panel shadow-panel max-lg:hidden" />
     </div>
   </main>
 )

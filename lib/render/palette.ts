@@ -1,7 +1,7 @@
 import { getAsset } from '../editor/assets'
 import { luminance, mix, rgbToHex } from '../editor/color'
 import { sceneBackdrop } from '../editor/create'
-import type { Backdrop, Gradient } from '../editor/types'
+import type { Backdrop, Gradient, GradientType, SceneId } from '../editor/types'
 import { shrink } from './surface'
 
 const cache = new Map<string, string[]>()
@@ -107,7 +107,7 @@ export function imagePalette(asset: string): string[] {
 
 export type BackdropPatch = Partial<Backdrop>
 
-/** Backdrops built from a picture's own colors. */
+/** Backdrops built from a picture's own colors, five to a row. */
 export function backdropsFrom(
   palette: string[],
   seed: number,
@@ -116,46 +116,71 @@ export function backdropsFrom(
   const hue = (hex: string) =>
     saturation([1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)))
   const vivid = [...palette].sort((a, b) => hue(b) - hue(a))
-  const [accent, second] = vivid
+  const [accent, second, third] = vivid
   const light = mix(palette[0], '#ffffff', 0.35)
   const dark = mix(palette[palette.length - 1], '#08080c', 0.35)
-  const mesh = (stops: string[], angle: number): BackdropPatch => ({
+  const gradient = (
+    type: GradientType,
+    stops: string[],
+    { angle = 135, ...rest }: Partial<Gradient> = {},
+  ): BackdropPatch => ({
     kind: 'gradient',
     gradient: {
-      type: 'mesh',
-      angle: (angle + seed * 67) % 360,
+      type,
       stops,
-    } as Gradient,
+      angle: (angle + seed * 67) % 360,
+      seed: ((seed * 0.37) % 1) + 0.2,
+      ...rest,
+    },
   })
+  const print = (
+    scene: SceneId,
+    ink: string,
+    paper: string,
+    density: number,
+  ): BackdropPatch => {
+    const { kind, effect } = sceneBackdrop(scene, ink, paper)
+    return { kind, scene, effect, density, seed: seed + 3 }
+  }
+  const pale = [
+    light,
+    mix(accent, '#ffffff', 0.45),
+    mix(second, '#ffffff', 0.55),
+    light,
+  ]
+  const deep = [dark, mix(accent, dark, 0.45), dark, mix(second, dark, 0.5)]
   return [
-    mesh(
-      [
-        light,
-        mix(accent, '#ffffff', 0.45),
-        mix(second, '#ffffff', 0.55),
-        light,
-      ],
-      135,
-    ),
-    mesh(
+    gradient('mesh', pale),
+    gradient(
+      'mesh',
       [
         mix(accent, '#ffffff', 0.12),
         accent,
         mix(second, dark, 0.25),
         mix(accent, dark, 0.4),
       ],
-      40,
+      { angle: 40 },
     ),
-    mesh([dark, mix(accent, dark, 0.45), dark, mix(second, dark, 0.5)], 200),
-    sceneBackdrop('clouds', accent, light, { seed: seed + 3, density: 48 }),
-    sceneBackdrop('flow', mix(accent, '#ffffff', 0.3), dark, {
-      seed: seed + 2,
-      density: 34,
+    gradient('mesh', deep, { angle: 200 }),
+    print('clouds', accent, light, 48),
+    print('flow', mix(accent, '#ffffff', 0.3), dark, 34),
+    gradient('silk', [light, mix(accent, '#ffffff', 0.3), second, light], {
+      angle: 70,
+      tune: { frequency: 18, height: 48, bands: 11 },
     }),
-  ].map(
-    ({ kind, gradient, scene, effect, density, seed: own }: BackdropPatch) =>
-      kind === 'scene'
-        ? { kind, scene, effect, density, seed: own }
-        : { kind, gradient },
-  )
+    gradient('silk', [dark, accent, mix(third, '#ffffff', 0.4), dark], {
+      angle: 110,
+      tune: { frequency: 22, height: 45, bands: 15 },
+    }),
+    gradient('orbs', [accent, second, third, mix(accent, light, 0.5)], {
+      ground: dark,
+      tune: { size: 50, softness: 86 },
+    }),
+    gradient('fluid', [dark, mix(accent, dark, 0.3), second, light], {
+      tune: { scale: 6, fold: 34, detail: 3 },
+    }),
+    gradient('mesh', [accent, second, dark, third], {
+      tune: { warp: 30, glass: 60, ribs: 22 },
+    }),
+  ]
 }

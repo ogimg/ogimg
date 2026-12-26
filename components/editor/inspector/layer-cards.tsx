@@ -4,18 +4,31 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  Blend,
   CaseSensitive,
+  EyeOff,
   FlipHorizontal2,
+  Frame,
+  Hash,
   ImagePlus,
   Italic,
-  Move3d,
+  Palette,
+  Pencil,
+  Printer,
+  Rotate3d,
   RotateCw,
+  Shapes,
+  SlidersHorizontal,
+  Smile,
+  SquareRoundCorner,
+  Type,
+  UnfoldHorizontal,
 } from 'lucide-react'
 import {
+  Card,
   ColorField,
   PadField,
   Row,
-  Section,
   Segmented,
   SliderField,
   SwitchField,
@@ -39,6 +52,7 @@ import {
   weightNames,
 } from '@/lib/editor/fonts'
 import { frameKinds, frameNames, hasEdge, withFrame } from '@/lib/editor/frames'
+import { effectNames } from '@/lib/editor/presets'
 import type {
   DrawLayer,
   FontId,
@@ -55,7 +69,7 @@ import { fontFamily } from '@/lib/fonts'
 import { markIds, marks } from '@/lib/render/marks'
 import { cn } from '@/lib/utils'
 import { useEditor } from '../context'
-import { MarkPicture } from '../dock'
+import { MarkPicture } from '../dock/sticker-menu'
 import { pickFile } from '../pick-file'
 import { useCommands } from '../use-commands'
 import { EffectFields } from './effect-fields'
@@ -69,12 +83,12 @@ function usePatch(id: string) {
     patch([id], change, key && `${key}-${id}`)
 }
 
-export function TextSections({ layer }: { layer: TextLayer }) {
+export function TextCards({ layer }: { layer: TextLayer }) {
   const patch = usePatch(layer.id)
   const commands = useCommands()
   return (
     <>
-      <Section title="Text">
+      <Card id="text" title="Text" icon={Type}>
         <textarea
           aria-label="Text"
           value={layer.text}
@@ -170,6 +184,29 @@ export function TextSections({ layer }: { layer: TextLayer }) {
           unit=" px"
           onChange={(size) => patch({ size }, 'size')}
         />
+      </Card>
+      <Card id="text-color" title="Color" icon={Palette}>
+        <Row>
+          <ColorField
+            label="Text"
+            value={layer.color}
+            onChange={(color) => patch({ color }, 'color')}
+          />
+          <ColorField
+            label="Highlight"
+            value={layer.fill}
+            clearable
+            onChange={(fill) => patch({ fill }, 'fill')}
+          />
+        </Row>
+      </Card>
+      <Card
+        folded
+        id="text-spacing"
+        title="Spacing"
+        icon={UnfoldHorizontal}
+        summary={`${layer.lineHeight.toFixed(2)}, ${Math.round(layer.tracking * 1000) / 10}%`}
+      >
         <SliderField
           label="Line height"
           value={layer.lineHeight}
@@ -189,22 +226,7 @@ export function TextSections({ layer }: { layer: TextLayer }) {
           unit="%"
           onChange={(value) => patch({ tracking: value / 100 }, 'tracking')}
         />
-      </Section>
-      <Section title="Color">
-        <Row>
-          <ColorField
-            label="Text"
-            value={layer.color}
-            onChange={(color) => patch({ color }, 'color')}
-          />
-          <ColorField
-            label="Highlight"
-            value={layer.fill}
-            clearable
-            onChange={(fill) => patch({ fill }, 'fill')}
-          />
-        </Row>
-      </Section>
+      </Card>
     </>
   )
 }
@@ -245,7 +267,7 @@ function FramePicture({ kind }: { kind: FrameKind }) {
   )
 }
 
-export function ImageSections({ layer }: { layer: ImageLayer }) {
+export function ImageCards({ layer }: { layer: ImageLayer }) {
   const patch = usePatch(layer.id)
   const commands = useCommands()
   const updateLayers = useEditor((state) => state.updateLayers)
@@ -265,7 +287,12 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
     layer.blur !== 0
   return (
     <>
-      <Section title="Border">
+      <Card
+        id="border"
+        title="Border"
+        icon={Frame}
+        summary={frameNames[layer.frame]}
+      >
         <TileGrid columns={5}>
           {frameKinds.map((kind) => (
             <Tile
@@ -310,6 +337,13 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
             onChange={(frameTheme) => patch({ frameTheme })}
           />
         )}
+      </Card>
+      <Card
+        id="corners"
+        title="Corners and shadow"
+        icon={SquareRoundCorner}
+        summary={`${Math.round(layer.radius)} px, ${layer.shadow}%`}
+      >
         <SliderField
           label="Corners"
           value={layer.radius}
@@ -341,10 +375,17 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
             className="w-12 justify-center px-0"
           />
         </Row>
-      </Section>
-      <Section
+      </Card>
+      <Card
+        folded
+        id="tilt"
         title="Tilt"
-        action={<Move3d className="mr-2 size-4 text-faint" />}
+        icon={Rotate3d}
+        summary={
+          layer.tiltX || layer.tiltY
+            ? `${layer.tiltY}°, ${layer.tiltX}°`
+            : 'Flat'
+        }
       >
         <PadField
           label="3D tilt"
@@ -353,14 +394,28 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
           range={45}
           onChange={(tiltY, tiltX) => patch({ tiltX, tiltY }, 'tilt')}
         />
-      </Section>
-      <Section title="Print effect">
+      </Card>
+      <Card
+        folded
+        id="effect"
+        title="Print effect"
+        icon={Printer}
+        summary={
+          layer.effect.kind === 'none' ? 'Off' : effectNames[layer.effect.kind]
+        }
+      >
         <EffectFields
           effect={layer.effect}
           onChange={(effect, key) => patch({ effect }, key)}
         />
-      </Section>
-      <Section title="Adjust" folded={!adjusted}>
+      </Card>
+      <Card
+        folded
+        id="adjust"
+        title="Adjust"
+        icon={SlidersHorizontal}
+        summary={adjusted ? 'Edited' : 'Original'}
+      >
         <SliderField
           label="Brightness"
           value={layer.brightness}
@@ -411,17 +466,19 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
             <ImagePlus /> Replace
           </Button>
         </Row>
-      </Section>
+      </Card>
     </>
   )
 }
 
-export function ShapeSections({ layer }: { layer: ShapeLayer }) {
+export function ShapeCards({ layer }: { layer: ShapeLayer }) {
   const patch = usePatch(layer.id)
   const open = layer.shape === 'line' || layer.shape === 'arrow'
   return (
-    <Section
+    <Card
+      id="shape"
       title={layer.shape === 'arrow' ? 'Arrow' : open ? 'Line' : 'Shape'}
+      icon={Shapes}
     >
       <Row>
         {!open && (
@@ -475,14 +532,14 @@ export function ShapeSections({ layer }: { layer: ShapeLayer }) {
           onChange={(dashed) => patch({ dashed })}
         />
       )}
-    </Section>
+    </Card>
   )
 }
 
-export function MarkSections({ layer }: { layer: MarkLayer }) {
+export function MarkCards({ layer }: { layer: MarkLayer }) {
   const patch = usePatch(layer.id)
   return (
-    <Section title="Icon">
+    <Card id="mark" title="Icon" icon={Smile}>
       <div className="grid grid-cols-6 gap-1">
         {markIds.map((id) => (
           <button
@@ -503,14 +560,14 @@ export function MarkSections({ layer }: { layer: MarkLayer }) {
         value={layer.color}
         onChange={(color) => patch({ color }, 'color')}
       />
-    </Section>
+    </Card>
   )
 }
 
-export function StepSections({ layer }: { layer: StepLayer }) {
+export function StepCards({ layer }: { layer: StepLayer }) {
   const patch = usePatch(layer.id)
   return (
-    <Section title="Step">
+    <Card id="step" title="Step" icon={Hash}>
       <SliderField
         label="Number"
         value={layer.value}
@@ -523,14 +580,18 @@ export function StepSections({ layer }: { layer: StepLayer }) {
         value={layer.color}
         onChange={(color) => patch({ color }, 'color')}
       />
-    </Section>
+    </Card>
   )
 }
 
-export function DrawSections({ layer }: { layer: DrawLayer }) {
+export function DrawCards({ layer }: { layer: DrawLayer }) {
   const patch = usePatch(layer.id)
   return (
-    <Section title={layer.highlighter ? 'Highlighter' : 'Pen'}>
+    <Card
+      id="draw"
+      title={layer.highlighter ? 'Highlighter' : 'Pen'}
+      icon={Pencil}
+    >
       <ColorField
         label="Color"
         value={layer.color}
@@ -544,14 +605,14 @@ export function DrawSections({ layer }: { layer: DrawLayer }) {
         unit=" px"
         onChange={(strokeWidth) => patch({ strokeWidth }, 'width')}
       />
-    </Section>
+    </Card>
   )
 }
 
-export function RedactSections({ layer }: { layer: RedactLayer }) {
+export function RedactCards({ layer }: { layer: RedactLayer }) {
   const patch = usePatch(layer.id)
   return (
-    <Section title="Redact">
+    <Card id="redact" title="Redact" icon={EyeOff}>
       <Segmented
         label="Style"
         value={layer.mode}
@@ -578,18 +639,24 @@ export function RedactSections({ layer }: { layer: RedactLayer }) {
         unit=" px"
         onChange={(radius) => patch({ radius }, 'radius')}
       />
-    </Section>
+    </Card>
   )
 }
 
-export function PlacementSection({
+export function PlacementCard({
   layer,
 }: {
   layer: { id: string; rotation: number; opacity: number }
 }) {
   const patch = usePatch(layer.id)
   return (
-    <Section title="Layer">
+    <Card
+      folded
+      id="placement"
+      title="Opacity and angle"
+      icon={Blend}
+      summary={`${layer.opacity}%, ${Math.round(layer.rotation)}°`}
+    >
       <SliderField
         label="Opacity"
         value={layer.opacity}
@@ -607,6 +674,6 @@ export function PlacementSection({
         unit="°"
         onChange={(rotation) => patch({ rotation }, 'rotation')}
       />
-    </Section>
+    </Card>
   )
 }

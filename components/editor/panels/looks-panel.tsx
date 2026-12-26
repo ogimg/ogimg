@@ -65,7 +65,7 @@ function SourceCard({ subject }: { subject: Subject }) {
   if (!source) return null
   const usesCard = card?.asset === subject.asset
   return (
-    <div className="grid gap-2.5 rounded-[18px] bg-tile/60 p-2">
+    <div className="grid gap-2.5 rounded-[24px] bg-panel p-3 shadow-panel">
       <div className="flex items-center gap-2.5">
         <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-[11px] bg-tile font-medium text-sm uppercase">
           <AssetImage asset={icon} className="size-full object-cover">
@@ -138,7 +138,7 @@ export function LooksPanel({
   }, [content])
 
   return (
-    <div className="grid gap-2.5 p-3 pt-1">
+    <div className="grid gap-2.5">
       <SourceCard subject={subject} />
       {looks.map(({ id, name, design }) => (
         <button
@@ -150,7 +150,7 @@ export function LooksPanel({
             void commands.chooseLook(id)
             onPick?.()
           }}
-          className="pressable overflow-hidden rounded-[15px] shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color,transform] duration-150 hover:outline-ink/50 aria-pressed:outline-ink"
+          className="pressable overflow-hidden rounded-[18px] shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color,transform] duration-150 hover:outline-ink/50 aria-pressed:outline-ink"
         >
           <DesignPreview design={design} width={500} />
         </button>

@@ -13,6 +13,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { DesignPreview } from '@/components/design-preview'
+import { SoundToggle, ThemeToggle } from '@/components/theme/preferences'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -191,6 +192,14 @@ export function DesignsMenu() {
             </span>
             <ChevronRight className="size-3.5 text-faint" />
           </Link>
+          {/* The top bar of a phone has no room for these. */}
+          <div className="flex h-11 items-center justify-between pr-1 pl-3 text-[13px] sm:hidden">
+            Theme and sound
+            <span className="flex">
+              <ThemeToggle />
+              <SoundToggle />
+            </span>
+          </div>
         </div>
       </PopoverContent>
     </Popover>

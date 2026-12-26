@@ -183,10 +183,59 @@ export type ArtworkId =
 
 export type SceneId = FieldId | ArtworkId
 
+export type GradientType =
+  | 'mesh'
+  | 'fluid'
+  | 'silk'
+  | 'orbs'
+  | 'linear'
+  | 'radial'
+  | 'conic'
+
+export type GradientSetting =
+  | 'sharpness'
+  | 'warp'
+  | 'ripple'
+  | 'swirl'
+  | 'scale'
+  | 'fold'
+  | 'detail'
+  | 'contrast'
+  | 'frequency'
+  | 'height'
+  | 'bands'
+  | 'size'
+  | 'softness'
+  | 'variety'
+  | 'radius'
+  | 'twist'
+  | 'glass'
+  | 'ribs'
+  | 'glassAngle'
+  | 'pixels'
+  | 'brightness'
+  | 'tone'
+  | 'saturation'
+  | 'hue'
+
+/** Lists that belong to a color share its position in `stops`. */
 export type Gradient = {
-  type: 'linear' | 'radial' | 'mesh'
+  type: GradientType
   angle: number
+  /** Two to eight colors. */
   stops: string[]
+  /** Where each color sits, 0–1 from the top left. Follows `angle` if unset. */
+  points?: Point[]
+  /** Colors that shuffling leaves alone. */
+  locks?: boolean[]
+  /** The middle of a radial or conic gradient, 0–1 from the top left. */
+  center?: Point
+  /** The color between the shapes of an orbs gradient. */
+  ground?: string
+  /** Picks one of many versions of the same settings. */
+  seed?: number
+  /** Only what differs from the defaults in `lib/editor/gradient.ts`. */
+  tune?: Partial<Record<GradientSetting, number>>
 }
 
 export type Backdrop = {

@@ -11,6 +11,7 @@ import type { Box, Tool } from '@/lib/editor/types'
 import { cn } from '@/lib/utils'
 import { useEditor, useView, useViewStore } from '../context'
 import { DesignCanvas } from './design-canvas'
+import { GradientPoints } from './gradient-points'
 import { Overlay } from './overlay'
 import { TextEditor } from './text-editor'
 import { useStageGestures } from './use-stage-gestures'
@@ -59,30 +60,26 @@ export function Stage({
   const zoom = useView((state) => state.zoom)
   const x = useView((state) => state.x)
   const y = useView((state) => state.y)
-  const fit = useView((state) => state.fit)
   const { feedback, hovered, handlers } = useStageGestures(viewport, spaceHeld)
 
   useLayoutEffect(() => {
     const element = viewport.current
-    if (!element || !fit) return
+    if (!element) return
     const update = () => {
       const { clientWidth, clientHeight } = element
       if (!clientWidth || !clientHeight) return
-      const next = Math.min(
-        (clientWidth - inset.x * 2) / width,
-        (clientHeight - inset.top - inset.bottom) / height,
-      )
-      view.setState({
-        zoom: Math.max(0.05, next),
-        x: 0,
-        y: (inset.top - inset.bottom) / 2,
+      view.getState().setRoom({
+        width: clientWidth - inset.x * 2,
+        height: clientHeight - inset.top - inset.bottom,
+        offset: (inset.top - inset.bottom) / 2,
+        board: { width, height },
       })
     }
     update()
     const observer = new ResizeObserver(update)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [view, fit, width, height, inset.x, inset.top, inset.bottom])
+  }, [view, width, height, inset.x, inset.top, inset.bottom])
 
   useEffect(() => {
     const element = viewport.current
@@ -138,7 +135,7 @@ export function Stage({
       ref={viewport}
       data-stage
       className={cn(
-        'relative select-none data-panning:cursor-grab',
+        'group/stage relative select-none data-panning:cursor-grab',
         // On a page, a vertical swipe still scrolls.
         embedded ? 'touch-pan-y' : 'touch-none overflow-hidden',
         cursors[tool],
@@ -150,7 +147,7 @@ export function Stage({
         <>
           <div
             className={cn(
-              'absolute rounded-[3px] shadow-panel',
+              'absolute rounded-[8px] shadow-board',
               empty &&
                 'bg-[conic-gradient(var(--tile-strong)_25%,var(--panel)_0_50%,var(--tile-strong)_0_75%,var(--panel)_0)] bg-[length:20px_20px]',
               embedded && 'rounded-[inherit]',
@@ -165,6 +162,7 @@ export function Stage({
           >
             <DesignCanvas width={width} height={height} zoom={zoom} />
             {board}
+            <GradientPoints />
           </div>
           <Overlay
             selected={selected}

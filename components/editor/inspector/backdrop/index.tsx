@@ -1,0 +1,244 @@
+'use client'
+
+import { Shuffle, Sparkles, Wallpaper } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { DesignPreview } from '@/components/design-preview'
+import { Card, ColorField, Swatch, Tile, TileGrid } from '@/components/fields'
+import { Button } from '@/components/ui/button'
+import { Tooltip } from '@/components/ui/tooltip'
+import { subscribeAssets } from '@/lib/editor/assets'
+import { defaultBackdrop, noEffect } from '@/lib/editor/create'
+import { randomGradient, randomScene, solidPresets } from '@/lib/editor/presets'
+import type { Backdrop, Effect } from '@/lib/editor/types'
+import { isArtwork } from '@/lib/render/artwork'
+import { backdropsFrom, imagePalette } from '@/lib/render/palette'
+import { playSound } from '@/lib/sound'
+import { useEditor } from '../../context'
+import { pickFile } from '../../pick-file'
+import { useCommands } from '../../use-commands'
+import {
+  ColorsCard,
+  FinishCard,
+  GradientPresets,
+  ShapeCard,
+} from './gradient-cards'
+import { PhotoPicker, PhotoPrintCard } from './photo-cards'
+import { PrintCard, ScenePicker } from './scene-cards'
+import { LightCard, PatternCard } from './texture-cards'
+import { thumb } from './thumb'
+
+const kinds: { value: Backdrop['kind']; label: string }[] = [
+  { value: 'gradient', label: 'Gradient' },
+  { value: 'scene', label: 'Print' },
+  { value: 'solid', label: 'Solid' },
+  { value: 'image', label: 'Photo' },
+  { value: 'none', label: 'None' },
+]
+
+function KindPicture({ kind }: { kind: Backdrop['kind'] }) {
+  const looks: Record<Backdrop['kind'], string> = {
+    scene:
+      'bg-[radial-gradient(var(--foreground)_1.4px,transparent_1.5px)] bg-[length:5px_5px]',
+    gradient: 'bg-linear-135 from-[#8ea2ff] to-[#ffb199]',
+    solid: 'bg-foreground',
+    image: 'bg-linear-to-b from-[#a9c8ff] from-50% to-[#5f7f5a] to-50%',
+    none: 'bg-[conic-gradient(var(--tile-strong)_25%,var(--panel)_0_50%,var(--tile-strong)_0_75%,var(--panel)_0)] bg-[length:10px_10px]',
+  }
+  return <span className={`size-7 rounded-full shadow-panel ${looks[kind]}`} />
+}
+
+/** Backdrops made from the colors of the first picture on the canvas. */
+function AutoBackdrops() {
+  const update = useEditor((state) => state.updateBackdrop)
+  const asset = useEditor((state) => {
+    const image = state.design.layers.find((layer) => layer.type === 'image')
+    return image?.type === 'image' ? image.asset : ''
+  })
+  const [seed, setSeed] = useState(0)
+  const [loaded, setLoaded] = useState(0)
+  useEffect(() => subscribeAssets(() => setLoaded((count) => count + 1)), [])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `loaded` reruns this once the picture has decoded.
+  const options = useMemo(() => {
+    const palette = asset ? imagePalette(asset) : []
+    return backdropsFrom(palette, seed).map((patch) => ({
+      patch,
+      design: thumb(patch),
+    }))
+  }, [asset, seed, loaded])
+
+  if (!options.length) return null
+  return (
+    <div className="grid gap-2 rounded-[16px] bg-tile/60 p-2">
+      <div className="flex items-center justify-between pl-1.5 text-[13px]">
+        <span className="flex items-center gap-1.5">
+          <Sparkles className="size-3.5 text-ink" /> From your image
+        </span>
+        <Tooltip label="Try other mixes">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Try other mixes"
+            onClick={() => {
+              setSeed(seed + 1)
+              playSound('toggle')
+            }}
+          >
+            <Shuffle />
+          </Button>
+        </Tooltip>
+      </div>
+      <TileGrid columns={5}>
+        {options.map(({ patch, design }, index) => (
+          <Tile
+            // biome-ignore lint/suspicious/noArrayIndexKey: the slots never reorder.
+            key={index}
+            bare
+            label={`Matched backdrop ${index + 1}`}
+            onSelect={() => update(patch)}
+          >
+            <DesignPreview design={design} width={120} label="" />
+          </Tile>
+        ))}
+      </TileGrid>
+    </div>
+  )
+}
+
+function SolidPicker({ color: active }: { color: string }) {
+  const update = useEditor((state) => state.updateBackdrop)
+  return (
+    <>
+      <div className="grid grid-cols-6 gap-2">
+        {solidPresets.map((color) => (
+          <button
+            key={color}
+            type="button"
+            aria-label={color}
+            aria-pressed={active === color}
+            onClick={() => {
+              update({ color })
+              playSound('select')
+            }}
+            className="pressable rounded-[13px] outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-ink"
+          >
+            <Swatch
+              color={color}
+              className="aspect-square size-auto rounded-[13px]"
+            />
+          </button>
+        ))}
+      </div>
+      <ColorField
+        label="Color"
+        value={active}
+        onChange={(color) => update({ color }, 'color')}
+      />
+    </>
+  )
+}
+
+/** Everything behind the layers, one card for each kind of decision. */
+export function BackdropCards() {
+  const backdrop = useEditor((state) => state.design.backdrop)
+  const update = useEditor((state) => state.updateBackdrop)
+  const subject = useEditor((state) => state.design.subject)
+  const commands = useCommands()
+
+  function shuffle() {
+    playSound('toggle')
+    if (backdrop.kind === 'gradient') {
+      update({ gradient: randomGradient() })
+      return
+    }
+    const { scene, seed, ink, paper } = randomScene()
+    update({
+      kind: 'scene',
+      scene,
+      seed,
+      effect: {
+        ...backdrop.effect,
+        kind: backdrop.effect.kind === 'none' ? 'dither' : backdrop.effect.kind,
+        ink,
+        paper,
+      },
+    })
+  }
+
+  function setKind(kind: Backdrop['kind']) {
+    if (kind === 'image' && !backdrop.asset && subject) {
+      // The picture the design is about makes the best first backdrop.
+      update({ kind, asset: subject.asset, effect: noEffect, blur: 40 })
+      return
+    }
+    if (kind === 'image' && !backdrop.asset) {
+      pickFile((file) => commands.setBackdropImage(file))
+      return
+    }
+    // Scenes start as a print, unless they were painted. Photos start plain.
+    const fresh: Effect = {
+      ...defaultBackdrop.effect,
+      kind: isArtwork(backdrop.scene) ? 'none' : 'dither',
+    }
+    const effect =
+      kind === 'scene' && backdrop.effect.kind === 'none'
+        ? fresh
+        : kind === 'image' && backdrop.kind === 'scene'
+          ? noEffect
+          : backdrop.effect
+    update({ kind, effect })
+  }
+
+  const { kind } = backdrop
+  return (
+    <>
+      <Card
+        id="backdrop"
+        title="Backdrop"
+        icon={Wallpaper}
+        summary={kinds.find(({ value }) => value === kind)?.label}
+        action={
+          <Tooltip label="Surprise me">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Shuffle backdrop"
+              onClick={shuffle}
+            >
+              <Shuffle />
+            </Button>
+          </Tooltip>
+        }
+      >
+        <TileGrid columns={5}>
+          {kinds.map(({ value, label }) => (
+            <Tile
+              key={value}
+              label={label}
+              selected={kind === value}
+              onSelect={() => setKind(value)}
+              className="[&>span:first-child]:aspect-square"
+            >
+              <KindPicture kind={value} />
+            </Tile>
+          ))}
+        </TileGrid>
+        <AutoBackdrops />
+        {kind === 'gradient' && <GradientPresets />}
+        {kind === 'scene' && <ScenePicker backdrop={backdrop} />}
+        {kind === 'solid' && <SolidPicker color={backdrop.color} />}
+        {kind === 'image' && <PhotoPicker backdrop={backdrop} />}
+      </Card>
+      {kind === 'gradient' && (
+        <>
+          <ColorsCard />
+          <ShapeCard />
+          <FinishCard />
+        </>
+      )}
+      {kind === 'scene' && <PrintCard backdrop={backdrop} />}
+      {kind === 'image' && <PhotoPrintCard backdrop={backdrop} />}
+      <PatternCard backdrop={backdrop} />
+      <LightCard backdrop={backdrop} />
+    </>
+  )
+}

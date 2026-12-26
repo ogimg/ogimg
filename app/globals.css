@@ -26,12 +26,20 @@
   --code-keyword: #c2255c;
   --code-string: #2440ff;
   --code-number: #b35309;
+  --board: #ebebef;
+  --board-dot: rgb(11 11 40 / 0.11);
   --panel-shadow:
     0 0 0 1px rgb(11 11 40 / 0.055), 0 1px 2px rgb(11 11 40 / 0.03),
     0 12px 32px -18px rgb(11 11 40 / 0.14);
   --float-shadow:
     0 0 0 1px rgb(11 11 40 / 0.07), 0 2px 6px rgb(11 11 40 / 0.05),
     0 24px 48px -20px rgb(11 11 40 / 0.26);
+  --board-shadow:
+    0 0 0 1px rgb(11 11 40 / 0.06), 0 2px 6px rgb(11 11 40 / 0.06),
+    0 32px 64px -28px rgb(11 11 40 / 0.42);
+  --well-shadow:
+    inset 0 0 0 1px rgb(11 11 40 / 0.07), inset 0 2px 6px rgb(11 11 40 / 0.08),
+    inset 0 20px 56px -24px rgb(11 11 40 / 0.18);
 }
 
 .dark {
@@ -53,11 +61,18 @@
   --code-keyword: #ff8ab3;
   --code-string: #9dacff;
   --code-number: #ffb86b;
+  --board: #101012;
+  --board-dot: rgb(255 255 255 / 0.085);
   --panel-shadow:
     0 0 0 1px rgb(255 255 255 / 0.055), inset 0 1px 0 rgb(255 255 255 / 0.03);
   --float-shadow:
     0 0 0 1px rgb(255 255 255 / 0.085), inset 0 1px 0 rgb(255 255 255 / 0.04),
     0 28px 56px -20px rgb(0 0 0 / 0.8);
+  --board-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.07), 0 32px 64px -24px rgb(0 0 0 / 0.9);
+  --well-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.055),
+    inset 0 3px 10px rgb(0 0 0 / 0.55), inset 0 24px 64px -28px rgb(0 0 0 / 0.9);
 }
 
 @theme inline {
@@ -87,10 +102,42 @@
 
   --shadow-panel: var(--panel-shadow);
   --shadow-float: var(--float-shadow);
+  --shadow-board: var(--board-shadow);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
+  /* A spring with no bounce: quick to start, slow to settle. */
+  --ease-spring: linear(
+    0,
+    0.057,
+    0.179,
+    0.32,
+    0.454,
+    0.572,
+    0.67,
+    0.749,
+    0.811,
+    0.86,
+    0.896,
+    0.924,
+    0.945,
+    0.96,
+    0.971,
+    0.98,
+    0.986,
+    0.99,
+    0.993,
+    0.995,
+    0.997,
+    0.998,
+    0.999,
+    1,
+    1
+  );
+
+  --animate-card-open: card-open 0.32s var(--ease-spring);
+  --animate-card-close: card-close 0.26s var(--ease-spring);
   --animate-accordion-down: accordion-down 0.24s var(--ease-out);
   --animate-accordion-up: accordion-up 0.18s var(--ease-out);
 }
@@ -148,6 +195,43 @@
   scrollbar-color: var(--tile-strong) transparent;
 }
 
+/*
+ * The table the canvas lies on: a dotted sheet, sunk a little below the
+ * panels. The shadow is on top, so a zoomed canvas slides under the rim.
+ */
+@utility stage-well {
+  background-color: var(--board);
+  background-image: radial-gradient(
+    circle,
+    var(--board-dot) 1px,
+    transparent 1.3px
+  );
+  background-size: 16px 16px;
+  background-position: center;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--well-shadow);
+    pointer-events: none;
+  }
+}
+
+/* A scrolling column of cards, with a soft edge instead of a scrollbar. */
+@utility card-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 10px,
+    #000 calc(100% - 22px),
+    transparent
+  );
+}
+
 /* Presses answer at once and settle quickly. */
 @utility pressable {
   transition:
@@ -178,6 +262,26 @@
   }
 }
 
+@keyframes card-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+  }
+}
+
+@keyframes card-close {
+  from {
+    height: var(--radix-collapsible-content-height);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
 @keyframes accordion-down {
   from {
     height: 0;
@@ -198,7 +302,7 @@
   }
 }
 
-/* The theme change rises from the bottom. See components/theme/preferences. */
+/* The theme wipes across the page. See components/theme/preferences. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

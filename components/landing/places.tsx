@@ -23,15 +23,16 @@ export function Places() {
     [],
   )
   return (
-    <div className="mx-auto grid max-w-[620px] gap-6 px-4 md:px-6">
+    <div className="mx-auto grid max-w-[960px] gap-7 px-4 md:px-8">
       <Segmented
         label="App"
         value={place}
         options={linkPlaces.map((value) => ({ value, label: value }))}
         onChange={setPlace}
+        className="mx-auto w-full max-w-[620px]"
       />
-      <div className="grid min-h-[320px] items-start sm:min-h-[440px]">
-        <LinkCard place={place} design={design} width={1100} {...details} />
+      <div className="@container grid min-h-[320px] items-start lg:min-h-[600px]">
+        <LinkCard place={place} design={design} width={1600} {...details} />
       </div>
     </div>
   )

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import {
-  canvasSizes,
   createDesign,
   createImage,
   createShape,
@@ -10,6 +9,7 @@ import {
 } from '../lib/editor/create.ts'
 import { framedHeight, frameKinds, withFrame } from '../lib/editor/frames.ts'
 import { createHistory, record, redo, undo } from '../lib/editor/history.ts'
+import { canvasSizes, ratioName, sizeName } from '../lib/editor/sizes.ts'
 import { htmlTags, nextMetadata } from '../lib/editor/snippets.ts'
 import { createEditorStore } from '../lib/editor/store.ts'
 import { templates } from '../lib/editor/templates/index.ts'
@@ -116,4 +116,13 @@ test('generated tags escape what people type', () => {
   assert.ok(html.includes('&quot;Fast&quot; &amp; &lt;easy&gt; it'))
   assert.ok(!html.includes('<easy>'))
   assert.ok(nextMetadata(meta).includes(`it\\'s`))
+})
+
+test('canvas sizes are unique and have readable names', () => {
+  const ids = canvasSizes.map((size) => size.id)
+  assert.equal(new Set(ids).size, ids.length)
+  assert.equal(sizeName({ width: 1200, height: 630 }), 'Open Graph')
+  assert.equal(sizeName({ width: 1201, height: 630 }), 'Custom')
+  assert.equal(ratioName({ width: 1920, height: 1080 }), '16:9')
+  assert.equal(ratioName({ width: 1200, height: 630 }), '1.90:1')
 })

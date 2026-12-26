@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { Segmented } from '@/components/fields'
-import { canvasSizes, resizeDesign } from '@/lib/editor/create'
+import { resizeDesign } from '@/lib/editor/create'
+import { canvasSizes } from '@/lib/editor/sizes'
 import { findTemplate, templates } from '@/lib/editor/templates'
 
 const shown = ['og', 'banner', 'square', 'story'] as const

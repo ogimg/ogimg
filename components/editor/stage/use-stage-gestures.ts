@@ -18,6 +18,7 @@ import {
   snapBounds,
   unionBounds,
 } from '@/lib/editor/geometry'
+import { addColor, gradientStyles } from '@/lib/editor/gradient'
 import type { Design, DrawLayer, Layer, Point, Tool } from '@/lib/editor/types'
 import { refitText } from '@/lib/render/text'
 import { playSound } from '@/lib/sound'
@@ -25,7 +26,7 @@ import { useEditorStore, useViewStore } from '../context'
 import { isSegment, resizeGroup, resizeLayer, rotateLayers } from './transform'
 
 type Gesture = { start: Point; client: Point } & (
-  | { kind: 'pan'; x: number; y: number }
+  | { kind: 'pan' }
   | { kind: 'marquee'; keep: string[] }
   | {
       kind: 'move'
@@ -207,8 +208,7 @@ export function useStageGestures(
 
     if (event.button === 1 || spaceHeld.current || state.tool === 'hand') {
       event.preventDefault()
-      const { x, y } = view.getState()
-      begin({ ...at, kind: 'pan', x, y })
+      begin({ ...at, kind: 'pan' })
       return
     }
 
@@ -311,11 +311,10 @@ export function useStageGestures(
 
     switch (active.kind) {
       case 'pan':
-        view.setState({
-          x: active.x + client.x - active.client.x,
-          y: active.y + client.y - active.client.y,
-          fit: false,
-        })
+        view
+          .getState()
+          .pan(client.x - active.client.x, client.y - active.client.y)
+        active.client = client
         return
 
       case 'marquee': {
@@ -531,14 +530,20 @@ export function useStageGestures(
   }
 
   function onDoubleClick(event: { clientX: number; clientY: number }) {
-    const { design, tool, edit } = store.getState()
+    const { design, tool, edit, updateBackdrop } = store.getState()
     if (tool !== 'select') return
-    const hit = layerAt(
-      design,
-      toCanvas({ x: event.clientX, y: event.clientY }),
-      view.getState().zoom,
-    )
+    const at = toCanvas({ x: event.clientX, y: event.clientY })
+    const hit = layerAt(design, at, view.getState().zoom)
     if (hit?.type === 'text') edit(hit.id)
+    if (hit || !design.layers.length) return
+    // On an open stretch of a gradient, a double-click drops a new color.
+    const { kind, gradient } = design.backdrop
+    const x = at.x / design.width
+    const y = at.y / design.height
+    if (kind !== 'gradient' || x < 0 || x > 1 || y < 0 || y > 1) return
+    if (gradientStyles[gradient.type].moves !== 'colors') return
+    updateBackdrop({ gradient: addColor(gradient, { x, y }) })
+    playSound('add')
   }
 
   return {

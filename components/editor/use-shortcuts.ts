@@ -32,7 +32,10 @@ type Options = {
   commands: Commands
   /** Off while a dialog is open. */
   enabled: boolean
+  /** Saves the file in the chosen format. */
   onExport: () => void
+  onCopyImage: () => void
+  onChooseFormat: () => void
   onPickImage: () => void
   onAskForLink: () => void
 }
@@ -41,6 +44,8 @@ export function useShortcuts({
   commands,
   enabled,
   onExport,
+  onCopyImage,
+  onChooseFormat,
   onPickImage,
   onAskForLink,
 }: Options) {
@@ -63,8 +68,8 @@ export function useShortcuts({
               .filter((l) => !l.hidden && !l.locked)
               .map((l) => l.id),
           ),
-        e: onExport,
-        ...(event.shiftKey && { Backspace: commands.clear }),
+        e: event.shiftKey ? onChooseFormat : onExport,
+        ...(event.shiftKey && { Backspace: commands.clear, c: onCopyImage }),
         ']': () => reorder(selection, event.shiftKey ? 'front' : 'forward'),
         '[': () => reorder(selection, event.shiftKey ? 'back' : 'backward'),
         '0': view.getState().setFit,
@@ -147,5 +152,15 @@ export function useShortcuts({
       window.removeEventListener('cut', onCopy)
       window.removeEventListener('paste', onPaste)
     }
-  }, [enabled, commands, store, view, onExport, onPickImage, onAskForLink])
+  }, [
+    enabled,
+    commands,
+    store,
+    view,
+    onExport,
+    onCopyImage,
+    onChooseFormat,
+    onPickImage,
+    onAskForLink,
+  ])
 }

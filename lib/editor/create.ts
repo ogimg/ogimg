@@ -281,14 +281,3 @@ export function cloneDesign(
     ...patch,
   }
 }
-
-export const canvasSizes = [
-  { id: 'og', name: 'Open Graph', width: 1200, height: 630 },
-  { id: 'x', name: 'X post', width: 1600, height: 900 },
-  { id: 'banner', name: 'X header', width: 1500, height: 500 },
-  { id: 'github', name: 'GitHub', width: 1280, height: 640 },
-  { id: 'square', name: 'Square', width: 1080, height: 1080 },
-  { id: 'portrait', name: 'Portrait', width: 1080, height: 1350 },
-  { id: 'story', name: 'Story', width: 1080, height: 1920 },
-  { id: 'wide', name: 'Wide', width: 1920, height: 1080 },
-] as const
