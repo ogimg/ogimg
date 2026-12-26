@@ -2,7 +2,7 @@
 
 import { Moon, Sun, Volume2, VolumeX } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { type MouseEvent, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
@@ -31,7 +31,8 @@ export function SoundToggle() {
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
 
-  function toggle(event: MouseEvent<HTMLButtonElement>) {
+  /** The new theme rises from the bottom and pushes the old one up. */
+  function toggle() {
     const next = resolvedTheme === 'dark' ? 'light' : 'dark'
     playSound('theme')
     const reduced = window.matchMedia(
@@ -41,33 +42,28 @@ export function ThemeToggle() {
       setTheme(next)
       return
     }
-    const box = event.currentTarget.getBoundingClientRect()
-    const x = box.left + box.width / 2
-    const y = box.top + box.height / 2
-    const radius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    )
     const transition = document.startViewTransition(() => {
       flushSync(() => setTheme(next))
       // next-themes writes the class in an effect. Set it now for the snapshot.
       document.documentElement.classList.toggle('dark', next === 'dark')
     })
+    const move = (layer: 'old' | 'new', keyframes: Keyframe[]) =>
+      document.documentElement.animate(keyframes, {
+        duration: 780,
+        easing: 'cubic-bezier(0.76, 0, 0.2, 1)',
+        fill: 'both',
+        pseudoElement: `::view-transition-${layer}(root)`,
+      })
     transition.ready
       .then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${radius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 620,
-            easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          },
-        )
+        move('new', [
+          { clipPath: 'inset(100% 0 0 0)', transform: 'translateY(12vh)' },
+          { clipPath: 'inset(0 0 0 0)', transform: 'none' },
+        ])
+        move('old', [
+          { transform: 'none', filter: 'brightness(1)' },
+          { transform: 'translateY(-12vh)', filter: 'brightness(0.72)' },
+        ])
       })
       .catch(() => {})
   }

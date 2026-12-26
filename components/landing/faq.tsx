@@ -18,6 +18,11 @@ const questions = [
       'Yes. Every template, effect and export is free, with no account and no watermark. The code is open source under the Apache 2.0 license, so you can also run it yourself.',
   },
   {
+    question: 'Can I start from my own website?',
+    answer:
+      'Yes. Paste its address on this page or in the editor. ogimg takes a picture of the top of the page, reads its headline and colors, and lays them out in several looks. If the site already has a share image, you can start from that one too. Everything stays editable.',
+  },
+  {
     question: 'What size should I use?',
     answer:
       'Start with 1200 × 630, the default canvas. There are also presets for X headers, GitHub, square posts, portraits, stories and wide images, and your layers move with you when you switch.',
@@ -25,7 +30,7 @@ const questions = [
   {
     question: 'Where are my designs and images stored?',
     answer:
-      'In this browser. Pictures you add are never uploaded to a server. Clearing your site data removes them, so export anything you want to keep.',
+      'In this browser. Pictures you add are never uploaded. If you start from a link, our server opens that page to take its picture, and may keep a copy for an hour. Clearing your site data removes your designs, so export anything you want to keep.',
   },
   {
     question: 'How do I add the image to my site?',

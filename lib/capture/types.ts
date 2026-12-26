@@ -1,0 +1,45 @@
+export type Scheme = 'light' | 'dark'
+
+/** What the server reads from a page. Pictures travel as data URLs. */
+export type Capture = {
+  url: string
+  image: string
+  icon: string
+  /** The image this page already shares, or empty when it has none. */
+  card: string
+  /** The largest heading on screen, which usually sells the page best. */
+  headline: string
+  title: string
+  description: string
+  /** Font family of the headline, as the page declares it. */
+  font: string
+  /** Page background, text and button colors. Empty when unclear. */
+  paper: string
+  ink: string
+  accent: string
+}
+
+export const captureErrors = {
+  address:
+    'That doesn’t look like a web address. Try something like stripe.com.',
+  private: 'That address is on a private network, so it can’t be opened here.',
+  missing: 'That page doesn’t exist. Check the address and try again.',
+  blocked:
+    'That site turns away automated visits. Upload a screenshot of it instead.',
+  unreachable: 'That site didn’t answer. Check the address and try again.',
+  slow: 'That site took too long to load. Try again, or upload a screenshot.',
+  busy: 'A lot of sites are being opened right now. Try again in a minute.',
+  unavailable:
+    'Website capture isn’t set up on this server. Upload a screenshot instead.',
+} as const
+
+export type CaptureErrorCode = keyof typeof captureErrors
+
+export class CaptureError extends Error {
+  code: CaptureErrorCode
+  constructor(code: CaptureErrorCode, cause?: unknown) {
+    super(captureErrors[code], { cause })
+    this.name = 'CaptureError'
+    this.code = code
+  }
+}

@@ -1,4 +1,4 @@
-import type { Backdrop, SceneId } from '../editor/types'
+import type { Backdrop, FieldId, SceneId } from '../editor/types'
 import { fbm, smoothstep } from './noise'
 
 /**
@@ -45,7 +45,7 @@ function shade(
   return clamp(dot)
 }
 
-const scenes: Record<SceneId, Scene> = {
+const scenes: Record<FieldId, Scene> = {
   ring(x, y, seed) {
     const px = (x - 0.42) / 0.62
     const py = (y - 0.06) / 0.62
@@ -158,6 +158,7 @@ const scenes: Record<SceneId, Scene> = {
 }
 
 export const sceneNames: Record<SceneId, string> = {
+  alpine: 'Alpine',
   clouds: 'Clouds',
   ring: 'Ring',
   ridge: 'Ridge',
@@ -166,9 +167,15 @@ export const sceneNames: Record<SceneId, string> = {
   flow: 'Flow',
   orb: 'Orb',
   sweep: 'Sweep',
+  wave: 'Wave',
+  orbit: 'Orbit',
+  mist: 'Mist',
+  prism: 'Prism',
+  blueprint: 'Guides',
 }
 
 export const sceneIds = Object.keys(sceneNames) as SceneId[]
+export const fieldIds = Object.keys(scenes) as FieldId[]
 
 /** How much of the backdrop shows at a point, from 0 to 1. */
 export function clearance(side: Backdrop['clear'], u: number, v: number) {
@@ -182,7 +189,7 @@ export function clearance(side: Backdrop['clear'], u: number, v: number) {
 type SceneOptions = Pick<Backdrop, 'seed' | 'zoom' | 'density' | 'clear'>
 
 export function sampleScene(
-  id: SceneId,
+  id: FieldId,
   cols: number,
   rows: number,
   aspect: number,

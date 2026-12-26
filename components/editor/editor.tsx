@@ -2,6 +2,7 @@
 
 import {
   Copy,
+  Eraser,
   Eye,
   Layers,
   LayoutTemplate,
@@ -12,12 +13,13 @@ import {
   PanelLeft,
   Redo2,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Undo2,
   Unlock,
 } from 'lucide-react'
 import Link from 'next/link'
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Logo, LogoMark } from '@/components/brand/logo'
 import { Segmented } from '@/components/fields'
 import { SoundToggle, ThemeToggle } from '@/components/theme/preferences'
@@ -31,6 +33,7 @@ import {
 } from '@/components/ui/menu'
 import { Tooltip } from '@/components/ui/tooltip'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { isBlank } from '@/lib/editor/create'
 import type { Design } from '@/lib/editor/types'
 import { cn } from '@/lib/utils'
 import { EditorProvider, useEditor, useEditorStore } from './context'
@@ -41,9 +44,13 @@ import { Dock } from './dock'
 import { Inspector } from './inspector/inspector'
 import { loadInitialDesign } from './load-design'
 import { LayersPanel } from './panels/layers-panel'
+import { LooksPanel } from './panels/looks-panel'
 import { TemplatesPanel } from './panels/templates-panel'
 import { pickFile } from './pick-file'
 import { Stage } from './stage/stage'
+import { BlankBoard } from './start/blank-board'
+import { CaptureStatus, CaptureVeil } from './start/capture-veil'
+import { StartCard } from './start/start-card'
 import { useAutosave } from './use-autosave'
 import { type Commands, useCommands } from './use-commands'
 import { useShortcuts } from './use-shortcuts'
@@ -74,6 +81,23 @@ const tabLabel = (Icon: LucideIcon, text: string) => (
   </>
 )
 
+type LeftTab = 'looks' | 'templates' | 'layers'
+
+const leftTabs: { value: LeftTab; label: string; icon: LucideIcon }[] = [
+  { value: 'looks', label: 'Looks', icon: Sparkles },
+  { value: 'templates', label: 'Templates', icon: LayoutTemplate },
+  { value: 'layers', label: 'Layers', icon: Layers },
+]
+
+/** Looks only exist once there is a picture. Three tabs drop their icons. */
+const tabOptions = (withLooks: boolean) =>
+  withLooks
+    ? leftTabs
+    : leftTabs.slice(1).map(({ value, label, icon }) => ({
+        value,
+        label: tabLabel(icon, label),
+      }))
+
 function TopBar({
   leftOpen,
   onToggleLeft,
@@ -91,6 +115,8 @@ function TopBar({
   const redo = useEditor((state) => state.redo)
   const canUndo = useEditor((state) => state.history.past.length > 0)
   const canRedo = useEditor((state) => state.history.future.length > 0)
+  const blank = useEditor((state) => isBlank(state.design))
+  const commands = useCommands()
   const saving = useAutosave()
 
   return (
@@ -125,15 +151,23 @@ function TopBar({
         <DesignsMenu />
         <output
           className={cn(
-            'text-faint text-xs max-xl:hidden',
-            saving === 'failed' && 'text-danger',
+            'whitespace-nowrap text-xs',
+            // Good news can hide on a small screen. Bad news cannot.
+            saving === 'failed' ? 'text-danger' : 'text-faint max-xl:hidden',
           )}
         >
-          {saving === 'failed'
-            ? 'Not saved. Export before you close this tab.'
-            : saving === 'saving'
-              ? 'Saving'
-              : 'Saved'}
+          {saving === 'failed' ? (
+            <>
+              Not saved
+              <span className="max-xl:sr-only">
+                . Export before you close this tab.
+              </span>
+            </>
+          ) : saving === 'saving' ? (
+            'Saving'
+          ) : (
+            'Saved'
+          )}
         </output>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
@@ -159,6 +193,19 @@ function TopBar({
             <Redo2 />
           </Button>
         </Tooltip>
+        <span className="contents max-md:hidden">
+          <Tooltip label="Clear canvas" keys="⇧ ⌘ ⌫" side="bottom">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Clear canvas"
+              disabled={blank}
+              onClick={commands.clear}
+            >
+              <Eraser />
+            </Button>
+          </Tooltip>
+        </span>
         <span className="mx-1.5 h-5 w-px bg-hairline max-md:hidden" />
         <span className="contents max-md:hidden">
           <SoundToggle />
@@ -241,15 +288,20 @@ function LayerMenu({
   )
 }
 
-function Workspace() {
+function Workspace({ link }: { link: string }) {
   const store = useEditorStore()
   const commands = useCommands()
   const hasSelection = useEditor((state) => state.selection.length > 0)
   const empty = useEditor((state) => state.design.layers.length === 0)
+  const blank = useEditor((state) => isBlank(state.design))
+  const capturing = useEditor((state) => state.capturing !== null)
+  const subject = useEditor((state) => state.design.subject)
   const wide = useMediaQuery('(min-width: 1024px)')
-  const [left, setLeft] = useState<'templates' | 'layers'>('templates')
+  const [left, setLeft] = useState<LeftTab>(subject ? 'looks' : 'templates')
   const [leftOpen, setLeftOpen] = useState(true)
-  const [mobile, setMobile] = useState<'edit' | 'templates' | 'layers'>('edit')
+  const [mobile, setMobile] = useState<'edit' | LeftTab>('edit')
+  /** Whether the person is typing a link, on the canvas or in the dock. */
+  const [linking, setLinking] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [dropping, setDropping] = useState(false)
@@ -259,18 +311,36 @@ function Workspace() {
     [commands],
   )
   const openExport = useCallback(() => setExporting(true), [])
+  const askForLink = useCallback(() => setLinking(true), [])
+
+  // A new picture brings new looks, so show them. Without one the tab is gone.
+  const picture = subject?.asset
+  useEffect(() => {
+    setLeft(picture ? 'looks' : 'templates')
+    setMobile((tab) => (picture ? 'looks' : tab === 'looks' ? 'edit' : tab))
+    setLinking(false)
+  }, [picture])
+
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!link || opened.current) return
+    opened.current = true
+    void commands.addWebsite(link)
+  }, [link, commands])
   useShortcuts({
     commands,
     enabled: !previewing,
     onExport: openExport,
     onPickImage: pickImage,
+    onAskForLink: askForLink,
   })
 
   return (
     <main
       className="flex h-dvh flex-col gap-2.5 overflow-hidden bg-workbench p-2.5 md:gap-3 md:p-3"
       onDragOver={(event) => {
-        if (!event.dataTransfer.types.includes('Files')) return
+        const { types } = event.dataTransfer
+        if (!types.includes('Files') && !types.includes('text/uri-list')) return
         event.preventDefault()
         setDropping(true)
       }}
@@ -281,7 +351,7 @@ function Workspace() {
       onDrop={(event) => {
         event.preventDefault()
         setDropping(false)
-        void commands.importFiles(event.dataTransfer.files)
+        commands.drop(event.dataTransfer)
       }}
     >
       <h1 className="sr-only">ogimg editor</h1>
@@ -303,18 +373,14 @@ function Workspace() {
               <Segmented
                 label="Left panel"
                 value={left}
-                options={[
-                  {
-                    value: 'templates',
-                    label: tabLabel(LayoutTemplate, 'Templates'),
-                  },
-                  { value: 'layers', label: tabLabel(Layers, 'Layers') },
-                ]}
+                options={tabOptions(Boolean(subject))}
                 onChange={setLeft}
               />
             </div>
             <div className="scroll-area min-h-0 flex-1">
-              {left === 'templates' ? <TemplatesPanel /> : <LayersPanel />}
+              {left === 'looks' && subject && <LooksPanel subject={subject} />}
+              {left === 'templates' && <TemplatesPanel />}
+              {left === 'layers' && <LayersPanel />}
             </div>
           </Panel>
         )}
@@ -325,48 +391,38 @@ function Workspace() {
               <Stage
                 inset={{ x: 20, top: 12, bottom: 84 }}
                 className="focus-in size-full rounded-[26px] [--i:1]"
+                board={
+                  <>
+                    {blank && <BlankBoard />}
+                    <CaptureVeil />
+                  </>
+                }
               >
-                {empty && (
-                  <div
-                    data-stage-ui
-                    className="-translate-x-1/2 -translate-y-1/2 absolute top-[calc(50%-36px)] left-1/2 grid w-60 gap-2 rounded-[24px] bg-panel p-2.5 shadow-float"
-                  >
-                    <Button
-                      variant="primary"
-                      className="h-11 rounded-[15px]"
-                      onClick={pickImage}
-                    >
-                      Add an image
-                    </Button>
-                    <Button
-                      variant="tile"
-                      className="h-11 rounded-[15px]"
-                      onClick={() => commands.addText()}
-                    >
-                      Add text
-                    </Button>
-                    <Button
-                      variant="tile"
-                      className="h-11 rounded-[15px]"
-                      onClick={commands.addSample}
-                    >
-                      Try a demo screenshot
-                    </Button>
-                  </div>
+                {empty && !capturing && (
+                  <StartCard
+                    linking={linking}
+                    onLinkingChange={setLinking}
+                    onPickImage={pickImage}
+                  />
                 )}
+                <CaptureStatus />
               </Stage>
             </div>
           </LayerMenu>
           {dropping && (
             <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-[26px] border-2 border-ink border-dashed bg-ink/8">
               <span className="rounded-full bg-panel px-5 py-3 font-medium text-sm shadow-float">
-                Drop to add the image
+                Drop to add it
               </span>
             </div>
           )}
           <div className="focus-in pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-1 [--i:3]">
             <div className="pointer-events-auto max-w-full">
-              <Dock onPickImage={pickImage} />
+              <Dock
+                onPickImage={pickImage}
+                linking={linking && !empty}
+                onLinkingChange={setLinking}
+              />
             </div>
           </div>
         </div>
@@ -389,22 +445,25 @@ function Workspace() {
                 options={[
                   {
                     value: 'edit',
-                    label: tabLabel(
-                      SlidersHorizontal,
-                      hasSelection ? 'Layer' : 'Canvas',
-                    ),
+                    label: subject
+                      ? hasSelection
+                        ? 'Layer'
+                        : 'Canvas'
+                      : tabLabel(
+                          SlidersHorizontal,
+                          hasSelection ? 'Layer' : 'Canvas',
+                        ),
                   },
-                  {
-                    value: 'templates',
-                    label: tabLabel(LayoutTemplate, 'Templates'),
-                  },
-                  { value: 'layers', label: tabLabel(Layers, 'Layers') },
+                  ...tabOptions(Boolean(subject)),
                 ]}
                 onChange={setMobile}
               />
             </div>
             <div className="scroll-area min-h-0 flex-1">
               {mobile === 'edit' && <Inspector />}
+              {mobile === 'looks' && subject && (
+                <LooksPanel subject={subject} />
+              )}
               {mobile === 'templates' && (
                 <TemplatesPanel onPick={() => setMobile('edit')} />
               )}
@@ -444,19 +503,28 @@ const Loading = () => (
 )
 
 export function Editor() {
-  const [design, setDesign] = useState<Design | null>(null)
+  const [initial, setInitial] = useState<{
+    design: Design
+    link: string
+  } | null>(null)
   useEffect(() => {
     let current = true
-    loadInitialDesign().then((next) => current && setDesign(next))
+    loadInitialDesign().then((next) => {
+      if (!current) return
+      setInitial(next)
+      // A reload should resume the edited design, not start this one again.
+      if (window.location.search)
+        window.history.replaceState(null, '', window.location.pathname)
+    })
     return () => {
       current = false
     }
   }, [])
 
-  if (!design) return <Loading />
+  if (!initial) return <Loading />
   return (
-    <EditorProvider design={design}>
-      <Workspace />
+    <EditorProvider design={initial.design}>
+      <Workspace link={initial.link} />
     </EditorProvider>
   )
 }

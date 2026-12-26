@@ -1,25 +1,55 @@
 import type { Design } from './types'
+import { upgradeDesign } from './upgrade'
 
 const designs = 'designs'
 const assets = 'assets'
 
-export type SavedDesign = { id: string; updatedAt: number; design: Design }
+export type SavedDesign = {
+  id: string
+  createdAt: number
+  updatedAt: number
+  design: Design
+}
 
 let connection: Promise<IDBDatabase> | null = null
 
-function open(): Promise<IDBDatabase> {
-  connection ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('ogimg-studio', 1)
+function connect(version?: number) {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open('ogimg-studio', version)
     request.onupgradeneeded = () => {
-      request.result.createObjectStore(designs, { keyPath: 'id' })
-      request.result.createObjectStore(assets)
+      const { result } = request
+      if (!result.objectStoreNames.contains(designs))
+        result.createObjectStore(designs, { keyPath: 'id' })
+      if (!result.objectStoreNames.contains(assets))
+        result.createObjectStore(assets)
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
-  }).catch((error) => {
-    connection = null
-    throw error
   })
+}
+
+function open(): Promise<IDBDatabase> {
+  connection ??= connect()
+    .then((database) => {
+      const { objectStoreNames: stores, version } = database
+      if (stores.contains(designs) && stores.contains(assets)) return database
+      // Something else opened the database first and left it without tables.
+      // Tables can only be added by moving to a new version.
+      database.close()
+      return connect(version + 1)
+    })
+    .then((database) => {
+      // Lets another tab make that move instead of waiting for this one.
+      database.onversionchange = () => {
+        database.close()
+        connection = null
+      }
+      return database
+    })
+    .catch((error) => {
+      connection = null
+      throw error
+    })
   return connection
 }
 
@@ -37,10 +67,24 @@ async function run<T>(
   })
 }
 
-export const saveDesign = (design: Design) =>
-  run(designs, 'readwrite', (store) =>
-    store.put({ id: design.id, updatedAt: Date.now(), design }),
+/** Saves a design and remembers when it was first made. */
+export async function saveDesign(design: Design, at = Date.now()) {
+  const old = await run<SavedDesign | undefined>(designs, 'readonly', (store) =>
+    store.get(design.id),
   )
+  await run(designs, 'readwrite', (store) =>
+    store.put({
+      id: design.id,
+      createdAt: old?.createdAt ?? old?.updatedAt ?? at,
+      updatedAt: at,
+      design,
+    }),
+  )
+}
+
+/** Puts back a design exactly as it was, dates included. */
+export const restoreDesign = (saved: SavedDesign) =>
+  run(designs, 'readwrite', (store) => store.put(saved))
 
 export const deleteDesign = (id: string) =>
   run(designs, 'readwrite', (store) => store.delete(id))
@@ -50,7 +94,13 @@ export async function listDesigns(): Promise<SavedDesign[]> {
   const saved = await run<SavedDesign[]>(designs, 'readonly', (store) =>
     store.getAll(),
   )
-  return saved.sort((a, b) => b.updatedAt - a.updatedAt)
+  return saved
+    .map((item) => ({
+      ...item,
+      createdAt: item.createdAt ?? item.updatedAt,
+      design: upgradeDesign(item.design),
+    }))
+    .sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 export const saveAsset = (id: string, blob: Blob) =>

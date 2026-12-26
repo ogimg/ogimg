@@ -17,6 +17,12 @@ const petals = Array.from({ length: 6 }, (_, i) => {
   return `M${point(-10, -1.3)}L${point(10, -1.3)}L${point(10, 1.3)}L${point(-10, 1.3)}Z`
 })
 
+/** Three tall rings, side by side and leaning. */
+const rings = [-2.7, 0, 2.7].map(
+  (shift) =>
+    `M${4.6 + shift} ${19.4 + shift}a5.6 10.5 45 1 1 14.8-14.8a5.6 10.5 45 1 1-14.8 14.8Z`,
+)
+
 export const marks: Record<MarkId, Mark> = {
   ring: {
     label: 'Ring',
@@ -34,10 +40,7 @@ export const marks: Record<MarkId, Mark> = {
   orbit: {
     label: 'Orbit',
     mode: 'stroke',
-    paths: [
-      'M2.5 17.5a11 4.5-30 1 1 19-11a11 4.5-30 1 1-19 11Z',
-      'M2.5 6.5a11 4.5 30 1 1 19 11a11 4.5 30 1 1-19-11Z',
-    ],
+    paths: rings,
   },
   layers: {
     label: 'Layers',

@@ -20,9 +20,12 @@ export type EditorState = {
   tool: Tool
   /** Set while a pointer gesture runs, so it lands as a single undo step. */
   gesture: Design | null
+  /** The site being opened right now, such as "stripe.com". */
+  capturing: string | null
 
   select: (ids: string[]) => void
   setTool: (tool: Tool) => void
+  setCapturing: (site: string | null) => void
   edit: (id: string | null) => void
   update: (change: (design: Design) => Design, mergeKey?: string) => void
   updateBackdrop: (patch: Partial<Backdrop>, mergeKey?: string) => void
@@ -92,7 +95,9 @@ export function createEditorStore(initial: Design) {
       editing: null,
       tool: 'select',
       gesture: null,
+      capturing: null,
 
+      setCapturing: (capturing) => set({ capturing }),
       select: (selection) => set({ selection, editing: null }),
       setTool: (tool) =>
         set((state) => ({

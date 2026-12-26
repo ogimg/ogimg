@@ -8,10 +8,8 @@ const cache = new Map<string, string[]>()
 
 const saturation = (rgb: number[]) => Math.max(...rgb) - Math.min(...rgb)
 
-/** Six representative colors, lightest first. */
-export function imagePalette(asset: string): string[] {
-  const hit = cache.get(asset)
-  if (hit) return hit
+/** The picture's opaque pixels, read from a small copy. */
+function samplePixels(asset: string) {
   const image = getAsset(asset)
   if (!image) return []
   const side = 64
@@ -27,6 +25,46 @@ export function imagePalette(asset: string): string[] {
   const pixels: number[][] = []
   for (let i = 0; i < data.length; i += 4)
     if (data[i + 3] > 200) pixels.push([data[i], data[i + 1], data[i + 2]])
+  return pixels
+}
+
+const hueOf = ([r, g, b]: number[]) => {
+  const top = Math.max(r, g, b)
+  const span = top - Math.min(r, g, b)
+  if (top === r) return ((g - b) / span + 6) % 6
+  return top === g ? (b - r) / span + 2 : (r - g) / span + 4
+}
+
+/**
+ * The strong colors in a picture and how much of it each one covers, widest
+ * first. Small logos and photos score low, so they cannot pass for a brand.
+ */
+export function imageHues(asset: string) {
+  const pixels = samplePixels(asset)
+  const buckets = Array.from({ length: 12 }, () => [0, 0, 0, 0, 0])
+  for (const pixel of pixels) {
+    const strength = saturation(pixel)
+    if (strength < 56) continue
+    const bucket = buckets[Math.floor(hueOf(pixel) * 2) % 12]
+    const weight = strength ** 2
+    for (let c = 0; c < 3; c++) bucket[c] += pixel[c] * weight
+    bucket[3] += weight
+    bucket[4]++
+  }
+  return buckets
+    .filter((bucket) => bucket[4])
+    .map(([r, g, b, weight, count]) => ({
+      color: rgbToHex([r / weight, g / weight, b / weight]),
+      share: count / pixels.length,
+    }))
+    .sort((a, b) => b.share - a.share)
+}
+
+/** Six representative colors, lightest first. */
+export function imagePalette(asset: string): string[] {
+  const hit = cache.get(asset)
+  if (hit) return hit
+  const pixels = samplePixels(asset)
   if (!pixels.length) return []
 
   // Start from pixels that are far apart, so small accents keep a cluster.

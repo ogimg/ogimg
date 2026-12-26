@@ -12,7 +12,7 @@ import { findTemplate, templates } from '@/lib/editor/templates'
 const details = {
   title: 'Drafts now sync while you type',
   description: 'Offline edits merge by themselves the next time you connect.',
-  domain: 'tidewater.app',
+  domain: 'yoursite.com',
 }
 
 /** One design, shown the way each app unfurls it. */

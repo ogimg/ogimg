@@ -46,7 +46,7 @@ On the homepage, picking a swatch under the canvas changes `--ink`, so the hero,
 | hairline | #e4e4e9 | #232328 | Rules |
 | ink | #2440ff | #8496ff | Selection, focus, print |
 
-Components use these names, never raw hex values. The exceptions are colors that belong to a design, such as swatches and window buttons.
+Components use these names, never raw hex values. The exceptions are colors that belong to a design, such as swatches. Code has three colors of its own: `code-keyword`, `code-string` and `code-number`.
 
 ## Type
 
@@ -55,6 +55,18 @@ Host Grotesk sets headings and the wordmark, in medium weight with tight trackin
 ## Shape
 
 Corners are concentric. A panel is 26px, and with 12px of padding the fields inside are 14px. Popovers are 22px and dialogs 28px. Depth comes from `shadow-panel` for resting surfaces and `shadow-float` for anything above them.
+
+## Starting
+
+An empty canvas is a sheet of guides with one card on it: Image, Website, Demo. Every choice ends in a finished design, never a bare picture on white. The card uses full pills inside a 34px corner, which sets it apart from the panels as the one thing to press.
+
+Looks live in the left panel, under the two pictures a site can start from: its page and the image it shares today. Each is drawn from the same picture, words and colors, so choosing between them is comparing results, not reading names.
+
+## Pictures
+
+A picture sits in a glass border: a see-through rim that lets the backdrop's color in, with corners concentric to the picture inside. It may run off the right and bottom edges, so the part worth reading is larger. No window bars and no devices. They add detail that says nothing about the picture.
+
+Template artwork is drawn from parts of an interface, such as a dial, a switch or a few keys, large enough to read at thumbnail size. Never use a shrunken screenshot of an app.
 
 ## Hairlines
 
@@ -67,6 +79,7 @@ Every setting is one of the components in `components/fields`:
 - `SliderField`: the whole bar is the control. Drag it, type over the number, or double-click to reset.
 - `Segmented`: two to six options, with a thumb that slides.
 - `Tile`: a choice you can recognize from a picture.
+- `NumberField`: an exact size in pixels, with one letter as its label.
 - `PadField`: two related values on one surface, used for 3D tilt.
 - `ColorField`: a swatch that opens the picker.
 
@@ -76,9 +89,11 @@ Every setting is one of the components in `components/fields`:
 | --- | --- |
 | Page load | Content comes into focus once: blur, 14px rise, 900ms, 70ms stagger. The clouds roll up over 1.8s |
 | Scroll | `BlurIn` on a few large blocks. Never on every element |
+| Website capture | A dither print rolls across the empty canvas while the site opens, then lifts off in Bayer order over 800ms to show the design |
 | Press | Scale to 0.97 in 160ms |
 | Menus and popovers | Scale from 0.97 at the trigger, 180ms in, 120ms out |
-| Theme | A circle opens from the button, 620ms |
+| Theme | The new theme rises from the bottom edge and pushes the old one up as it dims, 780ms |
+| Looks on the homepage | One dissolves into the next every 2.8s while in view, and stops as soon as the pointer enters |
 | Keyboard actions | No animation |
 
 Use `--ease-out` for entrances and `--ease-in-out` for movement on screen. Under reduced motion, movement becomes a short fade and the hero holds a still frame.
@@ -89,4 +104,4 @@ Sounds are short, quiet and synthesized in `lib/sound.ts`. They confirm an actio
 
 ## Writing
 
-Plain verbs and sentence case. A button says what happens. An error says what went wrong and what to do next.
+Plain verbs and sentence case. A button says what happens. An error says what went wrong and what to do next. Anything that removes work offers Undo instead of asking first.

@@ -9,7 +9,7 @@ import type {
   StepLayer,
 } from '../editor/types'
 import { fontFamily } from '../fonts'
-import { drawBackdrop, drawLight } from './backdrop'
+import { backdropAsset, drawBackdrop, drawLight } from './backdrop'
 import { drawImageLayer } from './image'
 import { drawMark } from './marks'
 import { blurSurface, type Context, createSurface, shrink } from './surface'
@@ -201,7 +201,7 @@ export async function prepareDesign(design: Design): Promise<Design> {
   await Promise.all([
     loadFonts(design),
     loadAssets([
-      design.backdrop.kind === 'image' ? design.backdrop.asset : '',
+      backdropAsset(design.backdrop),
       ...design.layers.map((layer) =>
         layer.type === 'image' ? layer.asset : '',
       ),

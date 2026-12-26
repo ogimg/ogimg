@@ -12,7 +12,7 @@ import { framedHeight, frameKinds, withFrame } from '../lib/editor/frames.ts'
 import { createHistory, record, redo, undo } from '../lib/editor/history.ts'
 import { htmlTags, nextMetadata } from '../lib/editor/snippets.ts'
 import { createEditorStore } from '../lib/editor/store.ts'
-import { templates } from '../lib/editor/templates.ts'
+import { templates } from '../lib/editor/templates/index.ts'
 
 test('edits with the same key merge, and later ones do not', () => {
   let history = createHistory('a')

@@ -18,8 +18,12 @@ export async function importImage(file: Blob) {
   const url = URL.createObjectURL(file)
   try {
     const image = new Image()
-    image.src = url
-    await image.decode()
+    // `decode()` stalls in background tabs, so wait for the load event.
+    await new Promise((resolve, reject) => {
+      image.onload = resolve
+      image.onerror = reject
+      image.src = url
+    })
     const width = image.naturalWidth || 1200
     const height = image.naturalHeight || 800
     const vector = file.type.includes('svg')

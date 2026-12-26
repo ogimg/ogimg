@@ -3,6 +3,7 @@
 import {
   ArrowUpRight,
   Circle,
+  Globe,
   Grid3x3,
   Hand,
   Hash,
@@ -40,6 +41,7 @@ import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { useEditor, useView } from './context'
 import { brush } from './stage/use-stage-gestures'
+import { WebsiteForm } from './start/website-form'
 import { useCommands } from './use-commands'
 
 type ToolInfo = { tool: Tool; label: string; keys: string; icon: LucideIcon }
@@ -264,6 +266,34 @@ function ZoomControls() {
   )
 }
 
+function WebsiteMenu({
+  open,
+  onOpenChange,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  return (
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <Tooltip label="Website" keys="W">
+        <PopoverTrigger asChild>
+          <DockButton aria-label="Add website">
+            <Globe />
+          </DockButton>
+        </PopoverTrigger>
+      </Tooltip>
+      <PopoverContent
+        side="top"
+        className="w-[280px] rounded-[32px]"
+        // Focus stays on the canvas, so its shortcuts keep working.
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <WebsiteForm onDone={() => onOpenChange(false)} />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 /** Fades whichever end of a row still has something to scroll to. */
 function useEdgeFade() {
   const row = useRef<HTMLDivElement>(null)
@@ -292,9 +322,13 @@ function useEdgeFade() {
 
 export function Dock({
   onPickImage,
+  linking,
+  onLinkingChange,
   children,
 }: {
   onPickImage: () => void
+  linking: boolean
+  onLinkingChange: (linking: boolean) => void
   children?: ReactNode
 }) {
   const showBrush = useEditor((state) => usesBrush.includes(state.tool))
@@ -326,6 +360,7 @@ export function Dock({
             <ImagePlus />
           </DockButton>
         </Tooltip>
+        <WebsiteMenu open={linking} onOpenChange={onLinkingChange} />
         <StickerMenu />
         <Divider />
         {shapes.map((info) => (

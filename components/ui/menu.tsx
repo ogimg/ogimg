@@ -91,11 +91,13 @@ export function DropdownMenuItem({
   className,
   keys,
   danger,
+  asChild,
   children,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Item> & ItemExtras) {
   return (
     <DropdownMenuPrimitive.Item
+      asChild={asChild}
       className={cn(
         item,
         danger && 'text-danger [&_svg]:text-danger',
@@ -103,8 +105,18 @@ export function DropdownMenuItem({
       )}
       {...props}
     >
-      {children}
-      <Shortcut keys={keys} />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <Shortcut keys={keys} />
+        </>
+      )}
     </DropdownMenuPrimitive.Item>
   )
 }
+
+export const DropdownMenuSeparator = () => (
+  <DropdownMenuPrimitive.Separator className="mx-2 my-1.5 h-px bg-hairline" />
+)

@@ -27,7 +27,12 @@ export function TemplatesPanel({ onPick }: { onPick?: () => void }) {
         width: current.width,
         height: current.height,
       })
-      return { ...fitted, id: current.id, name: template.name }
+      return {
+        ...fitted,
+        id: current.id,
+        name: template.name,
+        subject: current.subject && { ...current.subject, look: '' },
+      }
     })
     onPick?.()
   }

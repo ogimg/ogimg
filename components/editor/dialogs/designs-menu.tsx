@@ -1,6 +1,15 @@
 'use client'
 
-import { ChevronDown, CopyPlus, FilePlus2, Trash2 } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronRight,
+  CopyPlus,
+  Eraser,
+  FilePlus2,
+  FolderOpen,
+  Trash2,
+} from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { DesignPreview } from '@/components/design-preview'
@@ -10,34 +19,31 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { cloneDesign, createDesign } from '@/lib/editor/create'
+import { cloneDesign, createDesign, isBlank } from '@/lib/editor/create'
 import {
   deleteDesign,
   listDesigns,
+  restoreDesign,
   type SavedDesign,
   saveDesign,
 } from '@/lib/editor/storage'
 import type { Design } from '@/lib/editor/types'
 import { prepareDesign } from '@/lib/render'
 import { playSound } from '@/lib/sound'
+import { age } from '@/lib/time'
 import { useEditor, useEditorStore } from '../context'
+import { useCommands } from '../use-commands'
 
-function age(time: number) {
-  const minutes = Math.round((Date.now() - time) / 60_000)
-  if (minutes < 1) return 'Just now'
-  const format = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-  if (minutes < 60) return format.format(-minutes, 'minute')
-  if (minutes < 60 * 24) return format.format(-Math.round(minutes / 60), 'hour')
-  if (minutes < 60 * 24 * 7)
-    return format.format(-Math.round(minutes / 1440), 'day')
-  return new Date(time).toLocaleDateString()
-}
+/** How many recent designs the menu lists. The rest are on their own page. */
+const recent = 4
 
-/** The design's name, and every other design saved in this browser. */
+/** The design's name, the last few designs, and the way to all of them. */
 export function DesignsMenu() {
   const store = useEditorStore()
   const name = useEditor((state) => state.design.name)
   const id = useEditor((state) => state.design.id)
+  const blank = useEditor((state) => isBlank(state.design))
+  const commands = useCommands()
   const [open, setOpen] = useState(false)
   const [saved, setSaved] = useState<SavedDesign[]>([])
 
@@ -63,7 +69,7 @@ export function DesignsMenu() {
     toast(`Deleted ${item.design.name}`, {
       action: {
         label: 'Undo',
-        onClick: () => saveDesign(item.design).then(refresh),
+        onClick: () => restoreDesign(item).then(refresh),
       },
     })
   }
@@ -117,10 +123,21 @@ export function DesignsMenu() {
           >
             <CopyPlus /> Duplicate
           </Button>
+          <Button
+            variant="tile"
+            disabled={blank}
+            className="col-span-2 h-11 rounded-[14px] text-[13px]"
+            onClick={() => {
+              commands.clear()
+              setOpen(false)
+            }}
+          >
+            <Eraser /> Clear canvas
+          </Button>
         </div>
         {saved.length > 0 && (
           <ul className="scroll-area -mx-1 mt-3 grid max-h-[46dvh] gap-1 px-1">
-            {saved.map((item) => (
+            {saved.slice(0, recent).map((item) => (
               <li key={item.id} className="group relative">
                 <button
                   type="button"
@@ -162,9 +179,19 @@ export function DesignsMenu() {
             ))}
           </ul>
         )}
-        <p className="px-1 pt-3 pb-0.5 text-faint text-xs">
-          Saved in this browser only.
-        </p>
+        <div className="mt-2 border-hairline border-t pt-2">
+          <Link
+            href="/projects"
+            className="flex h-11 items-center gap-2.5 rounded-[14px] px-3 text-[13px] hover:bg-tile"
+          >
+            <FolderOpen className="size-4 text-muted-foreground" />
+            All projects
+            <span className="ml-auto text-faint tabular-nums">
+              {saved.length}
+            </span>
+            <ChevronRight className="size-3.5 text-faint" />
+          </Link>
+        </div>
       </PopoverContent>
     </Popover>
   )

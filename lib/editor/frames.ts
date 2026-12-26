@@ -2,44 +2,32 @@ import type { FrameKind, ImageLayer } from './types'
 
 export const frameNames: Record<FrameKind, string> = {
   none: 'None',
-  macos: 'macOS',
-  safari: 'Safari',
-  windows: 'Windows',
   glass: 'Glass',
   card: 'Card',
   stack: 'Stack',
   fan: 'Fan',
-  phone: 'Phone',
 }
 
 export const frameKinds = Object.keys(frameNames) as FrameKind[]
 
-type Framed = Pick<ImageLayer, 'frame' | 'width' | 'ratio'>
+/** Frames with a border whose width can be set. */
+export const hasEdge = (frame: FrameKind) =>
+  frame === 'glass' || frame === 'card'
 
-/** Space the frame takes around the picture. It scales with the width. */
-export function frameInsets({ frame, width }: Pick<Framed, 'frame' | 'width'>) {
-  const all = (value: number) => ({
-    top: value,
-    right: value,
-    bottom: value,
-    left: value,
-  })
-  switch (frame) {
-    case 'macos':
-    case 'windows':
-      return { ...all(0), top: width * 0.046 }
-    case 'safari':
-      return { ...all(0), top: width * 0.058 }
-    case 'glass':
-      return all(width * 0.016)
-    case 'card':
-      return all(width * 0.024)
-    case 'stack':
-      return { ...all(0), top: width * 0.056 }
-    case 'phone':
-      return all(width * 0.042)
-    default:
-      return all(0)
+type Framed = Pick<ImageLayer, 'frame' | 'edge' | 'width' | 'ratio'>
+
+/** Space the frame takes around the picture. */
+export function frameInsets({
+  frame,
+  edge,
+  width,
+}: Pick<Framed, 'frame' | 'edge' | 'width'>) {
+  const side = hasEdge(frame) ? edge : 0
+  return {
+    top: frame === 'stack' ? width * 0.056 : side,
+    right: side,
+    bottom: side,
+    left: side,
   }
 }
 
@@ -50,8 +38,11 @@ export function framedHeight(layer: Framed) {
   return inner / layer.ratio + inset.top + inset.bottom
 }
 
-/** Swaps the frame and keeps the picture itself uncropped. */
-export function withFrame(layer: ImageLayer, frame: FrameKind): ImageLayer {
-  const next = { ...layer, frame }
+/** Changes the frame or its border and keeps the picture uncropped. */
+export function withFrame(
+  layer: ImageLayer,
+  change: Partial<Pick<ImageLayer, 'frame' | 'edge'>>,
+): ImageLayer {
+  const next = { ...layer, ...change }
   return { ...next, height: framedHeight(next) }
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { bayer8, imageField, quantize } from '../lib/render/effects.ts'
-import { sampleScene, sceneIds } from '../lib/render/scenes.ts'
+import { fieldIds, sampleScene } from '../lib/render/scenes.ts'
 
 const flat = (value) => ({
   cols: 64,
@@ -30,7 +30,7 @@ test('printed coverage matches the density of the picture', () => {
 
 test('scenes stay in range and repeat for the same seed', () => {
   const options = { seed: 3.3, zoom: 100, density: 50, clear: 'none' }
-  for (const id of sceneIds) {
+  for (const id of fieldIds) {
     const once = sampleScene(id, 60, 32, 1.9, options)
     assert.ok(
       once.every((value) => value >= 0 && value <= 1),

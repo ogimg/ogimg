@@ -1,7 +1,8 @@
 import { getAsset } from '../editor/assets'
 import { hexToRgb } from '../editor/color'
 import type { Backdrop, Gradient } from '../editor/types'
-import { drawField, effectGrid, imageField } from './effects'
+import { artworkAsset, drawArtwork, isArtwork } from './artwork'
+import { drawField, drawTone, effectGrid, imageField } from './effects'
 import { smoothstep } from './noise'
 import { clearance, sampleScene } from './scenes'
 import {
@@ -142,14 +143,72 @@ function drawPhoto(
   drawField(ctx, field, backdrop.effect, width, height)
 }
 
-/** Fades a photo into the backdrop color on the side that stays clear. */
-function drawClearing(
+/**
+ * Paints a scene. An artwork keeps its own brushwork when the print style is
+ * smooth. Any other style first reads its tones, then prints them.
+ */
+function drawScene(
   ctx: Context,
-  { clear, color }: Backdrop,
+  backdrop: Backdrop,
   width: number,
   height: number,
 ) {
-  if (clear === 'none') return
+  const { scene, effect } = backdrop
+  const smooth = effect.kind === 'none'
+  if (!isArtwork(scene)) {
+    const grid = effectGrid(
+      // Smooth tones hold up at a third of the size, and load faster.
+      smooth ? { ...effect, cell: Math.max(3, width / 480) } : effect,
+      width,
+      height,
+    )
+    const density = sampleScene(
+      scene,
+      grid.cols,
+      grid.rows,
+      width / height,
+      backdrop,
+    )
+    const field = { ...grid, density }
+    if (smooth) drawTone(ctx, field, effect, width, height)
+    else drawField(ctx, field, effect, width, height)
+    return
+  }
+  if (smooth) {
+    if (effect.paper) {
+      ctx.fillStyle = effect.paper
+      ctx.fillRect(0, 0, width, height)
+    }
+    drawArtwork(ctx, scene, effect.ink, width, height, backdrop)
+    drawClearing(ctx, backdrop.clear, effect.paper, width, height)
+    return
+  }
+  const { canvas, ctx: proof } = createSurface(width, height)
+  proof.fillStyle = '#ffffff'
+  proof.fillRect(0, 0, width, height)
+  drawArtwork(proof, scene, '#000000', width, height, backdrop)
+  drawClearing(proof, backdrop.clear, '#ffffff', width, height)
+  const { cols, rows } = effectGrid(effect, width, height)
+  const pixels = shrink(canvas, cols, rows)
+    .getContext('2d')
+    ?.getImageData(0, 0, cols, rows).data
+  if (!pixels) return
+  const density = Float32Array.from(
+    { length: cols * rows },
+    (_, i) => 1 - pixels[i * 4] / 255,
+  )
+  drawField(ctx, { cols, rows, density }, effect, width, height)
+}
+
+/** Fades a picture into a color on the side that stays clear. */
+function drawClearing(
+  ctx: Context,
+  clear: Backdrop['clear'],
+  color: string,
+  width: number,
+  height: number,
+) {
+  if (clear === 'none' || !color) return
   const across = clear === 'left' || clear === 'right'
   const paint = ctx.createLinearGradient(
     0,
@@ -300,6 +359,10 @@ function drawVignette(
   ctx.restore()
 }
 
+/** The picture a backdrop needs before it can be painted, if any. */
+export const backdropAsset = ({ kind, asset, scene }: Backdrop) =>
+  kind === 'image' ? asset : kind === 'scene' ? artworkAsset(scene) : ''
+
 export function drawBackdrop(
   ctx: Context,
   backdrop: Backdrop,
@@ -308,7 +371,8 @@ export function drawBackdrop(
   scale: number,
 ) {
   const { light, lightOpacity, ...look } = backdrop
-  const ready = !backdrop.asset || Boolean(getAsset(backdrop.asset))
+  const asset = backdropAsset(backdrop)
+  const ready = !asset || Boolean(getAsset(asset))
   const key = [width, height, scale, ready, JSON.stringify(look)].join('|')
   const raster = cache(key, () => {
     const { canvas, ctx: paint } = createSurface(width * scale, height * scale)
@@ -320,17 +384,9 @@ export function drawBackdrop(
       drawGradient(paint, backdrop.gradient, width, height)
     } else if (backdrop.kind === 'image') {
       drawPhoto(paint, backdrop, width, height, scale)
-      drawClearing(paint, backdrop, width, height)
+      drawClearing(paint, backdrop.clear, backdrop.color, width, height)
     } else if (backdrop.kind === 'scene') {
-      const { cols, rows } = effectGrid(backdrop.effect, width, height)
-      const density = sampleScene(
-        backdrop.scene,
-        cols,
-        rows,
-        width / height,
-        backdrop,
-      )
-      drawField(paint, { cols, rows, density }, backdrop.effect, width, height)
+      drawScene(paint, backdrop, width, height)
     }
     drawPattern(paint, backdrop, width, height)
     if (backdrop.kind !== 'none') {

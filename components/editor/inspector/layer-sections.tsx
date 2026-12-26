@@ -38,7 +38,7 @@ import {
   nearestWeight,
   weightNames,
 } from '@/lib/editor/fonts'
-import { frameKinds, frameNames, withFrame } from '@/lib/editor/frames'
+import { frameKinds, frameNames, hasEdge, withFrame } from '@/lib/editor/frames'
 import type {
   DrawLayer,
   FontId,
@@ -209,69 +209,38 @@ export function TextSections({ layer }: { layer: TextLayer }) {
   )
 }
 
-/** A small drawing of each frame, in the interface's own colors. */
+/** A small drawing of each border, over a color so the glass shows. */
 function FramePicture({ kind }: { kind: FrameKind }) {
-  const screen = 'rounded-[4px] bg-panel shadow-panel dark:bg-foreground/20'
-  if (kind === 'phone')
-    return (
-      <span className="h-10 w-5 rounded-[6px] border-[2.5px] border-foreground/70 bg-panel dark:bg-foreground/10" />
-    )
-  if (kind === 'stack')
-    return (
-      <span className="relative h-7 w-11">
-        <span
-          className={cn(screen, '-top-1.5 absolute inset-x-2 h-4 opacity-50')}
-        />
-        <span
-          className={cn(screen, '-top-0.5 absolute inset-x-1 h-4 opacity-75')}
-        />
-        <span className={cn(screen, 'absolute inset-0 top-1')} />
-      </span>
-    )
-  if (kind === 'fan')
-    return (
-      <span className="relative h-7 w-10">
-        <span
-          className={cn(screen, '-rotate-12 absolute inset-0 opacity-50')}
-        />
-        <span className={cn(screen, '-rotate-6 absolute inset-0 opacity-75')} />
-        <span className={cn(screen, 'absolute inset-0')} />
-      </span>
-    )
-  if (kind === 'card' || kind === 'glass')
-    return (
+  const sheet = 'absolute rounded-[5px] bg-white'
+  return (
+    <span className="relative grid size-full place-items-center bg-linear-135 from-[#c9d2ff] to-[#5b6cff] dark:from-[#3a4478] dark:to-[#7d8cff]">
       <span
         className={cn(
-          'rounded-[7px] p-[3px]',
-          kind === 'card'
-            ? 'bg-panel shadow-panel dark:bg-foreground/35'
-            : 'bg-foreground/12',
+          'relative h-7 w-10',
+          kind === 'glass' && 'rounded-[8px] bg-white/45 p-1',
+          kind === 'card' && 'rounded-[8px] bg-white p-1',
         )}
       >
-        <span className="block h-6 w-9 rounded-[4px] bg-foreground/25" />
-      </span>
-    )
-  const bar = kind !== 'none'
-  return (
-    <span className={cn(screen, 'flex h-7.5 w-11 flex-col overflow-hidden')}>
-      {bar && (
+        {kind === 'stack' && (
+          <>
+            <span className={cn(sheet, '-top-1.5 inset-x-2 h-4 opacity-40')} />
+            <span className={cn(sheet, '-top-0.5 inset-x-1 h-4 opacity-70')} />
+          </>
+        )}
+        {kind === 'fan' && (
+          <>
+            <span className={cn(sheet, '-rotate-12 inset-0 opacity-40')} />
+            <span className={cn(sheet, '-rotate-6 inset-0 opacity-70')} />
+          </>
+        )}
         <span
           className={cn(
-            'flex h-2 items-center gap-[2px] bg-foreground/12 px-1',
-            kind === 'windows' && 'justify-end',
+            'relative block size-full rounded-[5px] bg-white',
+            kind === 'card' && 'rounded-[4px] bg-[#dfe3f5]',
+            kind === 'stack' && 'mt-1',
           )}
-        >
-          {[0, 1, 2].map((dot) => (
-            <span
-              key={dot}
-              className="size-[3px] rounded-full bg-foreground/45"
-            />
-          ))}
-          {kind === 'safari' && (
-            <span className="mx-auto h-[3px] w-4 rounded-full bg-foreground/25" />
-          )}
-        </span>
-      )}
+        />
+      </span>
     </span>
   )
 }
@@ -280,7 +249,15 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
   const patch = usePatch(layer.id)
   const commands = useCommands()
   const updateLayers = useEditor((state) => state.updateLayers)
-  const themed = !['none', 'phone'].includes(layer.frame)
+  const setFrame = (
+    change: Parameters<typeof withFrame>[1],
+    mergeKey?: string,
+  ) =>
+    updateLayers(
+      [layer.id],
+      (item) => (item.type === 'image' ? withFrame(item, change) : item),
+      mergeKey,
+    )
   const adjusted =
     layer.brightness !== 100 ||
     layer.contrast !== 100 ||
@@ -288,26 +265,43 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
     layer.blur !== 0
   return (
     <>
-      <Section title="Frame">
-        <TileGrid columns={3}>
+      <Section title="Border">
+        <TileGrid columns={5}>
           {frameKinds.map((kind) => (
             <Tile
               key={kind}
               label={frameNames[kind]}
               selected={layer.frame === kind}
-              onSelect={() =>
-                updateLayers([layer.id], (item) =>
-                  item.type === 'image' ? withFrame(item, kind) : item,
-                )
-              }
+              onSelect={() => setFrame({ frame: kind })}
             >
               <FramePicture kind={kind} />
             </Tile>
           ))}
         </TileGrid>
-        {themed && (
+        {hasEdge(layer.frame) && (
+          <SliderField
+            label="Width"
+            value={layer.edge}
+            min={2}
+            max={60}
+            reset={14}
+            unit=" px"
+            onChange={(edge) => setFrame({ edge }, `edge-${layer.id}`)}
+          />
+        )}
+        {layer.frame === 'glass' && (
+          <SliderField
+            label="Strength"
+            value={layer.edgeOpacity}
+            min={5}
+            reset={34}
+            unit="%"
+            onChange={(edgeOpacity) => patch({ edgeOpacity }, 'edge-opacity')}
+          />
+        )}
+        {layer.frame !== 'none' && (
           <Segmented
-            label="Frame color"
+            label="Border tone"
             value={layer.frameTheme}
             options={[
               { value: 'light', label: 'Light' },
@@ -316,16 +310,14 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
             onChange={(frameTheme) => patch({ frameTheme })}
           />
         )}
-        {layer.frame !== 'phone' && (
-          <SliderField
-            label="Corners"
-            value={layer.radius}
-            max={120}
-            reset={16}
-            unit=" px"
-            onChange={(radius) => patch({ radius }, 'radius')}
-          />
-        )}
+        <SliderField
+          label="Corners"
+          value={layer.radius}
+          max={120}
+          reset={16}
+          unit=" px"
+          onChange={(radius) => patch({ radius }, 'radius')}
+        />
         <SliderField
           label="Shadow"
           value={layer.shadow}
@@ -335,7 +327,7 @@ export function ImageSections({ layer }: { layer: ImageLayer }) {
         />
         <Row className="grid-cols-[1fr_auto]">
           <SliderField
-            label="Border"
+            label="Outline"
             value={layer.border}
             max={24}
             reset={0}

@@ -25,18 +25,20 @@ import { samples } from '@/lib/editor/samples'
 import { saveDesign } from '@/lib/editor/storage'
 import type { Design } from '@/lib/editor/types'
 import { prepareDesign } from '@/lib/render'
-import { sceneIds } from '@/lib/render/scenes'
+import { fieldIds } from '@/lib/render/scenes'
 import { playSound } from '@/lib/sound'
 import { pageInks, useInk } from './ink'
 
 const screenshot = createImage({
-  ...samples.dashboard,
-  name: 'Screenshot',
+  ...samples.board,
+  name: 'Picture',
   x: 858,
-  y: 372,
-  width: 640,
-  frame: 'macos',
-  radius: 14,
+  y: 356,
+  width: 610,
+  frame: 'glass',
+  edge: 13,
+  edgeOpacity: 42,
+  radius: 18,
   shadow: 46,
   tiltX: 8,
   tiltY: -16,
@@ -90,7 +92,7 @@ function Controls() {
 
   function shuffle() {
     const { design, updateBackdrop } = store.getState()
-    const others = sceneIds.filter((id) => id !== design.backdrop.scene)
+    const others = fieldIds.filter((id) => id !== design.backdrop.scene)
     updateBackdrop({
       scene: others[Math.floor(Math.random() * others.length)],
       seed: Math.round(Math.random() * 200) / 10,

@@ -1,3 +1,5 @@
+import type { Scheme } from '../capture/types'
+
 export type Point = { x: number; y: number }
 export type Size = { width: number; height: number }
 
@@ -37,16 +39,7 @@ export type Effect = {
   color: boolean
 }
 
-export type FrameKind =
-  | 'none'
-  | 'macos'
-  | 'safari'
-  | 'windows'
-  | 'glass'
-  | 'card'
-  | 'stack'
-  | 'fan'
-  | 'phone'
+export type FrameKind = 'none' | 'glass' | 'card' | 'stack' | 'fan'
 
 export type MarkId =
   | 'ring'
@@ -101,6 +94,10 @@ export type ImageLayer = LayerBase & {
   ratio: number
   frame: FrameKind
   frameTheme: 'light' | 'dark'
+  /** Width of the glass or card border, in canvas pixels. */
+  edge: number
+  /** How solid the glass border is, 0–100. */
+  edgeOpacity: number
   radius: number
   shadow: number
   border: number
@@ -164,7 +161,8 @@ export type Layer =
 
 export type LayerType = Layer['type']
 
-export type SceneId =
+/** Computed point by point, so it can be printed at any dot size. */
+export type FieldId =
   | 'ring'
   | 'clouds'
   | 'ridge'
@@ -173,6 +171,17 @@ export type SceneId =
   | 'flow'
   | 'orb'
   | 'sweep'
+
+/** Painted with brushes and gradients. */
+export type ArtworkId =
+  | 'alpine'
+  | 'orbit'
+  | 'mist'
+  | 'prism'
+  | 'wave'
+  | 'blueprint'
+
+export type SceneId = FieldId | ArtworkId
 
 export type Gradient = {
   type: 'linear' | 'radial' | 'mesh'
@@ -205,6 +214,34 @@ export type Backdrop = {
   vignette: number
 }
 
+export type Picture = { asset: string; ratio: number }
+
+/**
+ * What a design is about: one picture, the words that go with it and the
+ * colors they came in. Looks are built from this, so a link or an upload can
+ * be laid out many ways without asking for anything twice.
+ */
+export type Subject = Picture & {
+  /** The top of the site. Empty for an upload. */
+  page: Picture | null
+  /** The image the site shares today, when it has one. */
+  card: Picture | null
+  title: string
+  description: string
+  /** Where it came from, such as "stripe.com". Empty for an upload. */
+  site: string
+  /** The site's icon as an asset id, or empty. */
+  icon: string
+  font: FontId
+  paper: string
+  ink: string
+  /** The site's button color. Empty when it only uses neutrals. */
+  accent: string
+  /** The look on the canvas right now. */
+  look: string
+  source?: { url: string; scheme: Scheme }
+}
+
 export type Design = Size & {
   version: 2
   id: string
@@ -212,6 +249,7 @@ export type Design = Size & {
   backdrop: Backdrop
   /** Painted first to last, so the last layer is on top. */
   layers: Layer[]
+  subject?: Subject
 }
 
 export type Tool =

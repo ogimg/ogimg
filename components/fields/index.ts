@@ -1,4 +1,6 @@
 export { ColorField, ColorPicker, Swatch } from './color-field'
+export { LinkField } from './link-field'
+export { NumberField } from './number-field'
 export { PadField } from './pad-field'
 export { Row, Section, SwitchField } from './section'
 export { Segmented } from './segmented'

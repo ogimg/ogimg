@@ -12,10 +12,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { Section, Tile, TileGrid } from '@/components/fields'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
-import { canvasSizes, resizeDesign } from '@/lib/editor/create'
 import type { Alignment } from '@/lib/editor/geometry'
 import type { Layer } from '@/lib/editor/types'
 import { useEditor, useSelectedLayer } from '../context'
@@ -32,6 +30,7 @@ import {
   StepSections,
   TextSections,
 } from './layer-sections'
+import { SizeSection } from './size-section'
 
 const alignments: { value: Alignment; label: string; icon: LucideIcon }[] = [
   { value: 'left', label: 'Align left', icon: AlignStartVertical },
@@ -132,50 +131,6 @@ function LayerSections({ layer }: { layer: Layer }) {
     case 'redact':
       return <RedactSections layer={layer} />
   }
-}
-
-function SizeSection() {
-  const width = useEditor((state) => state.design.width)
-  const height = useEditor((state) => state.design.height)
-  const update = useEditor((state) => state.update)
-  return (
-    <Section
-      title="Canvas size"
-      action={
-        <span className="mr-1 font-normal text-muted-foreground text-xs tabular-nums">
-          {width} × {height}
-        </span>
-      }
-    >
-      <TileGrid columns={4}>
-        {canvasSizes.map((size) => (
-          <Tile
-            key={size.id}
-            label={size.name}
-            selected={size.width === width && size.height === height}
-            onSelect={() =>
-              update((design) =>
-                resizeDesign(design, {
-                  width: size.width,
-                  height: size.height,
-                }),
-              )
-            }
-          >
-            <span
-              className="rounded-[4px] border-[1.5px] border-foreground/45 bg-panel dark:bg-foreground/10"
-              style={{
-                aspectRatio: `${size.width} / ${size.height}`,
-                ...(size.width >= size.height
-                  ? { width: '62%' }
-                  : { height: '74%' }),
-              }}
-            />
-          </Tile>
-        ))}
-      </TileGrid>
-    </Section>
-  )
 }
 
 export function Inspector() {

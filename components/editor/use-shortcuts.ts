@@ -34,6 +34,7 @@ type Options = {
   enabled: boolean
   onExport: () => void
   onPickImage: () => void
+  onAskForLink: () => void
 }
 
 export function useShortcuts({
@@ -41,6 +42,7 @@ export function useShortcuts({
   enabled,
   onExport,
   onPickImage,
+  onAskForLink,
 }: Options) {
   const store = useEditorStore()
   const view = useViewStore()
@@ -62,6 +64,7 @@ export function useShortcuts({
               .map((l) => l.id),
           ),
         e: onExport,
+        ...(event.shiftKey && { Backspace: commands.clear }),
         ']': () => reorder(selection, event.shiftKey ? 'front' : 'forward'),
         '[': () => reorder(selection, event.shiftKey ? 'back' : 'backward'),
         '0': view.getState().setFit,
@@ -112,6 +115,9 @@ export function useShortcuts({
         }
       } else if (key === 'i') {
         onPickImage()
+      } else if (key === 'w') {
+        event.preventDefault()
+        onAskForLink()
       } else if (toolKeys[key] && !event.altKey) {
         event.preventDefault()
         setTool(toolKeys[key])
@@ -141,5 +147,5 @@ export function useShortcuts({
       window.removeEventListener('cut', onCopy)
       window.removeEventListener('paste', onPaste)
     }
-  }, [enabled, commands, store, view, onExport, onPickImage])
+  }, [enabled, commands, store, view, onExport, onPickImage, onAskForLink])
 }

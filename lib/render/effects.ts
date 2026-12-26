@@ -245,6 +245,32 @@ export function drawField(
   ctx.restore()
 }
 
+/** Blends paper into ink without printing dots. */
+export function drawTone(
+  ctx: Context,
+  { cols, rows, density }: Field,
+  effect: Effect,
+  width: number,
+  height: number,
+) {
+  const { canvas, ctx: small } = createSurface(cols, rows)
+  const image = small.createImageData(cols, rows)
+  const ink = hexToRgb(effect.ink)
+  const paper = effect.paper ? hexToRgb(effect.paper) : ink
+  for (let i = 0; i < density.length; i++) {
+    const at = i * 4
+    for (let c = 0; c < 3; c++)
+      image.data[at + c] = paper[c] + (ink[c] - paper[c]) * density[i]
+    image.data[at + 3] = effect.paper ? 255 : density[i] * 255
+  }
+  small.putImageData(image, 0, 0)
+  ctx.save()
+  ctx.imageSmoothingQuality = 'high'
+  // Overscan hides the clamped edge pixels of the small raster.
+  ctx.drawImage(canvas, 1, 1, cols - 2, rows - 2, 0, 0, width, height)
+  ctx.restore()
+}
+
 /** Reads a small raster as ink density, stretching flat images to full range. */
 export function imageField(
   pixels: Uint8ClampedArray,

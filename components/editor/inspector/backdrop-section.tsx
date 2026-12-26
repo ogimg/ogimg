@@ -1,6 +1,6 @@
 'use client'
 
-import { ImagePlus, Shuffle, Sparkles } from 'lucide-react'
+import { AppWindow, ImagePlus, Shuffle, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import {
@@ -25,7 +25,8 @@ import {
   randomScene,
   solidPresets,
 } from '@/lib/editor/presets'
-import type { Backdrop, Effect, EffectKind } from '@/lib/editor/types'
+import type { Backdrop, Effect, EffectKind, SceneId } from '@/lib/editor/types'
+import { artworkVaries, isArtwork } from '@/lib/render/artwork'
 import { backdropsFrom, imagePalette } from '@/lib/render/palette'
 import { sceneIds, sceneNames } from '@/lib/render/scenes'
 import { playSound } from '@/lib/sound'
@@ -42,7 +43,13 @@ const kinds: { value: Backdrop['kind']; label: string }[] = [
   { value: 'none', label: 'None' },
 ]
 
-const printKinds: EffectKind[] = ['dither', 'diffuse', 'halftone', 'ascii']
+const printKinds: EffectKind[] = [
+  'none',
+  'dither',
+  'diffuse',
+  'halftone',
+  'ascii',
+]
 
 const thumb = (backdrop: Partial<Backdrop>) =>
   createDesign({
@@ -137,6 +144,7 @@ function SceneFields({ backdrop }: { backdrop: Backdrop }) {
           density: 50,
           effect: {
             ...defaultBackdrop.effect,
+            kind: isArtwork(id) ? 'none' : 'dither',
             ink: effect.ink,
             paper: effect.paper,
           },
@@ -144,6 +152,15 @@ function SceneFields({ backdrop }: { backdrop: Backdrop }) {
       })),
     [effect.ink, effect.paper],
   )
+
+  /** Artworks open as painted. Everything else opens as a print. */
+  function setScene(scene: SceneId) {
+    const crossed = isArtwork(scene) !== isArtwork(backdrop.scene)
+    const kind = isArtwork(scene) ? 'none' : 'dither'
+    update({ scene, effect: crossed ? { ...effect, kind } : effect })
+  }
+
+  const varies = !isArtwork(backdrop.scene) || artworkVaries(backdrop.scene)
   return (
     <>
       <TileGrid columns={4}>
@@ -152,7 +169,7 @@ function SceneFields({ backdrop }: { backdrop: Backdrop }) {
             key={id}
             label={sceneNames[id]}
             selected={backdrop.scene === id}
-            onSelect={() => update({ scene: id })}
+            onSelect={() => setScene(id)}
           >
             <DesignPreview design={design} width={160} label="" />
           </Tile>
@@ -163,7 +180,7 @@ function SceneFields({ backdrop }: { backdrop: Backdrop }) {
         value={effect.kind}
         options={printKinds.map((kind) => ({
           value: kind,
-          label: effectNames[kind],
+          label: kind === 'none' ? 'Smooth' : effectNames[kind],
         }))}
         onChange={(kind) => setEffect({ kind })}
       />
@@ -208,15 +225,17 @@ function SceneFields({ backdrop }: { backdrop: Backdrop }) {
         unit="%"
         onChange={(density) => update({ density }, 'density')}
       />
-      <SliderField
-        label="Dot size"
-        value={effect.cell}
-        min={2}
-        max={16}
-        reset={4}
-        unit=" px"
-        onChange={(cell) => setEffect({ cell }, 'cell')}
-      />
+      {effect.kind !== 'none' && (
+        <SliderField
+          label="Dot size"
+          value={effect.cell}
+          min={2}
+          max={16}
+          reset={4}
+          unit=" px"
+          onChange={(cell) => setEffect({ cell }, 'cell')}
+        />
+      )}
       <SliderField
         label="Scale"
         value={backdrop.zoom}
@@ -226,14 +245,16 @@ function SceneFields({ backdrop }: { backdrop: Backdrop }) {
         unit="%"
         onChange={(zoom) => update({ zoom }, 'zoom')}
       />
-      <SliderField
-        label="Variation"
-        value={backdrop.seed}
-        min={0}
-        max={20}
-        step={0.1}
-        onChange={(seed) => update({ seed }, 'seed')}
-      />
+      {varies && (
+        <SliderField
+          label="Variation"
+          value={backdrop.seed}
+          min={0}
+          max={20}
+          step={0.1}
+          onChange={(seed) => update({ seed }, 'seed')}
+        />
+      )}
       <ClearSide backdrop={backdrop} />
     </>
   )
@@ -337,6 +358,7 @@ function GradientFields({ backdrop }: { backdrop: Backdrop }) {
 export function BackdropSection() {
   const backdrop = useEditor((state) => state.design.backdrop)
   const update = useEditor((state) => state.updateBackdrop)
+  const subject = useEditor((state) => state.design.subject)
   const commands = useCommands()
 
   function shuffle() {
@@ -360,14 +382,23 @@ export function BackdropSection() {
   }
 
   function setKind(kind: Backdrop['kind']) {
+    if (kind === 'image' && !backdrop.asset && subject) {
+      // The picture the design is about makes the best first backdrop.
+      update({ kind, asset: subject.asset, effect: noEffect, blur: 40 })
+      return
+    }
     if (kind === 'image' && !backdrop.asset) {
       pickFile((file) => commands.setBackdropImage(file))
       return
     }
-    // Scenes always print. Photos start plain.
+    // Scenes start as a print, unless they were painted. Photos start plain.
+    const fresh: Effect = {
+      ...defaultBackdrop.effect,
+      kind: isArtwork(backdrop.scene) ? 'none' : 'dither',
+    }
     const effect =
       kind === 'scene' && backdrop.effect.kind === 'none'
-        ? defaultBackdrop.effect
+        ? fresh
         : kind === 'image' && backdrop.kind === 'scene'
           ? noEffect
           : backdrop.effect
@@ -438,14 +469,27 @@ export function BackdropSection() {
         )}
         {backdrop.kind === 'image' && (
           <>
-            <Button
-              variant="tile"
-              onClick={() =>
-                pickFile((file) => commands.setBackdropImage(file))
-              }
-            >
-              <ImagePlus /> Replace photo
-            </Button>
+            <Row className={subject ? undefined : 'grid-cols-1'}>
+              <Button
+                variant="tile"
+                className="h-11 rounded-[14px] text-[13px]"
+                onClick={() =>
+                  pickFile((file) => commands.setBackdropImage(file))
+                }
+              >
+                <ImagePlus /> Upload
+              </Button>
+              {subject && (
+                <Button
+                  variant="tile"
+                  className="h-11 rounded-[14px] text-[13px]"
+                  disabled={backdrop.asset === subject.asset}
+                  onClick={() => update({ asset: subject.asset })}
+                >
+                  <AppWindow /> {subject.site ? 'Use website' : 'Use picture'}
+                </Button>
+              )}
+            </Row>
             <SliderField
               label="Blur"
               value={backdrop.blur}

@@ -76,6 +76,8 @@ export function createImage(
     name: 'Image',
     frame: 'none',
     frameTheme: 'light',
+    edge: 14,
+    edgeOpacity: 34,
     radius: 16,
     shadow: 40,
     border: 0,
@@ -219,6 +221,14 @@ export function createDesign(patch: Partial<Design> = {}): Design {
   }
 }
 
+/** True for a canvas nobody has touched yet. */
+export const isBlank = ({ layers, backdrop }: Design) =>
+  layers.length === 0 &&
+  backdrop.kind === defaultBackdrop.kind &&
+  backdrop.color === defaultBackdrop.color &&
+  backdrop.pattern === 'none' &&
+  backdrop.light === 'none'
+
 /** The color a new text or icon layer should use to stay legible. */
 export function backdropPaper(backdrop: Backdrop) {
   if (backdrop.kind === 'scene') return backdrop.effect.paper || '#ffffff'
@@ -253,6 +263,7 @@ export function resizeDesign(design: Design, size: Size): Design {
       if (next.type === 'text') next.size *= scale
       if ('radius' in next) next.radius *= scale
       if ('strokeWidth' in next) next.strokeWidth *= scale
+      if ('edge' in next) next.edge *= scale
       return next
     }),
   }

@@ -35,6 +35,8 @@ type StageProps = {
   /** A stage inside a page. It keeps the scroll wheel for the page. */
   embedded?: boolean
   className?: string
+  /** Drawn on the artboard itself, for guides that are never exported. */
+  board?: ReactNode
   children?: ReactNode
 }
 
@@ -42,6 +44,7 @@ export function Stage({
   inset = { x: 0, top: 0, bottom: 0 },
   embedded = false,
   className,
+  board,
   children,
 }: StageProps) {
   const view = useViewStore()
@@ -161,6 +164,7 @@ export function Stage({
             })}
           >
             <DesignCanvas width={width} height={height} zoom={zoom} />
+            {board}
           </div>
           <Overlay
             selected={selected}

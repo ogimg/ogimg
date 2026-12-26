@@ -84,89 +84,7 @@ function drawPicture(
   return printed.canvas
 }
 
-const chrome = {
-  light: {
-    bar: '#f4f4f6',
-    field: '#ffffff',
-    line: '#e2e2e6',
-    ink: '#8b8b94',
-    body: '#ffffff',
-  },
-  dark: {
-    bar: '#202024',
-    field: '#2d2d33',
-    line: '#34343a',
-    ink: '#8f8f99',
-    body: '#161619',
-  },
-}
-
-function drawBar(ctx: Context, layer: ImageLayer, height: number) {
-  const { frame, width } = layer
-  const theme = chrome[layer.frameTheme]
-  ctx.fillStyle = theme.bar
-  ctx.fillRect(0, 0, width, height)
-  ctx.fillStyle = theme.line
-  ctx.fillRect(
-    0,
-    height - Math.max(0.6, width * 0.001),
-    width,
-    Math.max(0.6, width * 0.001),
-  )
-  const middle = height / 2
-
-  if (frame === 'windows') {
-    ctx.strokeStyle = theme.ink
-    ctx.lineWidth = Math.max(0.8, width * 0.0014)
-    const size = height * 0.13
-    const step = height * 1.25
-    const right = width - height * 0.72
-    ctx.beginPath()
-    ctx.moveTo(right - size, middle - size)
-    ctx.lineTo(right + size, middle + size)
-    ctx.moveTo(right + size, middle - size)
-    ctx.lineTo(right - size, middle + size)
-    ctx.rect(right - step - size, middle - size, size * 2, size * 2)
-    ctx.moveTo(right - step * 2 - size, middle)
-    ctx.lineTo(right - step * 2 + size, middle)
-    ctx.stroke()
-    return
-  }
-
-  const dot = height * (frame === 'safari' ? 0.115 : 0.14)
-  for (const [i, color] of ['#ff5f57', '#febc2e', '#28c840'].entries()) {
-    ctx.fillStyle = color
-    ctx.beginPath()
-    ctx.arc(height * 0.5 + i * dot * 3.4, middle, dot, 0, Math.PI * 2)
-    ctx.fill()
-  }
-  if (frame !== 'safari') return
-  const fieldWidth = width * 0.38
-  const fieldHeight = height * 0.54
-  ctx.fillStyle = theme.field
-  ctx.beginPath()
-  ctx.roundRect(
-    (width - fieldWidth) / 2,
-    middle - fieldHeight / 2,
-    fieldWidth,
-    fieldHeight,
-    fieldHeight * 0.32,
-  )
-  ctx.fill()
-  // A short bar stands in for the address, so no real site is implied.
-  ctx.fillStyle = theme.ink
-  ctx.globalAlpha = 0.45
-  ctx.beginPath()
-  ctx.roundRect(
-    width / 2 - fieldWidth * 0.17,
-    middle - fieldHeight * 0.1,
-    fieldWidth * 0.34,
-    fieldHeight * 0.2,
-    fieldHeight,
-  )
-  ctx.fill()
-  ctx.globalAlpha = 1
-}
+const body = { light: '#ffffff', dark: '#161619' }
 
 const inside = (radius: number, width: number, height: number) =>
   Math.min(radius, width / 2, height / 2)
@@ -174,7 +92,7 @@ const inside = (radius: number, width: number, height: number) =>
 function drawFramed(ctx: Context, layer: ImageLayer, picture: Surface) {
   const { width, height, frame } = layer
   const inset = frameInsets(layer)
-  const theme = chrome[layer.frameTheme]
+  const paper = body[layer.frameTheme]
   const innerWidth = width - inset.left - inset.right
   const innerHeight = Math.max(1, height - inset.top - inset.bottom)
   const radius = inside(layer.radius, width, height)
@@ -188,7 +106,7 @@ function drawFramed(ctx: Context, layer: ImageLayer, picture: Surface) {
       ctx.translate(width / 2, height / 2)
       ctx.rotate((angle * Math.PI) / 180)
       ctx.globalAlpha = alpha
-      ctx.fillStyle = theme.body
+      ctx.fillStyle = paper
       ctx.beginPath()
       ctx.roundRect(-width / 2, -height / 2, width, height, radius)
       ctx.fill()
@@ -202,7 +120,7 @@ function drawFramed(ctx: Context, layer: ImageLayer, picture: Surface) {
     ]) {
       const side = width * 0.042 * step
       ctx.globalAlpha = alpha
-      ctx.fillStyle = theme.body
+      ctx.fillStyle = paper
       ctx.beginPath()
       ctx.roundRect(
         side,
@@ -217,27 +135,26 @@ function drawFramed(ctx: Context, layer: ImageLayer, picture: Surface) {
   }
 
   ctx.save()
-  if (frame === 'card' || frame === 'glass' || frame === 'phone') {
-    const outer = frame === 'phone' ? width * 0.135 : radius + inset.left
+  if (frame === 'card' || frame === 'glass') {
     ctx.beginPath()
-    ctx.roundRect(0, 0, width, height, inside(outer, width, height))
+    ctx.roundRect(
+      0,
+      0,
+      width,
+      height,
+      inside(radius + layer.edge, width, height),
+    )
     if (frame === 'glass') {
-      ctx.fillStyle =
-        layer.frameTheme === 'light'
-          ? 'rgba(255,255,255,.36)'
-          : 'rgba(20,20,24,.42)'
+      const tone = layer.frameTheme === 'light' ? '255,255,255' : '14,14,18'
+      ctx.fillStyle = `rgba(${tone},${layer.edgeOpacity / 100})`
       ctx.fill()
-      ctx.strokeStyle = 'rgba(255,255,255,.4)'
-      ctx.lineWidth = Math.max(0.75, width * 0.0014)
+      // A brighter rim catches the light, so the border reads as glass.
+      ctx.strokeStyle = `rgba(255,255,255,${0.12 + layer.edgeOpacity / 400})`
+      ctx.lineWidth = Math.max(0.75, layer.edge * 0.07)
       ctx.stroke()
     } else {
-      ctx.fillStyle = frame === 'phone' ? '#0b0b0d' : theme.body
+      ctx.fillStyle = paper
       ctx.fill()
-      if (frame === 'phone') {
-        ctx.strokeStyle = '#3a3a41'
-        ctx.lineWidth = width * 0.008
-        ctx.stroke()
-      }
     }
     ctx.beginPath()
     ctx.roundRect(
@@ -245,31 +162,16 @@ function drawFramed(ctx: Context, layer: ImageLayer, picture: Surface) {
       inset.top,
       innerWidth,
       innerHeight,
-      inside(frame === 'phone' ? width * 0.1 : radius, innerWidth, innerHeight),
+      inside(radius, innerWidth, innerHeight),
     )
   } else {
-    const top = frame === 'stack' ? inset.top : 0
     ctx.beginPath()
-    ctx.roundRect(0, top, width, height - top, radius)
+    ctx.roundRect(0, inset.top, width, height - inset.top, radius)
   }
   ctx.clip()
   ctx.drawImage(picture, inset.left, inset.top, innerWidth, innerHeight)
-  if (inset.top && ['macos', 'safari', 'windows'].includes(frame))
-    drawBar(ctx, layer, inset.top)
   ctx.restore()
 
-  if (frame === 'phone') {
-    ctx.fillStyle = '#0b0b0d'
-    ctx.beginPath()
-    ctx.roundRect(
-      width * 0.36,
-      inset.top + width * 0.028,
-      width * 0.28,
-      width * 0.075,
-      width,
-    )
-    ctx.fill()
-  }
   if (layer.border > 0) {
     const top = frame === 'stack' ? inset.top : 0
     const half = layer.border / 2

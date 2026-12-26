@@ -11,9 +11,10 @@ import { SOCIAL_LINKS } from '@/constants/site'
 import { cn } from '@/lib/utils'
 
 const links = [
-  { href: '#features', label: 'Features' },
-  { href: '#templates', label: 'Templates' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '/#features', label: 'Features' },
+  { href: '/#templates', label: 'Templates' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/#faq', label: 'FAQ' },
 ]
 
 /** The curve that joins the bar to the top edge of the window. */
@@ -83,13 +84,13 @@ export function Navbar() {
             </Link>
             <div className="flex items-center gap-0.5 max-md:hidden">
               {links.map((link) => (
-                <a
+                <Link
                   key={link.href}
                   href={link.href}
                   className="rounded-xl px-3.5 py-2 font-medium text-muted-foreground text-sm transition-colors duration-150 hover:bg-foreground/[0.05] hover:text-foreground"
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </div>
             <div className="flex items-center">

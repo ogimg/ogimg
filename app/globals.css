@@ -23,6 +23,9 @@
   --ink: #2440ff;
   --ink-soft: #e9ecff;
   --danger: #d3281a;
+  --code-keyword: #c2255c;
+  --code-string: #2440ff;
+  --code-number: #b35309;
   --panel-shadow:
     0 0 0 1px rgb(11 11 40 / 0.055), 0 1px 2px rgb(11 11 40 / 0.03),
     0 12px 32px -18px rgb(11 11 40 / 0.14);
@@ -47,6 +50,9 @@
   --ink: #8496ff;
   --ink-soft: #1d2342;
   --danger: #ff7a6b;
+  --code-keyword: #ff8ab3;
+  --code-string: #9dacff;
+  --code-number: #ffb86b;
   --panel-shadow:
     0 0 0 1px rgb(255 255 255 / 0.055), inset 0 1px 0 rgb(255 255 255 / 0.03);
   --float-shadow:
@@ -70,6 +76,9 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-danger: var(--danger);
+  --color-code-keyword: var(--code-keyword);
+  --color-code-string: var(--code-string);
+  --color-code-number: var(--code-number);
   --color-ring: var(--ink);
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -189,7 +198,7 @@
   }
 }
 
-/* The theme change opens as a circle from the button that was pressed. */
+/* The theme change rises from the bottom. See components/theme/preferences. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

@@ -1,98 +1,17 @@
+import { createShape, noEffect, sceneBackdrop } from '../create'
+import { samples } from '../samples'
 import {
-  createDesign,
-  createImage,
-  createMark,
-  createShape,
-  createText,
-  defaultBackdrop,
-  noEffect,
-  sceneBackdrop,
-} from './create'
-import { framedHeight } from './frames'
-import { samples } from './samples'
-import type {
-  Backdrop,
-  Design,
-  ImageLayer,
-  Layer,
-  MarkId,
-  TextLayer,
-} from './types'
+  backdrop,
+  caption,
+  icon,
+  picture,
+  type Template,
+  template,
+  text,
+} from './kit'
 
-export type TemplateGroup = 'Launch' | 'Writing' | 'Portfolio' | 'Docs'
-
-export type Template = {
-  id: string
-  name: string
-  group: TemplateGroup
-  design: Design
-}
-
-/** Text is placed by its aligned edge and top, then measured when it loads. */
-const text = (
-  value: string,
-  x: number,
-  y: number,
-  size: number,
-  patch: Partial<TextLayer> = {},
-) =>
-  createText({ text: value, x, y, size, name: value.split('\n')[0], ...patch })
-
-const icon = (
-  mark: MarkId,
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-) =>
-  createMark({
-    mark,
-    x: x + size / 2,
-    y: y + size / 2,
-    width: size,
-    height: size,
-    color,
-  })
-
-function picture(
-  sample: keyof typeof samples,
-  x: number,
-  y: number,
-  width: number,
-  patch: Partial<ImageLayer> = {},
-) {
-  const layer = createImage({ ...samples[sample], x, y, width, ...patch })
-  return { ...layer, height: patch.height ?? framedHeight(layer) }
-}
-
-const backdrop = (patch: Partial<Backdrop>): Backdrop => ({
-  ...defaultBackdrop,
-  ...patch,
-})
-
-function template(
-  id: string,
-  name: string,
-  group: TemplateGroup,
-  look: Backdrop,
-  layers: Layer[],
-): Template {
-  return {
-    id,
-    name,
-    group,
-    design: createDesign({ id, name, backdrop: look, layers }),
-  }
-}
-
-const caption: Partial<TextLayer> = {
-  font: 'geist',
-  weight: 400,
-  tracking: -0.02,
-  lineHeight: 1.3,
-}
-
-export const templates: Template[] = [
+/** The set drawn for the layered editor. */
+export const studio: Template[] = [
   template(
     'cirrus',
     'Cirrus',
@@ -130,10 +49,29 @@ export const templates: Template[] = [
         weight: 580,
         lineHeight: 1,
       }),
-      picture('dashboard', 600, 500, 900, {
+      picture('chart', 600, 446, 720),
+    ],
+  ),
+  template(
+    'halo',
+    'Halo',
+    'Launch',
+    backdrop({
+      kind: 'gradient',
+      gradient: {
+        type: 'linear',
+        angle: 135,
+        stops: ['#ffe9dd', '#ff9a68', '#f5511c'],
+      },
+      grain: 10,
+    }),
+    [
+      picture('board', 720, 460, 1190, {
         frame: 'glass',
-        radius: 16,
-        shadow: 46,
+        edge: 18,
+        edgeOpacity: 36,
+        radius: 30,
+        shadow: 40,
       }),
     ],
   ),
@@ -163,8 +101,8 @@ export const templates: Template[] = [
     ],
   ),
   template(
-    'signal',
-    'Signal',
+    'release',
+    'Release',
     'Docs',
     sceneBackdrop('flow', '#b6f34a', '#0d120b', {
       density: 26,
@@ -240,13 +178,7 @@ export const templates: Template[] = [
         ...caption,
         color: '#62626c',
       }),
-      picture('code', 868, 560, 600, {
-        frame: 'macos',
-        frameTheme: 'dark',
-        radius: 16,
-        shadow: 44,
-        rotation: -5,
-      }),
+      picture('keys', 892, 452, 560),
     ],
   ),
   template(
@@ -296,12 +228,7 @@ export const templates: Template[] = [
         ...caption,
         color: '#4d5378',
       }),
-      picture('phone', 926, 440, 300, {
-        frame: 'phone',
-        shadow: 50,
-        rotation: 6,
-        tiltY: -10,
-      }),
+      picture('goal', 914, 330, 480),
     ],
   ),
   template(
@@ -368,26 +295,21 @@ export const templates: Template[] = [
       lightOpacity: 16,
     }),
     [
-      picture('dashboard', 600, 334, 860, {
-        frame: 'safari',
-        radius: 18,
-        shadow: 48,
-      }),
+      picture('toggle', 640, 270, 800),
       createShape({
         shape: 'arrow',
-        x: 868,
-        y: 388,
-        width: 132,
+        x: 388,
+        y: 500,
+        width: 120,
         height: 9,
         strokeWidth: 9,
-        rotation: -48,
+        rotation: -52,
         stroke: '#e8347e',
       }),
-      text('Launch day', 806, 428, 54, {
+      text('Flip it when you are ready', 330, 536, 56, {
         font: 'caveat',
         weight: 700,
         tracking: 0,
-        align: 'center',
         color: '#e8347e',
       }),
     ],
@@ -409,14 +331,58 @@ export const templates: Template[] = [
       }),
     ],
   ),
+  template(
+    'frequency',
+    'Frequency',
+    'Launch',
+    backdrop({
+      kind: 'gradient',
+      gradient: {
+        type: 'linear',
+        angle: 145,
+        stops: ['#ffe0cf', '#ff9d73', '#ff6a3d'],
+      },
+      grain: 12,
+    }),
+    [
+      text('A podcast\nabout quiet\nmachines', 72, 74, 74, {
+        weight: 600,
+        lineHeight: 0.98,
+        color: '#2a0f05',
+      }),
+      text('New episodes on Thursdays', 76, 520, 28, {
+        ...caption,
+        weight: 500,
+        color: '#5c220c',
+      }),
+      picture('player', 830, 372, 700),
+    ],
+  ),
+  template(
+    'swatchbook',
+    'Swatchbook',
+    'Portfolio',
+    backdrop({
+      kind: 'gradient',
+      gradient: {
+        type: 'radial',
+        angle: 90,
+        stops: ['#ffffff', '#eef0fa', '#d3d9f0'],
+      },
+    }),
+    [
+      text('Five colors\nfor a slower\nyear', 76, 104, 104, {
+        font: 'instrument',
+        weight: 400,
+        tracking: -0.025,
+        lineHeight: 0.96,
+        color: '#1f2a44',
+      }),
+      text('Studio notes, winter', 80, 494, 28, {
+        ...caption,
+        color: '#5b6688',
+      }),
+      picture('swatches', 856, 336, 640),
+    ],
+  ),
 ]
-
-export const templateGroups: TemplateGroup[] = [
-  'Launch',
-  'Writing',
-  'Portfolio',
-  'Docs',
-]
-
-export const findTemplate = (id: string | null) =>
-  templates.find((item) => item.id === id)
