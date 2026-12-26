@@ -70,9 +70,10 @@ npm run format
 
 When staging is ready to release, open a
 [promotion PR](https://github.com/ogimg/ogimg/compare/main...staging?expand=1).
-GitHub applies the `release` label and checks that the PR comes from this
-repository's `staging` branch. Once all required checks pass, use **Create a
-merge commit** so Git retains the shared history for the next promotion.
+The PR Labeler gives new promotion PRs the title **Release: Staging → Production**
+and applies the `release` label. CI checks that the PR comes from this
+repository's `staging` branch. Once all required checks pass, use **Create a merge
+commit** so Git retains the shared history for the next promotion.
 
 ## Reporting bugs
 

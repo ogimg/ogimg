@@ -1,4 +1,4 @@
-name: PR labels
+name: PR Labeler
 
 on:
   pull_request_target:
@@ -19,3 +19,23 @@ jobs:
       - uses: actions/labeler@v6
         with:
           sync-labels: true
+      - name: Set promotion PR title
+        if: >-
+          !cancelled() && github.event.action == 'opened' &&
+          github.base_ref == 'main' && github.head_ref == 'staging'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const opened = context.payload.pull_request
+            const title = 'Release: Staging → Production'
+            if (opened.head.ref !== 'staging' ||
+                opened.head.repo?.id !== context.payload.repository.id ||
+                opened.title === title) return
+
+            const params = { ...context.repo, pull_number: opened.number }
+            const { data: current } = await github.rest.pulls.get(params)
+            if (current.state !== 'open' ||
+                current.base.ref !== 'main' ||
+                current.title !== opened.title) return
+
+            await github.rest.pulls.update({ ...params, title })
