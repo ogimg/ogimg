@@ -2,13 +2,14 @@
 
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
+import { useEffect, useRef } from 'react'
 import {
   ThemeAnimationType,
   useModeAnimation,
 } from 'react-theme-switch-animation'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { useRef, useEffect } from 'react';
+
 interface ThemeToggleProps {
   className?: string
 }
@@ -21,41 +22,40 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
     onDarkModeChange: (nextIsDark) => setTheme(nextIsDark ? 'dark' : 'light'),
   })
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null)
 
   // Preload audio on component mount
   useEffect(() => {
-    audioRef.current = new Audio("/sounds/theme-toggle.mp3");
-    audioRef.current.volume = 0.4;
-    audioRef.current.preload = 'auto';
-    
+    audioRef.current = new Audio('/sounds/theme-toggle.mp3')
+    audioRef.current.volume = 0.4
+    audioRef.current.preload = 'auto'
+
     // Load the audio
-    audioRef.current.load();
+    audioRef.current.load()
 
     return () => {
       if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
+        audioRef.current.pause()
+        audioRef.current = null
       }
-    };
-  }, []);
+    }
+  }, [])
 
   const playSound = () => {
     if (!audioRef.current) {
-      audioRef.current = new Audio("/sounds/theme-toggle.mp3");
+      audioRef.current = new Audio('/sounds/theme-toggle.mp3')
     }
 
-    audioRef.current.currentTime = 0;
+    audioRef.current.currentTime = 0
     audioRef.current.play().catch((error) => {
-      console.warn('Failed to play audio:', error);
-    });
-  };
-
+      console.warn('Failed to play audio:', error)
+    })
+  }
 
   const handleToggle = () => {
-    playSound();
-    toggleSwitchTheme();
-  };
+    playSound()
+    toggleSwitchTheme()
+  }
 
   return (
     <Button
@@ -67,8 +67,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
         className,
       )}
       onClick={() => {
-
-        handleToggle();
+        handleToggle()
       }}
     >
       {isDarkMode ? <Moon size={18} /> : <Sun size={18} />}

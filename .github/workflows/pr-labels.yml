@@ -1,0 +1,21 @@
+name: PR labels
+
+on:
+  pull_request_target:
+    branches: [staging, main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.base_ref == 'staging' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      # Read the rules from the default branch through the API.
+      - uses: actions/labeler@v6
+        with:
+          sync-labels: true

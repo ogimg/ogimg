@@ -108,6 +108,7 @@ const BlurText: React.FC<BlurTextProps> = ({
 
         return (
           <motion.span
+            // biome-ignore lint/suspicious/noArrayIndexKey: Repeated words and letters are animated in positional slots.
             key={index}
             initial={fromSnapshot}
             animate={inView ? animateKeyframes : fromSnapshot}

@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "biome check .",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint:fix": "biome check . --write",
     "format": "biome format . --write"
   },
