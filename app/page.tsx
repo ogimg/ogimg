@@ -3,7 +3,7 @@ import { Compare } from '@/components/landing/compare'
 import { Faq } from '@/components/landing/faq'
 import { Features } from '@/components/landing/features'
 import { Hero } from '@/components/landing/hero'
-import { Playground } from '@/components/landing/playground'
+import { Playground, PlaygroundNote } from '@/components/landing/playground'
 import { Section } from '@/components/landing/sections'
 import { Footer } from '@/components/layout/footer'
 import { Hairline, PageSection, Rails } from '@/components/layout/hairline'
@@ -19,13 +19,14 @@ export default function Home() {
       <main>
         <Hero />
         <Playground />
-        <Rails>
+        <Rails rising>
+          <PlaygroundNote />
           <PageSection
-            id="links"
-            title="One link in, ten covers out"
-            intro="ogimg opens your site, takes its hero, headline and colors, and lays them out in every way that suits them."
+            id="covers"
+            title="Ten links, ten covers"
+            intro="All made in ogimg, from nothing but type, shapes and light. Press the front one to open it and make it yours."
           >
-            <Section id="links" />
+            <Section id="covers" />
           </PageSection>
           <PageSection
             title="Which one would you open?"

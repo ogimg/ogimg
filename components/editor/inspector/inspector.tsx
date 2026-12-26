@@ -32,6 +32,7 @@ import {
   MarkCards,
   PlacementCard,
   RedactCards,
+  ScribbleCards,
   ShapeCards,
   StepCards,
   TextCards,
@@ -130,6 +131,8 @@ function LayerCards({ layer }: { layer: Layer }) {
       return <ShapeCards layer={layer} />
     case 'mark':
       return <MarkCards layer={layer} />
+    case 'scribble':
+      return <ScribbleCards layer={layer} />
     case 'step':
       return <StepCards layer={layer} />
     case 'draw':

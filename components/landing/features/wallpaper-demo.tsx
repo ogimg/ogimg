@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { createDesign, defaultBackdrop } from '@/lib/editor/create'
 import type { WallpaperId } from '@/lib/editor/types'
-import { dressed, wallpaperIds, wallpapers } from '@/lib/editor/wallpapers'
+import { craftIds, dressed, litIds, wallpapers } from '@/lib/editor/wallpapers'
 import { playSound } from '@/lib/sound'
 
 const make = (
@@ -31,11 +31,12 @@ const make = (
     },
   })
 
-const tiles = wallpaperIds.map((id) =>
-  make(id, 0, wallpapers[id].seed, 480, 360),
-)
+/** Half from each set. The editor has the rest. */
+const shown: WallpaperId[] = [...litIds.slice(0, 7), ...craftIds.slice(0, 7)]
 
-/** All the wallpapers. The button steps through the colors of each. */
+const tiles = shown.map((id) => make(id, 0, wallpapers[id].seed, 480, 360))
+
+/** A choice of wallpapers. The button steps through the colors of each. */
 export function WallpaperDemo() {
   const [id, setId] = useState<WallpaperId>('drape')
   const [version, setVersion] = useState(0)
@@ -84,11 +85,11 @@ export function WallpaperDemo() {
             type="button"
             aria-label={tile.name}
             title={tile.name}
-            aria-pressed={wallpaperIds[index] === id}
+            aria-pressed={shown[index] === id}
             onClick={() => {
-              setId(wallpaperIds[index])
+              setId(shown[index])
               setVersion(0)
-              setSeed(wallpapers[wallpaperIds[index]].seed)
+              setSeed(wallpapers[shown[index]].seed)
               playSound('select')
             }}
             className="pressable overflow-hidden rounded-[12px] shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color] duration-200 hover:outline-ink/40 aria-pressed:outline-ink"

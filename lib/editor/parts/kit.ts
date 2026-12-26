@@ -18,7 +18,7 @@ export type Theme = {
   cardTile: string
 }
 
-export type PartGroup = 'Words' | 'Proof' | 'Actions' | 'Cards'
+export type PartGroup = 'Words' | 'Proof' | 'Actions' | 'Cards' | 'Notes'
 
 export type Part = {
   id: string

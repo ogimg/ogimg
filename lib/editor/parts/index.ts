@@ -6,6 +6,7 @@ import type { Design, Layer } from '../types'
 import { actionParts } from './actions'
 import { cardParts } from './cards'
 import { type Part, type PartGroup, themeOf } from './kit'
+import { noteParts } from './notes'
 import { proofParts } from './proof'
 import { wordParts } from './words'
 
@@ -16,9 +17,16 @@ export const parts: Part[] = [
   ...proofParts,
   ...actionParts,
   ...cardParts,
+  ...noteParts,
 ]
 
-export const partGroups: PartGroup[] = ['Words', 'Proof', 'Actions', 'Cards']
+export const partGroups: PartGroup[] = [
+  'Words',
+  'Notes',
+  'Proof',
+  'Actions',
+  'Cards',
+]
 
 /**
  * Builds a component in a design's colors and centers it on the canvas. Its

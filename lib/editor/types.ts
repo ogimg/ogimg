@@ -25,6 +25,7 @@ export type FontId =
   | 'departure'
   | 'doto'
   | 'caveat'
+  | 'dai-viet'
   | 'manrope'
   | 'figtree'
   | 'dm-sans'
@@ -169,6 +170,38 @@ export type MarkLayer = LayerBase & {
   color: string
 }
 
+/** Drawn by hand. See lib/editor/scribbles.ts. */
+export type ScribbleId =
+  | 'swoop'
+  | 'hook'
+  | 'loop'
+  | 'sway'
+  | 'straight'
+  | 'bend'
+  | 'turn'
+  | 'coil'
+  | 'bolt'
+  | 'both'
+  | 'circle'
+  | 'underline'
+  | 'double'
+  | 'wave'
+  | 'box'
+  | 'cross'
+  | 'tick'
+  | 'burst'
+  | 'star'
+  | 'heart'
+
+export type ScribbleLayer = LayerBase & {
+  type: 'scribble'
+  scribble: ScribbleId
+  color: string
+  strokeWidth: number
+  /** Mirrors it from left to right. */
+  flip: boolean
+}
+
 export type StepLayer = LayerBase & {
   type: 'step'
   value: number
@@ -188,6 +221,7 @@ export type Layer =
   | ShapeLayer
   | DrawLayer
   | MarkLayer
+  | ScribbleLayer
   | StepLayer
   | RedactLayer
 
@@ -203,6 +237,7 @@ export type FieldId =
   | 'flow'
   | 'orb'
   | 'sweep'
+  | 'folds'
 
 /** Painted with brushes and gradients. */
 export type ArtworkId =
@@ -216,7 +251,7 @@ export type ArtworkId =
 export type SceneId = FieldId | ArtworkId
 
 /** Lit surfaces, each one a small shader. See lib/render/wallpaper-shader.ts. */
-export type WallpaperId =
+export type LitId =
   | 'drape'
   | 'aurora'
   | 'horizon'
@@ -231,6 +266,30 @@ export type WallpaperId =
   | 'slats'
   | 'contours'
   | 'orb'
+
+/** Made by hand from paper, thread and ink. See lib/render/craft. */
+export type CraftId =
+  | 'organ'
+  | 'paper'
+  | 'ribbon'
+  | 'beads'
+  | 'pleats'
+  | 'stage'
+  | 'overprint'
+  | 'quarry'
+  | 'weave'
+  | 'mosaic'
+  | 'arches'
+  | 'scales'
+
+export type WallpaperId = LitId | CraftId
+
+export type Wallpaper = {
+  name: string
+  seed: number
+  /** The colors it comes in, darkest or quietest first. */
+  colorways: string[][]
+}
 
 export type PatternId =
   | 'none'
@@ -403,6 +462,7 @@ export type LayerPatch = Partial<
     Omit<ShapeLayer, 'type'> &
     Omit<DrawLayer, 'type'> &
     Omit<MarkLayer, 'type'> &
+    Omit<ScribbleLayer, 'type'> &
     Omit<StepLayer, 'type'> &
     Omit<RedactLayer, 'type'>
 >

@@ -12,6 +12,7 @@ import {
   createId,
   createImage,
   createMark,
+  createScribble,
   createText,
   isBlank,
   resizeDesign,
@@ -36,6 +37,7 @@ import { type Part, placePart } from '@/lib/editor/parts'
 import { type Spot, spotCenter, spotOf } from '@/lib/editor/placement'
 import { randomScene } from '@/lib/editor/presets'
 import { samples } from '@/lib/editor/samples'
+import { penOn, scribbles } from '@/lib/editor/scribbles'
 import { type EditorStore, fromTemplate } from '@/lib/editor/store'
 import {
   cutPart,
@@ -50,6 +52,7 @@ import type {
   LayerPatch,
   MarkId,
   Point,
+  ScribbleId,
   Subject,
   TextLayer,
 } from '@/lib/editor/types'
@@ -538,6 +541,23 @@ function createCommands(store: EditorStore) {
           width: size,
           height: size,
           color: centerInk(design),
+          ...center(),
+        }),
+      ])
+      playSound('add')
+    },
+
+    addScribble(scribble: ScribbleId) {
+      const { design, addLayers } = get()
+      const [, , across, down] = scribbles[scribble].box
+      // Long and tall drawings take up about the same room.
+      const width = design.width * 0.13 * Math.sqrt(across / down)
+      addLayers([
+        createScribble({
+          scribble,
+          width,
+          strokeWidth: design.width * 0.0046,
+          color: penOn(centerInk(design)),
           ...center(),
         }),
       ])

@@ -1,5 +1,5 @@
 import type { Backdrop, FieldId, SceneId } from '../editor/types'
-import { fbm, smoothstep } from './noise'
+import { fbm, noise, smoothstep } from './noise'
 
 /**
  * A scene returns ink density for a point. `x` is centered and measured in
@@ -43,6 +43,19 @@ function shade(
   const ly = Math.sin(angle) * 0.8
   const dot = (nx * lx + ny * ly + 0.62) / (length * Math.hypot(lx, ly, 0.62))
   return clamp(dot)
+}
+
+/** Height of a cloth. Two bends of noise make the folds. */
+function cloth(x: number, y: number, seed: number) {
+  const s = seed * 3.7
+  const bend = (dx: number, dy: number) => noise(dx + s, dy + s) * 2 - 1
+  const px = x + 0.42 * bend(x * 1.5, y * 1.5)
+  const py = y + 0.42 * bend(x * 1.5 + 17, y * 1.5 + 17)
+  const across = px * 1.5 + py * 0.9
+  return (
+    0.5 * Math.sin(across * 3.4 + 1.9 * bend(px * 0.9, py * 1.4)) +
+    0.21 * Math.sin(across * 7.3 + 2.4 * bend(px * 1.6 + 5, py * 1.6 + 5))
+  )
 }
 
 const scenes: Record<FieldId, Scene> = {
@@ -149,6 +162,16 @@ const scenes: Record<FieldId, Scene> = {
     return clamp(0.98 - Math.max(0, light) * 1.02 + swirl * 0.5)
   },
 
+  folds(x, y, seed) {
+    const e = 0.008
+    const height = cloth(x, y, seed)
+    const nx = ((height - cloth(x + e, y, seed)) / e) * 0.34
+    const ny = ((height - cloth(x, y + e, seed)) / e) * 0.34
+    // Light falls from the upper left, and the valleys hold the ink.
+    const light = (0.75 - nx * 0.55 - ny * 0.7) / Math.hypot(nx, ny, 1) / 1.16
+    return clamp(1.06 - light * 0.8 - height * 0.62)
+  },
+
   sweep(x, y, seed) {
     const angle = seed * 0.8 + 0.6
     const along = x * Math.cos(angle) + y * Math.sin(angle)
@@ -158,6 +181,7 @@ const scenes: Record<FieldId, Scene> = {
 }
 
 export const sceneNames: Record<SceneId, string> = {
+  folds: 'Folds',
   alpine: 'Alpine',
   clouds: 'Clouds',
   ring: 'Ring',
@@ -204,8 +228,9 @@ export function sampleScene(
     const y = ((row + 0.5) / rows - 0.5) * scale
     for (let col = 0; col < cols; col++) {
       const x = ((col + 0.5) / cols - 0.5) * aspect * scale
-      const value = clamp(scene(x, y, options.seed) + bias * 0.45)
       const shown = clearance(options.clear, col / cols, row / rows)
+      if (!shown) continue
+      const value = clamp(scene(x, y, options.seed) + bias * 0.45)
       values[row * cols + col] = value * shown
     }
   }

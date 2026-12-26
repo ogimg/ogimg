@@ -31,6 +31,7 @@ import { SizeMenu } from './stage/size-menu'
 import { Stage } from './stage/stage'
 import { BlankBoard } from './start/blank-board'
 import { CaptureStatus, CaptureVeil } from './start/capture-veil'
+import { DockHint } from './start/dock-hint'
 import { StartCard } from './start/start-card'
 import { TopBar } from './top-bar'
 import { useCommands } from './use-commands'
@@ -211,7 +212,8 @@ function Workspace({ link }: { link: string }) {
               <SizeMenu />
             </div>
           </div>
-          <div className="focus-in pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3 [--i:3]">
+          <div className="focus-in pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center px-3 [--i:3]">
+            {blank && !capturing && <DockHint />}
             <div className="pointer-events-auto max-w-full">
               <Dock
                 onPickImage={pickImage}

@@ -22,6 +22,7 @@
   --primary: #0b0b0d;
   --primary-foreground: #ffffff;
   --ink: #2440ff;
+  --pen: #213a94;
   --ink-soft: #e9ecff;
   --danger: #d3281a;
   --code-keyword: #c2255c;
@@ -79,6 +80,7 @@
   --primary: #f5f5f7;
   --primary-foreground: #0b0b0d;
   --ink: #8496ff;
+  --pen: #aab6e6;
   --ink-soft: #1d2342;
   --danger: #ff7a6b;
   --code-keyword: #ff8ab3;
@@ -133,6 +135,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-ink: var(--ink);
+  --color-pen: var(--pen);
   --color-ink-soft: var(--ink-soft);
   --color-danger: var(--danger);
   --color-code-keyword: var(--code-keyword);
@@ -141,6 +144,7 @@
   --color-ring: var(--ink);
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-dai-viet), cursive;
   --font-display: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-geist), ui-monospace, monospace;
 
@@ -425,6 +429,23 @@
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 
+/* Ink that runs out of a pen, one stroke after another. */
+@utility pen-stroke {
+  stroke-dasharray: 1.02;
+  animation: pen-stroke 420ms var(--ease-out) both;
+  animation-delay: calc(900ms + var(--i, 0) * 300ms);
+}
+
+@keyframes pen-stroke {
+  from {
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
 @keyframes focus-in {
   from {
     opacity: 0;
@@ -506,6 +527,9 @@
 @media (prefers-reduced-motion: reduce) {
   .focus-in {
     animation: fade-only 200ms ease both;
+  }
+  .pen-stroke {
+    animation: none;
   }
   @keyframes fade-only {
     from {

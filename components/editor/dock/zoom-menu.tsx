@@ -30,7 +30,7 @@ export function ZoomMenu() {
           <DockButton
             menu
             label="Zoom"
-            className="w-[72px] @max-[480px]/stage:w-12 tabular-nums"
+            className="w-[72px] @max-[550px]/stage:w-12 tabular-nums"
           >
             {Math.round(zoom * 100)}%
           </DockButton>

@@ -13,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import type { Backdrop, WallpaperId } from '@/lib/editor/types'
-import { dressed, wallpaperIds, wallpapers } from '@/lib/editor/wallpapers'
+import { craftIds, dressed, litIds, wallpapers } from '@/lib/editor/wallpapers'
 import { playSound } from '@/lib/sound'
 import { useEditor } from '../../context'
 import { thumb } from './thumb'
@@ -23,34 +23,47 @@ const tileOf = (id: WallpaperId, stops?: string[]) => {
   return { patch, design: thumb({ kind: 'wallpaper', ...patch }) }
 }
 
+const sets: { title: string; ids: WallpaperId[] }[] = [
+  { title: 'Rendered', ids: litIds },
+  { title: 'Handmade', ids: craftIds },
+]
+
 /** Every wallpaper as it comes, or in the colors that are already in use. */
 export function WallpaperPicker({ backdrop }: { backdrop: Backdrop }) {
   const update = useEditor((state) => state.updateBackdrop)
   const [mine, setMine] = useState(false)
   const { wallpaper, gradient } = backdrop
   const own = mine ? gradient.stops.join() : ''
-  const options = useMemo(
+  const groups = useMemo(
     () =>
-      wallpaperIds.map((id) => ({
-        id,
-        ...tileOf(id, own ? own.split(',') : undefined),
+      sets.map(({ title, ids }) => ({
+        title,
+        options: ids.map((id) => ({
+          id,
+          ...tileOf(id, own ? own.split(',') : undefined),
+        })),
       })),
     [own],
   )
   return (
     <>
-      <TileGrid columns={3}>
-        {options.map(({ id, patch, design }) => (
-          <Tile
-            key={id}
-            label={wallpapers[id].name}
-            selected={wallpaper === id}
-            onSelect={() => update(patch)}
-          >
-            <DesignPreview design={design} width={220} label="" />
-          </Tile>
-        ))}
-      </TileGrid>
+      {groups.map(({ title, options }) => (
+        <section key={title} aria-label={title} className="grid gap-2">
+          <h3 className="px-1 text-[13px] text-muted-foreground">{title}</h3>
+          <TileGrid columns={4}>
+            {options.map(({ id, patch, design }) => (
+              <Tile
+                key={id}
+                label={wallpapers[id].name}
+                selected={wallpaper === id}
+                onSelect={() => update(patch)}
+              >
+                <DesignPreview design={design} width={220} label="" />
+              </Tile>
+            ))}
+          </TileGrid>
+        </section>
+      ))}
       <SwitchField label="Use my colors" checked={mine} onChange={setMine} />
     </>
   )

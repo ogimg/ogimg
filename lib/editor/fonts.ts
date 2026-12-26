@@ -117,6 +117,12 @@ export const fontList: Record<FontId, FontInfo> = {
     weights: range(400, 700),
     tracking: 0,
   },
+  'dai-viet': {
+    label: 'Dai Viet',
+    group: 'Hand',
+    weights: [400],
+    tracking: -0.04,
+  },
   manrope: {
     label: 'Manrope',
     group: 'Sans',

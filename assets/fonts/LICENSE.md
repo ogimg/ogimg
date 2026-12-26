@@ -1,6 +1,6 @@
 # Font licenses
 
-The fonts in this folder are Latin subsets, packaged by [Fontsource](https://fontsource.org).
+The fonts in this folder are Latin subsets, packaged by [Fontsource](https://fontsource.org), except for `dai-viet`.
 Each one is distributed under the SIL Open Font License 1.1, printed below.
 
 - `anton`: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
@@ -9,6 +9,7 @@ Each one is distributed under the SIL Open Font License 1.1, printed below.
 - `bebas-neue`: Copyright © 2010 by Dharma Type.
 - `bricolage-grotesque`: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 - `caveat`: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+- `dai-viet`: Copyright (c) 2026, Nguyen Chanh Dai (https://chanhdai.com). Unmodified, from https://github.com/ncdai/chanhdai.com
 - `departure-mono`: Copyright 2022–2024 Helena Zhang (helenazhang.com).
 - `dm-sans`: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 - `dm-serif-display`: Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. Copyright 2019 Google LLC.

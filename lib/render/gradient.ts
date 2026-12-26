@@ -9,6 +9,7 @@ import {
 } from '../editor/gradient'
 import { hexToOklab } from '../editor/oklab'
 import type { Backdrop, Gradient, GradientSetting } from '../editor/types'
+import { drawCraft, isCraft } from './craft'
 import { fragmentShader, type ShaderId, vertexShader } from './gradient-shader'
 import { type Context, createSurface } from './surface'
 
@@ -210,11 +211,14 @@ export function drawGradient(
 /** A wallpaper takes its colors and its finish from the gradient. */
 export function drawWallpaper(
   ctx: Context,
-  { wallpaper, gradient, seed, depth, zoom }: Backdrop,
+  backdrop: Backdrop,
   width: number,
   height: number,
   scale: number,
 ) {
+  const { wallpaper, gradient, seed, depth, zoom } = backdrop
+  if (isCraft(wallpaper))
+    return drawCraft(ctx, wallpaper, backdrop, width, height)
   const active = getPainter()
   if (!active)
     return drawSimple(ctx, { ...gradient, type: 'linear' }, width, height)

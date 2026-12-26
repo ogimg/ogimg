@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { newsCover, own } from './own'
 
-const title = 'Fourteen wallpapers for your next link'
+const title = 'Twenty-six wallpapers for your next link'
 
 function Message({ time, children }: { time: string; children: ReactNode }) {
   return (

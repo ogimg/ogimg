@@ -1,4 +1,4 @@
-import type { WallpaperId } from '../editor/types'
+import type { LitId } from '../editor/types'
 
 /**
  * One `paint` function for each wallpaper. They share the gradient engine: the
@@ -45,7 +45,7 @@ vec3 paint(vec2 uv) {
   );
 }`
 
-export const wallpaperShaders: Record<WallpaperId, string> = {
+export const wallpaperShaders: Record<LitId, string> = {
   // Heavy cloth. Two bends of noise make the folds, and light finds them.
   drape: `
 float cloth(vec2 p) {

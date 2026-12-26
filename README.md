@@ -10,14 +10,15 @@ Design Open Graph images on a real canvas, right in your browser. Free, open sou
 
 - **Start from a link.** Paste a web address and get finished previews built from the site's hero, headline, icon and colors. Retake it in dark mode with one click, or start from the share image the site uses today.
 - **Any part of a page.** Open the whole page, scroll it, and press a section or drag your own frame. The part you pick arrives in full sharpness.
-- **Components.** Twenty-six ready pieces: headlines, quotes, stats, reviews, buttons, code, prices, posts and more. Each takes on your design's colors, moves as one piece and stays editable down to the last word.
+- **Components.** Thirty-four ready pieces: headlines, handwritten notes, quotes, stats, reviews, buttons, code, prices, posts and more. Each takes on your design's colors, moves as one piece and stays editable down to the last word.
 - **Layers.** Add any number of text, image, shape, arrow, drawing, icon and numbered step layers. Drag, resize and rotate them on the canvas, with snapping and multi-select.
-- **Print effects.** Turn photos and fourteen scenes into dither, scan, halftone or ASCII, in the ink and paper you choose.
+- **Scribbles.** Ten hand-drawn arrows and ten marks, from circles to underlines, with short notes in pen. Change the words, the color, the width of the pen or the direction.
+- **Print effects.** Turn photos and fifteen scenes into dither, scan, halftone or ASCII, in the ink and paper you choose.
 - **Borders and tilt.** Give a picture a glass border and set its width, strength and corners. Card, stack and fan are there too, and everything tilts in 3D.
 - **Gradients.** Seven styles: mesh, fluid, silk, orbs, linear, radial and conic. Drag the colors on the canvas, lock the ones you like and shuffle the rest, then add ribbed glass or pixels. Ask for new colors, a new layout or a surprise, or browse a batch of fresh mixes. Everything blends in OKLab.
-- **Wallpapers.** Fourteen lit surfaces painted by your graphics card: cloth, dunes, northern lights, an eclipse, ribbed glass, petals and more. Each has three colorways, takes any palette, and never looks the same twice.
+- **Wallpapers.** Twenty-six of them. Fourteen are lit surfaces painted by your graphics card: cloth, dunes, northern lights, an eclipse, ribbed glass, petals and more. Twelve look made by hand: pipes, cut paper, ribbon, beads, pleats and more. Each has three colorways, takes any palette, and never looks the same twice.
 - **Backdrops.** Gradients, wallpapers, prints, solids and photos, with eleven patterns and seven kinds of light, plus backdrops built from your picture's own colors. Black and white words turn over by themselves when a new backdrop would hide them.
-- **Fonts.** 38 open source typefaces, searchable and shown in your own words, and thirteen pairs that set the whole design in one press.
+- **Fonts.** 39 open source typefaces, searchable and shown in your own words, and thirteen pairs that set the whole design in one press.
 - **Redaction.** Blur or pixelate part of a screenshot.
 - **Preview.** See the link as X, LinkedIn, Slack, Discord and Messages show it, in light and in dark. ogimg points out a title that will be cut off or a size that will be cropped, then hands you finished tags for HTML or Next.js.
 - **Export.** PNG, JPEG or WebP at 1×, 2× or 3×, or copy straight to the clipboard.
@@ -115,7 +116,7 @@ Presets are plain data in `lib/editor/presets.ts`. A new style needs an entry in
 
 ### Add a wallpaper
 
-A wallpaper is one `paint` function in `lib/render/wallpaper-shader.ts`. It gets the colors as a ramp, a seed, a scale and the strength of the light, and shares the gradient engine. Add its id to `WallpaperId`, and its name and colorways to `lib/editor/wallpapers.ts`.
+A wallpaper is one `paint` function in `lib/render/wallpaper-shader.ts`. It gets the colors as a ramp, a seed, a scale and the strength of the light, and shares the gradient engine. Add its id to `LitId`, and its name and colorways to `lib/editor/wallpapers.ts`. The handmade ones are drawn on a canvas in `lib/render/craft`, with their colors in `lib/editor/crafts.ts`.
 
 ### Add a sponsor, or a contact address
 
@@ -148,7 +149,7 @@ npm run build
 
 ## License and credits
 
-ogimg is licensed under the [Apache License 2.0](LICENSE). Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). The gradient shaders are adapted from [gradii](https://github.com/keshav-exe/gradii) by Keshav Bagaade, under the MIT License. See [third-party notices](THIRD_PARTY_NOTICES.md).
+ogimg is licensed under the [Apache License 2.0](LICENSE). Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). The gradient shaders are adapted from [gradii](https://github.com/keshav-exe/gradii) by Keshav Bagaade, under the MIT License. The handwritten notes are inspired by [chanhdai.com](https://github.com/ncdai/chanhdai.com) by Nguyen Chanh Dai, who also made their font and first arrow. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 Built by [Megh Bari](https://github.com/megh-bari) · [@meghtrix](https://x.com/meghtrix) · [@ogimg_art](https://x.com/ogimg_art) · [Sponsor](https://github.com/sponsors/megh-bari)
 

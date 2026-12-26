@@ -11,7 +11,8 @@ function hash(x: number, y: number) {
 
 const ease = (t: number) => t * t * (3 - 2 * t)
 
-function noise(x: number, y: number) {
+/** Smooth value noise, 0–1. */
+export function noise(x: number, y: number) {
   const ix = Math.floor(x)
   const iy = Math.floor(y)
   const fx = ease(x - ix)

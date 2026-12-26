@@ -1,4 +1,4 @@
-import type { GradientType, WallpaperId } from '../editor/types'
+import type { GradientType, LitId } from '../editor/types'
 import { wallpaperKit, wallpaperShaders } from './wallpaper-shader'
 
 /**
@@ -247,9 +247,9 @@ void main() {
 }
 `
 
-export type ShaderId = GradientType | WallpaperId
+export type ShaderId = GradientType | LitId
 
-const isWallpaper = (id: ShaderId): id is WallpaperId => id in wallpaperShaders
+const isWallpaper = (id: ShaderId): id is LitId => id in wallpaperShaders
 
 export const fragmentShader = (id: ShaderId) =>
   prelude +

@@ -91,14 +91,22 @@ export function resizeLayer(
   if (layer.type === 'text') return resizeText(layer, handle, pointer, keys)
   const locked =
     layer.type === 'mark' || layer.type === 'step' || layer.type === 'draw'
-  // Pictures keep their shape from a corner. Shift frees them.
+  // Pictures and scribbles keep their shape from a corner. Shift frees them.
   const keepRatio =
-    locked || (layer.type === 'image' ? !keys.shift : keys.shift)
+    locked ||
+    (layer.type === 'image' || layer.type === 'scribble'
+      ? !keys.shift
+      : keys.shift)
   const box = resizeBox(layer, handle, pointer, {
     keepRatio,
     fromCenter: keys.alt,
     min: layer.type === 'image' ? 40 : 10,
   })
+  // A pen gets thicker with the whole drawing, not when it is stretched.
+  if (layer.type === 'scribble' && keepRatio && handle.x && handle.y) {
+    const scale = box.width / layer.width
+    return { ...layer, ...box, strokeWidth: layer.strokeWidth * scale }
+  }
   if (layer.type === 'draw') {
     const scale = box.width / layer.width
     return { ...layer, ...box, strokeWidth: layer.strokeWidth * scale }

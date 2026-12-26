@@ -99,7 +99,7 @@ A wallpaper is a surface with light on it: cloth, sand, glass, sky. Each has one
 
 The landing page explains ogimg with ogimg: its own link, its own words, a picture of its own editor (`components/landing/own.ts`). No made-up customers, reviews or numbers. Placeholder words in a component say what belongs there, such as "Their name".
 
-In the feature grid the picture grows until neighbors end on the same line (`DemoPicture`), and texts stay within two lines, so titles line up across a row. Pictures of ogimg are saved at twice the size they are shown, and `DesignPreview` draws one pixel for each pixel on the screen.
+In the feature grid the picture grows until neighbors end on the same line (`DemoPicture`), and all cells of a row share two grid lines, so titles line up whatever the texts are. Pictures of ogimg are saved at twice the size they are shown, and `DesignPreview` draws one pixel for each pixel on the screen.
 
 ## Pictures
 

@@ -111,7 +111,10 @@ void main() {
   q.y += (1.0 - u_reveal) * 0.42;
   float tone = q.y > 0.3 ? 0.0 : clouds(q);
   tone *= u_dark > 0.5 ? 1.0 : 0.88;
-  tone = tone * u_reveal + wave * 0.24;
+  tone *= u_reveal;
+  // A wave darkens the clouds it crosses. Where the sky is clear it leaves no
+  // mark, so a click there never prints dots out of nowhere.
+  tone += wave * 0.24 * smoothstep(0.02, 0.14, tone);
 
   // Below the headline the print thins out, and the last dots turn pale, so
   // the sky ends in the paper and not on a line.
@@ -119,7 +122,6 @@ void main() {
   tone *= smoothstep(0.0, 0.9, left);
   float pale = smoothstep(0.04, 0.62, left);
 
-  // The sky above the banks is always clean, whatever a wave does up there.
-  float on = p.y < 0.34 && tone > bayer8(cell) + 0.012 ? pale : 0.0;
+  float on = tone > bayer8(cell) + 0.012 ? pale : 0.0;
   gl_FragColor = vec4(u_ink * on, on);
 }`

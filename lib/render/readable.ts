@@ -1,11 +1,19 @@
 import { luminance, mix, rgbToHex } from '../editor/color'
 import { backdropInk } from '../editor/create'
 import { hexToOklch } from '../editor/oklab'
-import type { Box, Design, Layer, MarkLayer, TextLayer } from '../editor/types'
+import { penBlue } from '../editor/scribbles'
+import type {
+  Box,
+  Design,
+  Layer,
+  MarkLayer,
+  ScribbleLayer,
+  TextLayer,
+} from '../editor/types'
 import { renderDesign } from '.'
 import { createSurface } from './surface'
 
-type Follower = TextLayer | MarkLayer
+type Follower = TextLayer | MarkLayer | ScribbleLayer
 type Area = Pick<Box, 'x' | 'y' | 'width' | 'height'>
 
 /** Wide enough to tell light from dark under a line of text. */
@@ -13,11 +21,13 @@ const proofWidth = 96
 /** Below this, words start to sink into what is behind them. */
 const enough = 2.5
 
-/** Black, white and grey words follow the backdrop. Chosen colors stay. */
+/** Black, white, grey and pen blue follow the backdrop. Chosen colors stay. */
 const follows = (layer: Layer): layer is Follower =>
   !layer.hidden &&
-  ((layer.type === 'text' && !layer.fill) || layer.type === 'mark') &&
-  hexToOklch(layer.color)[1] < 0.03
+  ((layer.type === 'text' && !layer.fill) ||
+    layer.type === 'mark' ||
+    layer.type === 'scribble') &&
+  (layer.color === penBlue || hexToOklch(layer.color)[1] < 0.03)
 
 /** Whether a layer lies on a picture or a panel, not on the backdrop itself. */
 const isCovered = (layers: Layer[], { x, y }: Layer) =>
@@ -96,6 +106,7 @@ export const centerInk = (design: Design) =>
 
 /** Quieter greys stay quieter than the headline. */
 function repaint(color: string, ink: string, tones: number[]) {
+  if (color === penBlue) return ink
   const light = luminance(color)
   if (light < 0.03 || light > 0.85) return ink
   const middle = tones[Math.floor(tones.length / 2)] ** (1 / 2.2) * 255

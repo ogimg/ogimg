@@ -282,6 +282,7 @@ const scenesToShuffle: SceneId[] = [
   'flow',
   'orb',
   'sweep',
+  'folds',
 ]
 
 const pick = <T>(items: readonly T[]) =>

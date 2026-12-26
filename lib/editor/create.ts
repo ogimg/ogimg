@@ -1,5 +1,6 @@
 import { readableInk } from './color'
 import { nearestWeight } from './fonts'
+import { penBlue, scribbles } from './scribbles'
 import type {
   Backdrop,
   Design,
@@ -9,6 +10,7 @@ import type {
   MarkLayer,
   RedactLayer,
   SceneId,
+  ScribbleLayer,
   ShapeLayer,
   Size,
   StepLayer,
@@ -131,6 +133,27 @@ export function createMark(patch: Partial<MarkLayer> = {}): MarkLayer {
     color: '#0b0b0d',
     width: 96,
     height: 96,
+    ...patch,
+  }
+}
+
+/** A hand-drawn arrow or mark. The height follows the drawing. */
+export function createScribble(
+  patch: Partial<ScribbleLayer> = {},
+): ScribbleLayer {
+  const { scribble = 'swoop', width = 120 } = patch
+  const { label, box } = scribbles[scribble]
+  return {
+    ...base,
+    id: createId(),
+    type: 'scribble',
+    name: label,
+    scribble,
+    color: penBlue,
+    strokeWidth: 5,
+    flip: false,
+    width,
+    height: (width * box[3]) / box[2],
     ...patch,
   }
 }

@@ -26,9 +26,12 @@ export function Hairline({ className }: { className?: string }) {
 
 /** Two vertical rails that carry the page. Sections sit between them. */
 export function Rails({
+  rising,
   className,
   children,
 }: {
+  /** Lets the rails run up beside what comes before, and fade out there. */
+  rising?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -39,6 +42,12 @@ export function Rails({
         className,
       )}
     >
+      {rising && (
+        <span
+          aria-hidden
+          className="-inset-x-px mask-t-from-20% pointer-events-none absolute bottom-full h-[min(620px,60vw)] border-hairline border-x"
+        />
+      )}
       {children}
     </div>
   )

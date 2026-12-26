@@ -21,8 +21,8 @@ export function Features() {
       </Feature>
       <Feature
         className="lg:col-span-7"
-        title="Fourteen wallpapers, any color"
-        text="Cloth, glass, dunes and northern lights, painted live by your graphics card. Move one slider and no two are the same."
+        title="Twenty-six wallpapers, any color"
+        text="Lit cloth, ribbed glass and northern lights, or pipes, beads and cut paper. Move one slider and no two are the same."
       >
         <Demo id="wallpaper" />
       </Feature>
@@ -43,7 +43,7 @@ export function Features() {
       <Feature
         className="lg:col-span-7"
         title="Print any picture in dots"
-        text="Dither, scan, halftone or ASCII, on photos and on fourteen scenes. Pick the ink, the paper and the dot size."
+        text="Dither, scan, halftone or ASCII, on photos and on fifteen scenes. Pick the ink, the paper and the dot size."
       >
         <Demo id="print" />
       </Feature>

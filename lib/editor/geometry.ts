@@ -203,7 +203,8 @@ export function scaleLayer<T extends Layer>(
     next.size = layer.type === 'text' ? layer.size * scale : 0
   if (next.type === 'image' || next.type === 'shape' || next.type === 'redact')
     next.radius *= scale
-  if (next.type === 'shape' || next.type === 'draw') next.strokeWidth *= scale
+  if (next.type === 'shape' || next.type === 'draw' || next.type === 'scribble')
+    next.strokeWidth *= scale
   return next
 }
 

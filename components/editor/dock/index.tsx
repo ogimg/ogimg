@@ -7,6 +7,7 @@ import type { Tool } from '@/lib/editor/types'
 import { useEditor } from '../context'
 import { BrushMenu } from './brush-menu'
 import { DockButton } from './button'
+import { ScribbleMenu } from './scribble-menu'
 import { StickerMenu } from './sticker-menu'
 import { noteTools, shapeTools, ToolButton, ToolMenu } from './tool-menu'
 import { WebsiteMenu } from './website-menu'
@@ -22,7 +23,7 @@ const usesBrush: Tool[] = [
 ]
 
 const Divider = () => (
-  <span className="mx-1 h-5 w-px shrink-0 bg-hairline @max-[480px]/stage:mx-0.5" />
+  <span className="mx-1 h-5 w-px shrink-0 bg-hairline @max-[550px]/stage:mx-0.5" />
 )
 
 /** Fades whichever end of a row still has something to scroll to. */
@@ -95,6 +96,7 @@ export function Dock({
         <Divider />
         <ToolMenu label="Shapes" icon={Shapes} tools={shapeTools} />
         <ToolMenu label="Annotate" icon={Pencil} tools={noteTools} />
+        <ScribbleMenu />
         <StickerMenu />
         {showBrush && <BrushMenu />}
         <Divider />

@@ -18,6 +18,7 @@ import {
   Rotate3d,
   RotateCw,
   Shapes,
+  Signature,
   SlidersHorizontal,
   Smile,
   SquareRoundCorner,
@@ -46,6 +47,7 @@ import {
 import { fontList, nearestWeight, weightNames } from '@/lib/editor/fonts'
 import { frameKinds, frameNames, hasEdge, withFrame } from '@/lib/editor/frames'
 import { effectNames } from '@/lib/editor/presets'
+import { scribbles } from '@/lib/editor/scribbles'
 import type {
   DrawLayer,
   FrameKind,
@@ -53,6 +55,7 @@ import type {
   LayerPatch,
   MarkLayer,
   RedactLayer,
+  ScribbleLayer,
   ShapeLayer,
   StepLayer,
   TextLayer,
@@ -62,6 +65,7 @@ import { cn } from '@/lib/utils'
 import { useEditor } from '../context'
 import { MarkPicture } from '../dock/sticker-menu'
 import { pickFile } from '../pick-file'
+import { ScribbleGrid } from '../scribble-grid'
 import { useCommands } from '../use-commands'
 import { EffectFields } from './effect-fields'
 import { FontPairsCard } from './font-pairs-card'
@@ -536,6 +540,49 @@ export function MarkCards({ layer }: { layer: MarkLayer }) {
         label="Color"
         value={layer.color}
         onChange={(color) => patch({ color }, 'color')}
+      />
+    </Card>
+  )
+}
+
+export function ScribbleCards({ layer }: { layer: ScribbleLayer }) {
+  const patch = usePatch(layer.id)
+  const { kind } = scribbles[layer.scribble]
+  return (
+    <Card
+      id="scribble"
+      title={kind === 'arrow' ? 'Arrow' : 'Mark'}
+      icon={Signature}
+    >
+      <ScribbleGrid
+        kind={kind}
+        value={layer.scribble}
+        onPick={(scribble) => {
+          const { box, label } = scribbles[scribble]
+          patch({
+            scribble,
+            name: label,
+            height: (layer.width * box[3]) / box[2],
+          })
+        }}
+      />
+      <ColorField
+        label="Color"
+        value={layer.color}
+        onChange={(color) => patch({ color }, 'color')}
+      />
+      <SliderField
+        label="Pen"
+        value={layer.strokeWidth}
+        min={1}
+        max={30}
+        unit=" px"
+        onChange={(strokeWidth) => patch({ strokeWidth }, 'pen')}
+      />
+      <SwitchField
+        label="Mirror"
+        checked={layer.flip}
+        onChange={(flip) => patch({ flip })}
       />
     </Card>
   )

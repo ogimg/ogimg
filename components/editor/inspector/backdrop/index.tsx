@@ -7,7 +7,7 @@ import { Card, ColorField, Swatch, Tile, TileGrid } from '@/components/fields'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { subscribeAssets } from '@/lib/editor/assets'
-import { defaultBackdrop, noEffect } from '@/lib/editor/create'
+import { defaultBackdrop, noEffect, sceneBackdrop } from '@/lib/editor/create'
 import { solidPresets } from '@/lib/editor/presets'
 import type { Backdrop, Effect } from '@/lib/editor/types'
 import { dressed } from '@/lib/editor/wallpapers'
@@ -35,21 +35,62 @@ const kinds: { value: Backdrop['kind']; label: string }[] = [
   { value: 'none', label: 'None' },
 ]
 
+/** Real backdrops, painted by the same engine as the canvas. */
+const kindDesigns = {
+  gradient: thumb({
+    kind: 'gradient',
+    gradient: {
+      type: 'mesh',
+      angle: 135,
+      stops: ['#ff7a59', '#ffd0a8', '#8f7bff', '#3d5bff'],
+    },
+  }),
+  wallpaper: thumb({ kind: 'wallpaper', ...dressed('drape') }),
+  scene: thumb(
+    sceneBackdrop('folds', '#2440ff', '#f8f9fb', {
+      seed: 5.2,
+      zoom: 80,
+      effect: { cell: 9 },
+    }),
+  ),
+  image: thumb({
+    kind: 'wallpaper',
+    ...dressed('dunes', [
+      '#cfe4ff',
+      '#f7d9bd',
+      '#8fae8b',
+      '#3f6a5a',
+      '#17352f',
+    ]),
+  }),
+}
+
 function KindPicture({ kind }: { kind: Backdrop['kind'] }) {
-  const looks: Record<Backdrop['kind'], string> = {
-    scene:
-      'bg-panel bg-[radial-gradient(var(--foreground)_1.3px,transparent_1.4px)] bg-[length:5px_5px]',
-    gradient: 'bg-linear-135 from-[#8ea2ff] to-[#ffb199]',
-    wallpaper:
-      'bg-[radial-gradient(circle_at_50%_84px,#05060f_62px,#fff1d6_63px,#ff9d6b_66px,#4b5bff_72px,#141b52_82px,#05060f_98px)]',
-    solid: 'bg-foreground',
-    image: 'bg-linear-to-b from-[#a9c8ff] from-50% to-[#5f7f5a] to-50%',
-    none: 'bg-[conic-gradient(var(--tile-strong)_25%,var(--panel)_0_50%,var(--tile-strong)_0_75%,var(--panel)_0)] bg-[length:10px_10px]',
-  }
+  if (kind === 'solid')
+    return (
+      <span className="flex size-full">
+        {['#ff5a36', '#ffc83d', '#1fae7a', '#2440ff'].map((color) => (
+          <span
+            key={color}
+            className="h-full flex-1"
+            style={{ backgroundColor: color }}
+          />
+        ))}
+      </span>
+    )
+  if (kind === 'none')
+    return (
+      <span className="size-full bg-[conic-gradient(var(--tile-strong)_25%,var(--panel)_0_50%,var(--tile-strong)_0_75%,var(--panel)_0)] bg-[length:16px_16px]" />
+    )
+  const picture = (
+    <DesignPreview design={kindDesigns[kind]} width={220} label="" />
+  )
+  if (kind !== 'image') return picture
+  // A photo looks like one: a small white-edged snapshot.
   return (
-    <span
-      className={`h-8 w-full rounded-[10px] shadow-[inset_0_0_0_1px_var(--hairline)] ${looks[kind]}`}
-    />
+    <span className="-rotate-6 w-[74%] overflow-hidden rounded-[5px] border-[3px] border-white shadow-float">
+      {picture}
+    </span>
   )
 }
 
@@ -62,23 +103,18 @@ function KindPicker({
   onChange: (kind: Backdrop['kind']) => void
 }) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <TileGrid columns={3}>
       {kinds.map((kind) => (
-        <button
+        <Tile
           key={kind.value}
-          type="button"
-          aria-pressed={value === kind.value}
-          onClick={() => {
-            onChange(kind.value)
-            playSound('select')
-          }}
-          className="pressable grid justify-items-center gap-1 rounded-[14px] bg-tile p-1 pb-1.5 text-muted-foreground text-xs outline-2 outline-transparent outline-offset-2 transition-[outline-color,color,background-color] duration-150 hover:bg-tile-strong hover:text-foreground aria-pressed:text-foreground aria-pressed:outline-ink"
+          label={kind.label}
+          selected={value === kind.value}
+          onSelect={() => onChange(kind.value)}
         >
           <KindPicture kind={kind.value} />
-          {kind.label}
-        </button>
+        </Tile>
       ))}
-    </div>
+    </TileGrid>
   )
 }
 

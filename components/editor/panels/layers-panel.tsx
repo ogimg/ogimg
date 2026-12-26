@@ -14,6 +14,7 @@ import {
   type LucideIcon,
   Pencil,
   Shapes,
+  Signature,
   Square,
   Type,
   Unlock,
@@ -39,6 +40,7 @@ export function layerIcon(layer: Layer): LucideIcon {
     image: ImageIcon,
     draw: Pencil,
     mark: Shapes,
+    scribble: Signature,
     step: Hash,
     redact: Grid3x3,
   }[layer.type]

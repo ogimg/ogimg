@@ -24,7 +24,9 @@ export function Feature({
         'flex min-w-0 gap-7 bg-background p-5 md:p-8',
         centered
           ? 'flex-col-reverse gap-12 md:py-20 [&>div:last-child]:mx-auto [&>div:last-child]:text-center'
-          : 'flex-col',
+          : // Picture and words share their rows with the neighbors, so titles
+            // line up whatever the texts are.
+            'flex-col lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-7',
         className,
       )}
     >

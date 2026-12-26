@@ -12,14 +12,27 @@ import {
 import { actionParts } from '../lib/editor/parts/actions.ts'
 import { cardParts } from '../lib/editor/parts/cards.ts'
 import { themeOf } from '../lib/editor/parts/kit.ts'
+import { noteParts } from '../lib/editor/parts/notes.ts'
 import { proofParts } from '../lib/editor/parts/proof.ts'
 import { wordParts } from '../lib/editor/parts/words.ts'
-import { wallpaperIds, wallpapers } from '../lib/editor/wallpapers.ts'
+import { penOn, scribbleIds, scribbles } from '../lib/editor/scribbles.ts'
+import {
+  craftIds,
+  litIds,
+  wallpaperIds,
+  wallpapers,
+} from '../lib/editor/wallpapers.ts'
 import { wallpaperShaders } from '../lib/render/wallpaper-shader.ts'
 import { parseChoice, silent } from '../lib/sound/index.ts'
 import { soundPackIds, soundPacks } from '../lib/sound/packs.ts'
 
-const parts = [...wordParts, ...proofParts, ...actionParts, ...cardParts]
+const parts = [
+  ...wordParts,
+  ...proofParts,
+  ...actionParts,
+  ...cardParts,
+  ...noteParts,
+]
 
 const designs = {
   light: createDesign(),
@@ -59,10 +72,27 @@ test('components can be read on light and on dark', () => {
   }
 })
 
-test('every wallpaper has a shader and colors that exist', () => {
-  assert.equal(wallpaperIds.length, 14)
-  for (const id of wallpaperIds) {
+test('every scribble is a pen drawing that fits its box', () => {
+  const names = scribbleIds.map((id) => scribbles[id].label)
+  assert.equal(new Set(names).size, scribbleIds.length)
+  for (const id of scribbleIds) {
+    const { box, strokes } = scribbles[id]
+    assert.ok(box[2] > 0 && box[3] > 0, id)
+    for (const stroke of strokes) assert.match(stroke, /^M[\d.]/, id)
+  }
+})
+
+test('notes are blue on paper and light in the dark', () => {
+  assert.ok(contrast(penOn('#0b0b0d'), '#ffffff') > 7)
+  assert.equal(penOn('#ffffff'), '#ffffff')
+})
+
+test('every wallpaper has a painter and colors that exist', () => {
+  for (const id of litIds)
     assert.match(wallpaperShaders[id], /vec3 paint\(vec2 uv\)/, id)
+  assert.equal(litIds.length, 14)
+  assert.equal(craftIds.length, 12)
+  for (const id of wallpaperIds) {
     for (const colors of wallpapers[id].colorways) {
       assert.ok(colors.length >= 3 && colors.length <= 8, id)
       assert.ok(colors.every(isHex), id)

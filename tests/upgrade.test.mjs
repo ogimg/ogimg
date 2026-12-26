@@ -56,16 +56,23 @@ export const metadata: Metadata = {
   assert.equal(first.at(-1).kind, 'string')
 })
 
-test('a craft from an earlier version opens as a wallpaper', () => {
+test('a craft from an earlier version is still the same craft', () => {
   const { wallpaper, depth, ...older } = defaultBackdrop
   const stops = ['#111111', '#eeeeee']
   const gradient = { ...older.gradient, stops }
   const design = createDesign({
-    backdrop: { ...older, kind: 'craft', craft: 'organ', gradient },
+    backdrop: {
+      ...older,
+      kind: 'craft',
+      craft: 'organ',
+      craftDepth: 80,
+      gradient,
+    },
   })
   const { backdrop } = upgradeDesign(design)
   assert.equal(backdrop.kind, 'wallpaper')
-  assert.equal(backdrop.wallpaper, 'panes')
+  assert.equal(backdrop.wallpaper, 'organ')
+  assert.equal(backdrop.depth, 80)
   assert.deepEqual(backdrop.gradient.stops, stops)
   assert.equal('craft' in backdrop, false)
 })

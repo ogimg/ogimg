@@ -1,13 +1,15 @@
-import type { Backdrop, Gradient, WallpaperId } from './types'
+import { crafts } from './crafts'
+import type {
+  Backdrop,
+  CraftId,
+  Gradient,
+  LitId,
+  Wallpaper,
+  WallpaperId,
+} from './types'
 
-type Wallpaper = {
-  name: string
-  seed: number
-  /** The colors it comes in, darkest or quietest first. */
-  colorways: string[][]
-}
-
-export const wallpapers: Record<WallpaperId, Wallpaper> = {
+/** Wallpapers that the graphics card paints. */
+const lit: Record<LitId, Wallpaper> = {
   drape: {
     name: 'Drape',
     seed: 0.3,
@@ -27,7 +29,7 @@ export const wallpapers: Record<WallpaperId, Wallpaper> = {
     ],
   },
   panes: {
-    name: 'Ribbed glass',
+    name: 'Glass',
     seed: 0.45,
     colorways: [
       ['#0c1445', '#2f55ff', '#9ec1ff', '#ffd6c0', '#ff7a4a'],
@@ -117,7 +119,7 @@ export const wallpapers: Record<WallpaperId, Wallpaper> = {
     ],
   },
   smoke: {
-    name: 'Ink in water',
+    name: 'Ink',
     seed: 0.45,
     colorways: [
       ['#0a0a0f', '#2b2f52', '#7a7fc0', '#d9c6ea', '#fdf4f0'],
@@ -136,7 +138,11 @@ export const wallpapers: Record<WallpaperId, Wallpaper> = {
   },
 }
 
-export const wallpaperIds = Object.keys(wallpapers) as WallpaperId[]
+export const wallpapers: Record<WallpaperId, Wallpaper> = { ...lit, ...crafts }
+
+export const litIds = Object.keys(lit) as LitId[]
+export const craftIds = Object.keys(crafts) as CraftId[]
+export const wallpaperIds: WallpaperId[] = [...litIds, ...craftIds]
 
 /** A wallpaper in one of its own colorways, or in the colors given. */
 export const dressed = (

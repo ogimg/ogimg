@@ -110,6 +110,13 @@ const doto = localFont({
   preload: false,
   adjustFontFallback: false,
 })
+const daiViet = localFont({
+  src: '../assets/fonts/dai-viet.woff2',
+  weight: '400',
+  variable: '--font-dai-viet',
+  preload: false,
+  adjustFontFallback: false,
+})
 const caveat = localFont({
   src: '../assets/fonts/caveat.woff2',
   weight: '400 700',
@@ -271,6 +278,7 @@ const families: Record<FontId, string> = {
   departure: departure.style.fontFamily,
   doto: doto.style.fontFamily,
   caveat: caveat.style.fontFamily,
+  'dai-viet': daiViet.style.fontFamily,
   manrope: manrope.style.fontFamily,
   figtree: figtree.style.fontFamily,
   'dm-sans': dmSans.style.fontFamily,
@@ -297,6 +305,7 @@ export const interfaceFonts = [
   geist.variable,
   host.variable,
   mono.variable,
+  daiViet.variable,
 ].join(' ')
 
 export const fontFamily = (id: FontId) => `${families[id]}, sans-serif`

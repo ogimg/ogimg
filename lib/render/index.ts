@@ -13,6 +13,7 @@ import { backdropAsset, drawBackdrop } from './backdrop'
 import { drawImageLayer } from './image'
 import { drawLight } from './light'
 import { drawMark } from './marks'
+import { drawScribble } from './scribble'
 import { blurSurface, type Context, createSurface, shrink } from './surface'
 import { drawText, fitDesign, loadFonts } from './text'
 
@@ -170,6 +171,9 @@ function drawLayer(ctx: Context, layer: Layer, scale: number) {
       break
     case 'mark':
       drawMark(ctx, layer.mark, layer.width, layer.height, layer.color)
+      break
+    case 'scribble':
+      drawScribble(ctx, layer)
       break
     case 'step':
       drawStep(ctx, layer)

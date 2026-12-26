@@ -49,7 +49,7 @@ Open the editor: ${absolute('/editor')}
 - **Backdrops.** ${wallpaperIds.length} wallpapers (${wallpaperIds.map((id) => wallpapers[id].name).join(', ')}), mesh and fluid gradients, printed scenes, photos and solid colors, plus backdrops mixed from your picture.
 - **Print effects.** Dither, scan, halftone and ASCII, on any picture.
 - **Type.** ${fontIds.length} open source typefaces and ${fontPairs.length} pairs that set a whole design at once.
-- **Annotations.** Arrows, pens, numbered steps, and pixelate or blur for anything private.
+- **Annotations.** Arrows, pens, handwritten notes with hand-drawn arrows and marks, numbered steps, and pixelate or blur for anything private.
 - **Templates.** ${templates.length} finished designs, every layer editable.
 - **Sizes.** ${canvasSizes.length} canvases, from 1200 × 630 link cards to stories. Layers move with you when you switch.
 - **Export.** PNG, JPEG or WebP at up to three times the size, or straight to the clipboard, with finished tags for HTML and Next.js.

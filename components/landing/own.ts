@@ -103,7 +103,7 @@ export const newsCover = createDesign({
     { ...mark, color: '#ffffff' },
     createText({
       id: 'headline',
-      text: 'Fourteen wallpapers\nfor your next link',
+      text: 'Twenty-six wallpapers\nfor your next link',
       x: 74,
       y: 176,
       size: 84,
