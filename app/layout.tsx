@@ -15,7 +15,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-      <meta name="google-site-verification" content="w5pqIYKefSkNkCrhe5WoKX1BPM25ULWZ7l-te8OCrTo" />
+        <meta
+          name="google-site-verification"
+          content="w5pqIYKefSkNkCrhe5WoKX1BPM25ULWZ7l-te8OCrTo"
+        />
       </head>
       <body
         className={`${defaultFont.className} font-sans custom_scrollbar antialiased`}
