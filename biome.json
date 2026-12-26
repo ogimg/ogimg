@@ -21,15 +21,24 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
       "suspicious": {
         "noExplicitAny": "warn"
       }
     }
   },
 
+  "overrides": [
+    {
+      "includes": ["DESIGN.md"],
+      "formatter": {
+        "enabled": false
+      }
+    }
+  ],
+
   "css": {
     "parser": {
+      "cssModules": true,
       "tailwindDirectives": true
     }
   },

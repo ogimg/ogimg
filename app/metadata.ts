@@ -102,7 +102,6 @@ export const baseMetaData: Metadata = {
     'apple-mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'default',
     'apple-mobile-web-app-title': SITE_INFO.siteName,
-    'theme-color': '#000000',
 
     // Optional discovery / sharing hints
     'og:locale': 'en_US',

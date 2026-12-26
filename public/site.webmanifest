@@ -1,41 +1,25 @@
 {
   "name": "ogimg – Open Graph Image Generator",
   "short_name": "ogimg",
-  "description": "Create stunning Open Graph images for your website. Free, open-source, and built with Next.js.",
+  "description": "Design and export Open Graph images in your browser.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "orientation": "portrait-primary",
+  "background_color": "#fcfcfb",
+  "theme_color": "#2d55ef",
   "categories": ["productivity", "utilities", "developer tools"],
   "icons": [
     {
       "src": "/favicon.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/favicon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/ogimg-editor.png",
-      "sizes": "1920x1080",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "OG Image Editor Interface"
     }
   ],
   "shortcuts": [
@@ -47,7 +31,7 @@
       "icons": [
         {
           "src": "/favicon.png",
-          "sizes": "192x192",
+          "sizes": "512x512",
           "type": "image/png"
         }
       ]

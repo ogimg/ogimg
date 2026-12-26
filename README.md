@@ -1,156 +1,73 @@
-<!-- # ogimg -->
+# ogimg
 
-> _**The OG image generator for everyone. shipped fast.**_
+Design Open Graph images for link previews in your browser. The editor is free and open source, with light and dark themes, optional sound effects, and watermark-free exports.
 
-<div align="center">
-  <img src="./public/favicon.png" alt="ogimg logo" height="90" />
-  <br /><br />
-  <p align="left">
-    <strong>Create stunning Open Graph (OG) images for your website.</strong>
-    A free, open-source, modern OG image generator built with Next.js — made to help you design brand-consistent link previews that look great everywhere.
-    <br /><br />
-    <em>Ideal for Next.js/React apps (and any site that needs better social sharing).</em>
-  </p>
-  <br />
-  <p align="center">
-    <img src="https://img.shields.io/github/stars/ogimg/ogimg?style=social" alt="GitHub stars" />
-    <img src="https://img.shields.io/github/forks/ogimg/ogimg?style=social" alt="GitHub forks" />
-    <img src="https://img.shields.io/github/license/ogimg/ogimg?style=social" alt="License" />
-  </p>
-</div>
+[Browse templates](https://ogimg.art/#templates) · [Open the editor](https://ogimg.art/editor)
 
----
+## Make a link preview
 
-## Visit: **[ogimg.art](https://ogimg.art)**
+1. Choose a template and try an accent color on the homepage. Select **Start designing** to carry both into the editor. You can also start with **Blank canvas**.
+2. Pick a canvas size. The default **Open Graph** preset is 1200 × 630 pixels.
+3. In **Text**, edit the title, subtitle, and footer. Choose a typeface and upload a logo. Drag on the canvas to position the text, or double-click to edit the title.
+4. Choose a **Backdrop** such as a dither pattern, gradient, or photo. Drop or paste a screenshot onto the canvas. In **Image**, choose **Side by side** or **Stacked** and adjust the frame, shadow, and tilt.
+5. Check the crop in **Preview** for LinkedIn, X, and Slack. In **Export**, download PNG, JPEG, or WebP at 1× or 2×, or copy a PNG to the clipboard.
 
-![UI Image](./public/snapshots/readme-1.png)
-![UI Image](./public/snapshots/readme-2.png)
-![UI Image](./public/snapshots/readme-3.png)
-![UI Image](./public/snapshots/readme-4.png)
-![UI Image](./public/snapshots/readme-5.png)
-![UI Image](./public/snapshots/readme-6.png)
+To publish the image, upload the export to your site. Enter its public URL in **Preview**, choose **Copy og:image tag**, and paste the tag into your page’s `<head>`.
 
-> _**Status:** Landing page is live. The editor route (`/editor`) is linked in the UI, but not implemented yet (cooking)._
+The editor saves your latest draft and uploaded images in this browser. Use **Open editor** to resume it. Export a copy before clearing site data or switching devices.
 
-## Features
+## Editor shortcuts
 
-- **Clean, modern landing** - polished UI with dark mode
-- **Developer-centric stack** - Next.js App Router + TypeScript + Tailwind CSS
-- **Design system ready** - Radix UI + shadcn/ui components
+| Action         | macOS     | Windows and Linux |
+| -------------- | --------- | ----------------- |
+| Undo           | ⌘ Z       | Ctrl Z            |
+| Redo           | ⌘ Shift Z | Ctrl Shift Z      |
+| Paste an image | ⌘ V       | Ctrl V            |
+| Open export    | ⌘ E       | Ctrl E            |
 
-## Tech Stack
+## Run locally
 
-- **Next.js 16** (App Router) + **React 19**
-- **TypeScript**
-- **Tailwind CSS v4**
-- **Radix UI** + **shadcn/ui**
-- **next-themes** (theme switching) + theme switch animation
-- **motion** (UI animations)
-- **Biome** (lint/format)
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js **18+** (recommended **20+**)
-- pnpm / npm / yarn / bun
-
-### Installation
+Use Node.js 24 and npm to match CI.
 
 ```bash
 git clone https://github.com/ogimg/ogimg.git
 cd ogimg
-pnpm install
-# or
-npm install
-```
-
-### Run locally
-
-```bash
-pnpm dev
-# or
+npm ci
 npm run dev
 ```
 
-Then open `http://localhost:3000`.
+Open the [homepage](http://localhost:3000) or go straight to the [editor](http://localhost:3000/editor). To run a production build locally, run `npm run build` followed by `npm start`.
 
-## Scripts
+## Project structure
 
-```bash
-# dev server
-pnpm dev
-# or
-npm run dev
+The app uses Next.js 16, React 19, TypeScript, and Tailwind CSS.
 
-# production build + start
-pnpm build
-pnpm start
-# or
-npm run build
-npm run start
+- `app/` contains routes, metadata, and shared styles.
+- `components/landing/` contains the interactive showcase and template gallery.
+- `components/editor/` contains the canvas, controls, preview, and export dialogs.
+- `lib/editor/` contains templates, canvas rendering, edit history, and draft storage.
 
-# lint/format (Biome)
-pnpm lint
-pnpm lint:fix
-pnpm format
-# or
-npm run lint
-npm run lint:fix
-npm run format
-```
-
-## How to Use
-
-1. Open **[ogimg.art](https://ogimg.art)**.
-2. Click **Start Designing** to open the editor (coming soon).
-3. Choose a template, add your title/branding, and tweak colors/fonts.
-4. Export the result as a PNG and use it as your Open Graph image.
-
-## Project Structure
-
-```
-ogimg/
-├── app/                # Next.js routes, layout, global styles
-├── components/         # UI + landing components
-├── constants/          # site URLs, social links, feature list
-├── lib/                # shared utilities and font config
-├── public/             # static assets (logo, screenshots, etc.)
-└── app/metadata.ts     # SEO/OpenGraph/Twitter metadata
-```
-
-## Deployment
-
-This is a standard Next.js app and deploys cleanly on Vercel.
-
-- Build: `pnpm build` (or `npm run build`)
-- Start: `pnpm start` (or `npm run start`)
+See [DESIGN.md](DESIGN.md) for the visual system. Run `npm test` to check template colors and screenshot layouts.
 
 ## Contributing
 
-- Open an issue or PR on `https://github.com/ogimg/ogimg`
-- Please read `CONTRIBUTING.md` and follow `CODE_OF_CONDUCT.md`
-- Please run `pnpm lint` (or `npm run lint`) before submitting changes
+Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). For bugs or feature requests, check the [issue tracker](https://github.com/ogimg/ogimg/issues).
 
-## License
+Open pull requests against `staging`. Run the same checks as CI before submitting changes.
 
-Licensed under the **Apache License 2.0**. See `LICENSE`.
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-## Support
+Use `npm run lint:fix` for Biome’s automatic fixes and `npm run format` for formatting. Release PRs promote `staging` into `main` with a merge commit.
 
-For questions, issues, or suggestions:
+## License and credits
 
-- Open an issue on GitHub
-- Check existing issues before creating new ones
-- Provide detailed information for bug reports
+ogimg is licensed under the [Apache License 2.0](LICENSE).
 
-## Built By
-
-- Twitter(X): [@meghtrix](https://x.com/meghtrix)
-- Alternate Twitter(X): [@ogimg_art](https://x.com/ogimg_art)
-- GitHub: [@megh-bari](https://github.com/megh-bari)
-
-If you like this project, consider giving it a ⭐️ on GitHub and sharing it with others!
+Built by [Megh Bari](https://github.com/megh-bari) · [@meghtrix](https://x.com/meghtrix) · [@ogimg_art](https://x.com/ogimg_art) · [Sponsor](https://github.com/sponsors/megh-bari)
 
 ## Star History
 
@@ -161,5 +78,3 @@ If you like this project, consider giving it a ⭐️ on GitHub and sharing it w
    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ogimg/ogimg&type=date&legend=top-left" />
  </picture>
 </a>
-
-> _**Happy coding!**_

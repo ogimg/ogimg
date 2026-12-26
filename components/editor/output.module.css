@@ -1,0 +1,340 @@
+.dialog {
+  margin: auto;
+  padding: 0;
+  width: min(440px, 100% - 24px);
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow:
+    0 18px 80px #0002,
+    0 4px 16px #0001;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+
+.dialog::backdrop {
+  background: rgb(10 12 20 / 36%);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+}
+
+.content header,
+.actions,
+.settings,
+.input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.content header {
+  justify-content: space-between;
+}
+
+.content h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.content button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.content :where(header) button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--muted-foreground);
+}
+
+.content :is(button, label:has(input[type="radio"])) {
+  transition:
+    transform 140ms ease-out,
+    background-color 140ms ease-out;
+}
+
+.content :is(button:enabled, label:has(input[type="radio"])):active {
+  transform: scale(0.97);
+}
+
+.content
+  :is(
+    button:focus-visible,
+    .choices label:has(:focus-visible),
+    .input:focus-within
+  ) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.art {
+  border-radius: 12px;
+  background: var(--muted);
+  overflow: hidden;
+}
+
+.artCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(33dvh, 260px);
+  object-fit: contain;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.input {
+  height: 42px;
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.input input {
+  min-width: 0;
+  flex: 1;
+  color: var(--foreground);
+  outline: none;
+}
+
+.settings fieldset:first-child {
+  flex: 2;
+}
+
+.settings fieldset:last-child {
+  flex: 1;
+}
+
+.choices {
+  display: flex;
+  border-radius: 11px;
+  background: var(--muted);
+  padding: 3px;
+}
+
+.choices label {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 34px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choices label:has(:checked) {
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow:
+    0 1px 3px #0001,
+    0 0 0 1px #00000008;
+}
+
+.hint,
+.resolution,
+.error {
+  color: var(--muted-foreground);
+  margin-top: -8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.resolution {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  color: light-dark(#b91c1c, #fca5a5);
+}
+
+.error code {
+  display: block;
+  margin-top: 6px;
+  color: var(--foreground);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.actions button {
+  flex: 1;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-weight: 500;
+  gap: 7px;
+}
+
+.actions button:last-child {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: transparent;
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.preview {
+  border: 1px solid var(--border);
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.previewImage {
+  position: relative;
+}
+
+.previewCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.91;
+  object-fit: cover;
+}
+
+.summary {
+  background: var(--muted);
+  padding: 10px 14px;
+}
+
+.summary span,
+.preview strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.summary span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.preview[data-site="X"] .previewCanvas {
+  aspect-ratio: 2;
+}
+
+.previewImage strong {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  padding: 2px 6px;
+  background: #000b;
+  color: white;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.preview[data-site="Slack"] {
+  display: flex;
+  flex-direction: column-reverse;
+  border: none;
+  border-left: 4px solid var(--border);
+  border-radius: 0;
+  padding-left: 12px;
+  gap: 10px;
+}
+
+.preview[data-site="Slack"] .summary {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  padding: 0;
+  gap: 2px;
+}
+
+.preview[data-site="Slack"] span {
+  order: -1;
+}
+
+.preview[data-site="Slack"] strong {
+  color: light-dark(#1264a3, #64b8ff);
+}
+
+.preview[data-site="Slack"] p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.preview[data-site="Slack"] .previewCanvas {
+  width: auto;
+  max-width: 100%;
+  max-height: min(28dvh, 210px);
+  aspect-ratio: auto;
+  border-radius: 8px;
+}
+
+@media (hover: hover) {
+  .content header button:hover,
+  .actions button:not(:last-child):enabled:hover {
+    background: var(--muted);
+  }
+
+  .actions button:last-child:enabled:hover {
+    background: color-mix(in srgb, var(--primary), var(--card) 12%);
+  }
+
+  .choices label:hover {
+    color: var(--foreground);
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 16px;
+  }
+
+  .input input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: appear 180ms ease-out;
+  }
+
+  .actions [aria-busy="true"] svg {
+    animation: spin 800ms linear infinite;
+  }
+}
+
+@keyframes appear {
+  from {
+    transform: translateY(5px) scale(0.98);
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
