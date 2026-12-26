@@ -3,22 +3,25 @@
 import { ArrowRight, Github } from 'lucide-react'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { DitherRing } from '@/components/dither/dither-ring'
+import { DitherClouds } from '@/components/dither/dither-clouds'
 import { Button } from '@/components/ui/button'
 import { SOCIAL_LINKS } from '@/constants/site'
 import { useInk } from './ink'
 
 const order = (index: number) => ({ '--i': index }) as CSSProperties
 
-/** The headline sits in the hole of the ogimg ring. */
+/** A clear sky for the headline, over clouds that drift behind the canvas. */
 export function Hero() {
   const { tone } = useInk()
   return (
-    <section className="relative flex h-[min(860px,calc(100svh-56px))] min-h-[600px] items-center justify-center overflow-hidden">
-      <DitherRing ink={tone} className="absolute inset-0 size-full" />
-      <div className="relative grid max-w-[640px] justify-items-center px-6 text-center">
+    <section className="relative flex h-[min(860px,calc(100svh-56px))] min-h-[600px] items-center justify-center">
+      <DitherClouds
+        ink={tone}
+        className="absolute inset-x-0 top-0 h-[calc(100%+min(340px,36vw))] w-full pointer-events-none"
+      />
+      <div className="relative grid max-w-[840px] justify-items-center px-6 pb-20 text-center">
         <h1
-          className="focus-in font-display font-medium text-[clamp(46px,7.2vw,84px)] leading-[0.94] tracking-[-0.055em]"
+          className="focus-in font-display font-medium text-[clamp(46px,7.2vw,84px)] leading-[0.94] tracking-[-0.055em] text-balance"
           style={order(3)}
         >
           Open Graph images worth clicking

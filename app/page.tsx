@@ -17,8 +17,8 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <Playground />
         <Rails>
-          <Playground />
           <PageSection
             title="See it where it lands"
             intro="Check the crop and the title in five apps before you publish."

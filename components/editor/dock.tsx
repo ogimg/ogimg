@@ -19,8 +19,13 @@ import {
   Square,
   Type,
 } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
-import { useState } from 'react'
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { ColorPicker, SliderField, Swatch } from '@/components/fields'
 import {
   Popover,
@@ -259,6 +264,32 @@ function ZoomControls() {
   )
 }
 
+/** Fades whichever end of a row still has something to scroll to. */
+function useEdgeFade() {
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const element = row.current
+    if (!element) return
+    function update() {
+      if (!element) return
+      const { scrollLeft, scrollWidth, clientWidth } = element
+      const more = scrollWidth - clientWidth - scrollLeft
+      const start = scrollLeft > 4 ? 'transparent, #000 36px' : '#000'
+      const end = more > 4 ? '#000 calc(100% - 36px), transparent' : '#000'
+      element.style.maskImage = `linear-gradient(to right, ${start}, ${end})`
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    element.addEventListener('scroll', update, { passive: true })
+    return () => {
+      observer.disconnect()
+      element.removeEventListener('scroll', update)
+    }
+  }, [])
+  return row
+}
+
 export function Dock({
   onPickImage,
   children,
@@ -267,39 +298,50 @@ export function Dock({
   children?: ReactNode
 }) {
   const showBrush = useEditor((state) => usesBrush.includes(state.tool))
+  const row = useEdgeFade()
   return (
     <div
       role="toolbar"
       aria-label="Tools"
       data-stage-ui
-      className="flex max-w-full cursor-default items-center gap-0.5 overflow-x-auto rounded-[22px] bg-panel p-1.5 shadow-float [scrollbar-width:none]"
+      className="max-w-full cursor-default overflow-hidden rounded-[22px] bg-panel shadow-float"
     >
-      <ToolButton tool="select" label="Select" keys="V" icon={MousePointer2} />
-      <span className="contents max-lg:hidden">
-        <ToolButton tool="hand" label="Pan" keys="H" icon={Hand} />
-      </span>
-      <Divider />
-      <ToolButton tool="text" label="Text" keys="T" icon={Type} />
-      <Tooltip label="Image" keys="I">
-        <DockButton aria-label="Add image" onClick={onPickImage}>
-          <ImagePlus />
-        </DockButton>
-      </Tooltip>
-      <StickerMenu />
-      <Divider />
-      {shapes.map((info) => (
-        <ToolButton key={info.tool} {...info} />
-      ))}
-      <Divider />
-      {notes.map((info) => (
-        <ToolButton key={info.tool} {...info} />
-      ))}
-      {showBrush && <BrushMenu />}
-      <span className="contents max-md:hidden">
+      <div
+        ref={row}
+        className="flex items-center gap-0.5 overflow-x-auto p-1.5 [scrollbar-width:none]"
+      >
+        <ToolButton
+          tool="select"
+          label="Select"
+          keys="V"
+          icon={MousePointer2}
+        />
+        <span className="contents max-lg:hidden">
+          <ToolButton tool="hand" label="Pan" keys="H" icon={Hand} />
+        </span>
         <Divider />
-      </span>
-      <ZoomControls />
-      {children}
+        <ToolButton tool="text" label="Text" keys="T" icon={Type} />
+        <Tooltip label="Image" keys="I">
+          <DockButton aria-label="Add image" onClick={onPickImage}>
+            <ImagePlus />
+          </DockButton>
+        </Tooltip>
+        <StickerMenu />
+        <Divider />
+        {shapes.map((info) => (
+          <ToolButton key={info.tool} {...info} />
+        ))}
+        <Divider />
+        {notes.map((info) => (
+          <ToolButton key={info.tool} {...info} />
+        ))}
+        {showBrush && <BrushMenu />}
+        <span className="contents max-md:hidden">
+          <Divider />
+        </span>
+        <ZoomControls />
+        {children}
+      </div>
     </div>
   )
 }

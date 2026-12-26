@@ -4,14 +4,15 @@ import { useTheme } from 'next-themes'
 import { useEffect, useRef } from 'react'
 import { hexToRgb } from '@/lib/editor/color'
 import { cn } from '@/lib/utils'
-import { fragmentShader, vertexShader } from './ring-shader'
+import { fragmentShader, vertexShader } from './clouds-shader'
 
 /** One printed dot, in CSS pixels. */
-const dot = 3
+const dot = 2
 const frameTime = 1000 / 30
 
 const uniformNames = [
   'u_size',
+  'u_hero',
   'u_time',
   'u_reveal',
   'u_dark',
@@ -37,10 +38,12 @@ function createProgram(gl: WebGLRenderingContext) {
 }
 
 /**
- * The animated hero print. It draws one fragment per dot at 30 frames a
- * second, and stops when it is off screen, hidden, or motion is reduced.
+ * The animated hero print. Its parent is the hero, and the canvas may hang
+ * below it so the clouds pass behind whatever comes next. It draws one
+ * fragment per dot at 30 frames a second, and stops when it is off screen,
+ * hidden, or motion is reduced.
  */
-export function DitherRing({
+export function DitherClouds({
   ink,
   className,
 }: {
@@ -92,6 +95,7 @@ export function DitherRing({
     let frame = 0
     let last = 0
     let visible = true
+    let heroHeight = host.clientHeight
 
     function paint(now: number) {
       if (!gl) return
@@ -103,8 +107,10 @@ export function DitherRing({
       light.x += (light.toX - light.x) * 0.06
       light.y += (light.toY - light.y) * 0.06
       gl.uniform2f(at.u_size, gl.canvas.width, gl.canvas.height)
-      gl.uniform1f(at.u_time, still.matches ? 4 : seconds + 4)
-      gl.uniform1f(at.u_reveal, still.matches ? 1 : Math.min(1, seconds / 1.6))
+      gl.uniform1f(at.u_hero, heroHeight / dot)
+      gl.uniform1f(at.u_time, still.matches ? 20 : seconds + 20)
+      const opening = still.matches ? 1 : Math.min(1, seconds / 1.8)
+      gl.uniform1f(at.u_reveal, 1 - (1 - opening) ** 3)
       gl.uniform1f(at.u_dark, look.current.dark ? 1 : 0)
       gl.uniform3f(at.u_ink, tint[0] / 255, tint[1] / 255, tint[2] / 255)
       gl.uniform2f(at.u_light, light.x, light.y)
@@ -127,16 +133,17 @@ export function DitherRing({
     }
 
     function resize() {
-      if (!element || !gl) return
+      if (!element || !host || !gl) return
+      heroHeight = host.clientHeight
       element.width = Math.ceil(element.clientWidth / dot)
       element.height = Math.ceil(element.clientHeight / dot)
       gl.viewport(0, 0, element.width, element.height)
       paint(performance.now())
     }
 
-    /** Pointer position in the shader's units: heights from the center. */
+    /** Pointer position in the shader's units: hero heights from its center. */
     function locate(event: PointerEvent) {
-      const box = element?.getBoundingClientRect()
+      const box = host?.getBoundingClientRect()
       if (!box) return { x: 0, y: 0 }
       return {
         x: (event.clientX - box.left - box.width / 2) / box.height,
@@ -145,8 +152,8 @@ export function DitherRing({
     }
     function onMove(event: PointerEvent) {
       const { x, y } = locate(event)
-      light.toX = x * 0.7
-      light.toY = y * 0.7
+      light.toX = x * -0.035
+      light.toY = y * 0.03
     }
     function onPress(event: PointerEvent) {
       if ((event.target as HTMLElement).closest('a, button')) return

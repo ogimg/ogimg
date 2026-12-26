@@ -26,7 +26,7 @@ typography:
 
 ## Idea
 
-ogimg prints pictures. Its mark is a ring with a rounded square cut out, and its texture is ordered dither. The hero is that ring, lit as a solid and printed in dots, with the headline sitting in the hole. Everything around the print stays quiet, neutral and rounded.
+ogimg prints pictures. Its mark is a ring with a rounded square cut out, and its texture is ordered dither. The hero is a bank of clouds printed in dots, low enough to leave the headline on clean paper, drifting behind the live canvas. Everything around the print stays quiet, neutral and rounded.
 
 ## Color
 
@@ -74,7 +74,7 @@ Every setting is one of the components in `components/fields`:
 
 | Moment | Treatment |
 | --- | --- |
-| Page load | Content comes into focus once: blur, 14px rise, 900ms, 70ms stagger |
+| Page load | Content comes into focus once: blur, 14px rise, 900ms, 70ms stagger. The clouds roll up over 1.8s |
 | Scroll | `BlurIn` on a few large blocks. Never on every element |
 | Press | Scale to 0.97 in 160ms |
 | Menus and popovers | Scale from 0.97 at the trigger, 180ms in, 120ms out |
