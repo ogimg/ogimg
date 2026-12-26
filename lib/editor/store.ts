@@ -1,5 +1,7 @@
 import { createStore } from 'zustand/vanilla'
+import type { Scheme } from '../capture/types'
 import { cloneDesign, createId } from './create'
+import { renameGroups } from './groups'
 import {
   createHistory,
   type History,
@@ -8,6 +10,8 @@ import {
   undo as undoHistory,
 } from './history'
 import type { Backdrop, Design, Layer, LayerPatch, Tool } from './types'
+
+type Site = { address: string; scheme: Scheme }
 
 export type LayerChange = LayerPatch | ((layer: Layer) => Layer)
 
@@ -22,10 +26,13 @@ export type EditorState = {
   gesture: Design | null
   /** The site being opened right now, such as "stripe.com". */
   capturing: string | null
+  /** The site whose whole page is open to choose a part from. */
+  picking: Site | null
 
   select: (ids: string[]) => void
   setTool: (tool: Tool) => void
   setCapturing: (site: string | null) => void
+  setPicking: (site: Site | null) => void
   edit: (id: string | null) => void
   update: (change: (design: Design) => Design, mergeKey?: string) => void
   updateBackdrop: (patch: Partial<Backdrop>, mergeKey?: string) => void
@@ -64,7 +71,15 @@ function moveIn(layers: Layer[], ids: Set<string>, direction: 1 | -1) {
   return next
 }
 
-export function createEditorStore(initial: Design) {
+type Options = {
+  /** Runs on the design after a new backdrop is chosen. */
+  onBackdrop?: (design: Design) => Design
+}
+
+export function createEditorStore(
+  initial: Design,
+  { onBackdrop = (design) => design }: Options = {},
+) {
   return createStore<EditorState>((set, get) => {
     function commit(design: Design, mergeKey?: string) {
       set((state) => {
@@ -96,8 +111,10 @@ export function createEditorStore(initial: Design) {
       tool: 'select',
       gesture: null,
       capturing: null,
+      picking: null,
 
       setCapturing: (capturing) => set({ capturing }),
+      setPicking: (picking) => set({ picking }),
       select: (selection) => set({ selection, editing: null }),
       setTool: (tool) =>
         set((state) => ({
@@ -111,10 +128,9 @@ export function createEditorStore(initial: Design) {
       update: (change, mergeKey) => commit(change(get().design), mergeKey),
       updateBackdrop: (patch, mergeKey) => {
         const { design } = get()
-        commit(
-          { ...design, backdrop: { ...design.backdrop, ...patch } },
-          mergeKey,
-        )
+        const next = { ...design, backdrop: { ...design.backdrop, ...patch } }
+        // A merged change is a slider on the move. Those leave the rest alone.
+        commit(mergeKey ? next : onBackdrop(next), mergeKey)
       },
       updateLayers: (ids, change, mergeKey) => {
         const { design } = get()
@@ -145,14 +161,13 @@ export function createEditorStore(initial: Design) {
       },
       duplicateLayers: (ids, offset = 24) => {
         const targets = new Set(ids)
-        const copies = get()
-          .design.layers.filter((layer) => targets.has(layer.id))
-          .map((layer) => ({
-            ...layer,
-            id: createId(),
-            x: layer.x + offset,
-            y: layer.y + offset,
-          }))
+        const originals = get().design.layers.filter((l) => targets.has(l.id))
+        const copies = renameGroups(originals, createId).map((layer) => ({
+          ...layer,
+          id: createId(),
+          x: layer.x + offset,
+          y: layer.y + offset,
+        }))
         setLayers([...get().design.layers, ...copies])
         const selection = copies.map((layer) => layer.id)
         set({ selection, editing: null })

@@ -17,6 +17,13 @@ const toolKeys: Record<string, Tool> = {
   b: 'redact',
 }
 
+/** With Shift held, these remix the backdrop. */
+const mixKeys: Record<string, 'colors' | 'layout' | 'all'> = {
+  c: 'colors',
+  l: 'layout',
+  r: 'all',
+}
+
 const arrows: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -62,6 +69,7 @@ export function useShortcuts({
         z: event.shiftKey ? redo : undo,
         y: redo,
         d: commands.duplicate,
+        g: event.shiftKey ? commands.ungroup : commands.group,
         a: () =>
           select(
             design.layers
@@ -123,7 +131,10 @@ export function useShortcuts({
       } else if (key === 'w') {
         event.preventDefault()
         onAskForLink()
-      } else if (toolKeys[key] && !event.altKey) {
+      } else if (event.shiftKey && mixKeys[key]) {
+        event.preventDefault()
+        commands.mixBackdrop(mixKeys[key])
+      } else if (toolKeys[key] && !event.altKey && !event.shiftKey) {
         event.preventDefault()
         setTool(toolKeys[key])
       }

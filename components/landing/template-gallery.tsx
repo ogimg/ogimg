@@ -1,57 +1,173 @@
 'use client'
 
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
+import * as m from 'motion/react-m'
 import Link from 'next/link'
-import { useState } from 'react'
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { Segmented } from '@/components/fields'
+import { Button } from '@/components/ui/button'
 import {
+  type Template,
   type TemplateGroup,
   templateGroups,
   templates,
 } from '@/lib/editor/templates'
+import { playSound } from '@/lib/sound'
+import { cn } from '@/lib/utils'
 
 type Filter = 'All' | TemplateGroup
 
+const features = () =>
+  import('@/lib/motion-features').then((module) => module.default)
+
+/** Two rows on a wide screen. The rest arrives when it is asked for. */
+const few = 6
+
+/** Quick to leave, slow to settle, and it never bounces. */
+const glide = {
+  type: 'spring',
+  stiffness: 260,
+  damping: 32,
+  mass: 0.9,
+} as const
+
+/**
+ * One card. When the filter changes, a card that stays glides to its new
+ * place, one that leaves sinks back, and a new one rises into the gap.
+ */
+function TemplateCard({
+  template,
+  index,
+  ref,
+}: {
+  template: Template
+  index: number
+  /** AnimatePresence lifts a leaving card out of the grid through this. */
+  ref?: Ref<HTMLLIElement>
+}) {
+  const delay = Math.min(index, few) * 0.035
+  return (
+    <m.li
+      ref={ref}
+      layout="position"
+      initial={{ opacity: 0, scale: 0.94, y: 18, filter: 'blur(6px)' }}
+      animate={{
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        transition: { ...glide, delay },
+      }}
+      exit={{
+        opacity: 0,
+        scale: 0.94,
+        filter: 'blur(4px)',
+        transition: { duration: 0.18, ease: 'easeOut' },
+      }}
+      transition={{ layout: { ...glide, delay } }}
+    >
+      <Link href={`/editor?template=${template.id}`} className="group block">
+        <span className="pressable block overflow-hidden rounded-[18px] shadow-panel outline-2 outline-transparent outline-offset-[3px] transition-[outline-color] duration-150 group-hover:outline-ink">
+          <DesignPreview design={template.design} width={720} />
+        </span>
+        <span className="mt-3 flex items-center justify-between px-1 text-sm">
+          <span className="font-medium">{template.name}</span>
+          <span className="flex items-center gap-1 text-muted-foreground transition-colors duration-150 group-hover:text-foreground">
+            Edit
+            <ArrowUpRight className="size-3.5 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
+        </span>
+      </Link>
+    </m.li>
+  )
+}
+
+/** Follows the height of its content, so the page below moves with the cards. */
+function Room({ children }: { children: ReactNode }) {
+  const content = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<number>()
+  useEffect(() => {
+    const element = content.current
+    if (!element) return
+    const observer = new ResizeObserver(() => setHeight(element.offsetHeight))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div
+      className="transition-[height] duration-420 ease-spring motion-reduce:transition-none"
+      style={{ height }}
+    >
+      <div ref={content}>{children}</div>
+    </div>
+  )
+}
+
 export function TemplateGallery() {
   const [filter, setFilter] = useState<Filter>('All')
-  const shown = templates.filter(
+  const [all, setAll] = useState(false)
+  const matching = templates.filter(
     (template) => filter === 'All' || template.group === filter,
   )
+  const shown = all ? matching : matching.slice(0, few)
+  const folds = matching.length > few
+
   return (
-    <div className="px-4 md:px-10">
-      <div className="mx-auto mb-10 max-w-[520px]">
-        <Segmented
-          label="Template type"
-          value={filter}
-          options={(['All', ...templateGroups] as Filter[]).map((value) => ({
-            value,
-            label: value,
-          }))}
-          onChange={setFilter}
-        />
-      </div>
-      <ul className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((template) => (
-          <li key={template.id}>
-            <Link
-              href={`/editor?template=${template.id}`}
-              className="group block"
-            >
-              <span className="pressable block overflow-hidden rounded-[18px] shadow-panel outline-2 outline-transparent outline-offset-[3px] transition-[outline-color] duration-150 group-hover:outline-ink">
-                <DesignPreview design={template.design} width={720} />
-              </span>
-              <span className="mt-3 flex items-center justify-between px-1 text-sm">
-                <span className="font-medium">{template.name}</span>
-                <span className="flex items-center gap-1 text-muted-foreground transition-colors duration-150 group-hover:text-foreground">
-                  Edit
-                  <ArrowUpRight className="size-3.5 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <LazyMotion features={features}>
+      <MotionConfig reducedMotion="user">
+        <div className="px-4 md:px-10">
+          <div className="mx-auto mb-10 max-w-[520px]">
+            <Segmented
+              label="Template type"
+              value={filter}
+              options={(['All', ...templateGroups] as Filter[]).map(
+                (value) => ({
+                  value,
+                  label: value,
+                }),
+              )}
+              onChange={setFilter}
+            />
+          </div>
+          <Room>
+            <ul className="relative grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {shown.map((template, index) => (
+                  <TemplateCard
+                    key={template.id}
+                    template={template}
+                    index={index}
+                  />
+                ))}
+              </AnimatePresence>
+            </ul>
+          </Room>
+          {folds && (
+            <div className="mt-10 flex justify-center">
+              <Button
+                variant="secondary"
+                size="lg"
+                aria-expanded={all}
+                onClick={() => {
+                  setAll(!all)
+                  playSound('toggle')
+                }}
+                className="rounded-full"
+              >
+                {all ? 'Show fewer' : `View all ${matching.length} templates`}
+                <ChevronDown
+                  className={cn(
+                    'transition-transform duration-240 ease-out',
+                    all && 'rotate-180',
+                  )}
+                />
+              </Button>
+            </div>
+          )}
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   )
 }

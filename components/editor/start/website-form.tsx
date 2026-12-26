@@ -6,8 +6,8 @@ import { LinkField, Segmented } from '@/components/fields'
 import type { Scheme } from '@/lib/capture/types'
 import { useCommands } from '../use-commands'
 
-/** The theme a site opens in. Kept while the editor is, so repeats are quick. */
-let last: Scheme = 'light'
+/** The last choices. Kept while the editor is, so repeats are quick. */
+let last: { part: Part; scheme: Scheme } = { part: 'top', scheme: 'light' }
 
 export function SchemeField({
   value,
@@ -43,25 +43,42 @@ export function SchemeField({
   )
 }
 
-/** Asks for a link and the theme to open it in. */
+/** Whether a link brings the top of its page or opens it to choose from. */
+type Part = 'top' | 'any'
+
+/** Asks for a link, the part of the page to use and the theme to open it in. */
 export function WebsiteForm({ onDone }: { onDone?: () => void }) {
   const commands = useCommands()
-  const [scheme, setScheme] = useState(last)
+  const [choice, setChoice] = useState(last)
+  const { part, scheme } = choice
+
+  function change(patch: Partial<typeof last>) {
+    last = { ...choice, ...patch }
+    setChoice(last)
+  }
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <LinkField
         autoFocus
         onSubmit={(address) => {
-          void commands.addWebsite(address, scheme)
+          if (part === 'any') commands.openPage(address, scheme)
+          else void commands.addWebsite(address, scheme)
           onDone?.()
         }}
       />
+      <Segmented<Part>
+        label="Part of the page"
+        value={part}
+        options={[
+          { value: 'top', label: 'Top of page' },
+          { value: 'any', label: 'Choose a part' },
+        ]}
+        onChange={(next) => change({ part: next })}
+      />
       <SchemeField
         value={scheme}
-        onChange={(next) => {
-          last = next
-          setScheme(next)
-        }}
+        onChange={(next) => change({ scheme: next })}
       />
     </div>
   )

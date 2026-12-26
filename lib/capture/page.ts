@@ -35,11 +35,11 @@ export function tidyPage() {
   window.scrollTo(0, 0)
 }
 
-/** Resolves once fonts and the pictures on screen have arrived. */
-export async function settlePage() {
+/** Resolves once fonts and the pictures down to `depth` have arrived. */
+export async function settlePage(depth = window.innerHeight) {
   const pictures = [...document.images].filter((image) => {
     const box = image.getBoundingClientRect()
-    return !image.complete && box.top < window.innerHeight && box.width > 0
+    return !image.complete && box.top < depth && box.width > 0
   })
   const loaded = pictures.map(
     (image) =>
@@ -52,6 +52,113 @@ export async function settlePage() {
     Promise.all([document.fonts.ready, ...loaded]),
     new Promise((resolve) => setTimeout(resolve, 3500)),
   ])
+}
+
+/** Scrolls down and back, so everything that waits to be seen has loaded. */
+export async function walkPage(limit: number) {
+  const pause = (time: number) =>
+    new Promise((resolve) => setTimeout(resolve, time))
+  document.documentElement.style.scrollBehavior = 'auto'
+  // Some pages skip whatever is off screen. The photo would skip it too.
+  for (const element of document.querySelectorAll<HTMLElement>('body *'))
+    if (getComputedStyle(element).contentVisibility === 'auto')
+      element.style.setProperty('content-visibility', 'visible', 'important')
+  const step = window.innerHeight * 0.8
+  for (let y = 0; y < limit; y += step) {
+    if (y > document.documentElement.scrollHeight) break
+    window.scrollTo(0, y)
+    await pause(150)
+  }
+  window.scrollTo(0, 0)
+  await pause(350)
+}
+
+/**
+ * Splits a page into the blocks a reader would point at. Wrappers are opened
+ * until something is about one screen tall, and named after its heading.
+ */
+export function readSections(limit: number) {
+  const { innerWidth, innerHeight } = window
+  const height = Math.min(
+    limit,
+    Math.max(innerHeight, document.documentElement.scrollHeight),
+  )
+  const boxOf = (element: Element) => {
+    const { top, height: tall, width } = element.getBoundingClientRect()
+    return { y: top + window.scrollY, height: tall, width }
+  }
+  const isBlock = (element: Element) => {
+    const box = boxOf(element)
+    const { position, visibility } = getComputedStyle(element)
+    return (
+      box.height >= 200 &&
+      box.width >= innerWidth * 0.55 &&
+      box.y < height - 100 &&
+      position !== 'fixed' &&
+      visibility !== 'hidden'
+    )
+  }
+  const open = (element: Element): Element[] => {
+    const blocks = [...element.children].filter(isBlock)
+    const { height: tall } = boxOf(element)
+    const whole = element.matches('section, header, footer, article')
+    if (!blocks.length || (whole && tall < innerHeight * 1.9)) return [element]
+    const covered = blocks.reduce((sum, block) => sum + boxOf(block).height, 0)
+    // Columns side by side belong together. So do parts that leave big gaps.
+    const stacked = covered > tall * 0.6 && covered < tall * 1.15
+    if (blocks.length > 1 && !stacked && tall < innerHeight * 3)
+      return [element]
+    return blocks.flatMap(open)
+  }
+  const headings = [
+    ...document.querySelectorAll('h1, h2, h3, h4, [role="heading"]'),
+  ].flatMap((heading) => {
+    const box = boxOf(heading)
+    const words = (heading.textContent ?? '').replace(/\s+/g, ' ').trim()
+    return words && box.height > 8 ? [{ words, y: box.y }] : []
+  })
+
+  const found: { y: number; end: number; footer: boolean }[] = []
+  for (const element of open(document.body)) {
+    const box = boxOf(element)
+    const y = Math.max(0, Math.round(box.y))
+    const end = Math.min(height, Math.round(box.y + box.height))
+    const last = found.at(-1)
+    if (last && y < last.y + (last.end - last.y) * 0.5) continue
+    if (end - y < 160) continue
+    found.push({ y, end, footer: element.matches('footer') })
+  }
+
+  // A page always starts with its first screen, menu bar included.
+  if (!found[0] || found[0].y > innerHeight * 0.4)
+    found.unshift({
+      y: 0,
+      end: Math.min(height, Math.max(innerHeight, found[0]?.y ?? 0)),
+      footer: false,
+    })
+  found[0].y = 0
+  // What is left between two parts is usually the title of the second one. A
+  // footer has none, so what comes before it is a part of its own.
+  for (let i = 1; i < found.length; i++) {
+    const { end } = found[i - 1]
+    const gap = found[i].y - end
+    if (found[i].footer && gap >= 160)
+      found.splice(i, 0, { y: end, end: found[i].y, footer: false })
+    else if (gap > 0 && gap < innerHeight * 0.9) found[i].y = end
+  }
+
+  return {
+    height: Math.round(height),
+    sections: found.slice(0, 30).map(({ y, end, footer }, index) => {
+      const heading = headings.find((item) => item.y >= y - 4 && item.y < end)
+      const plain = index ? `Part ${index + 1}` : 'Top of the page'
+      return {
+        name: footer ? 'Footer' : heading?.words.slice(0, 60) || plain,
+        y,
+        height: end - y,
+      }
+    }),
+  }
 }
 
 /** The image a page shares today, then the places one usually lives. */

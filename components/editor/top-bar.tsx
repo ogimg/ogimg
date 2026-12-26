@@ -3,7 +3,8 @@
 import { Eraser, Eye, PanelLeft, Redo2, Undo2 } from 'lucide-react'
 import Link from 'next/link'
 import { Logo, LogoMark } from '@/components/brand/logo'
-import { SoundToggle, ThemeToggle } from '@/components/theme/preferences'
+import { SoundMenu } from '@/components/theme/sound-menu'
+import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { isBlank } from '@/lib/editor/create'
@@ -144,7 +145,7 @@ export function TopBar({
       </div>
       <div className="flex shrink-0 items-center justify-end">
         <span className="contents max-md:hidden">
-          <SoundToggle />
+          <SoundMenu />
         </span>
         <span className="contents max-sm:hidden">
           <ThemeToggle />
@@ -153,7 +154,7 @@ export function TopBar({
           variant="secondary"
           onClick={onPreview}
           aria-label="Preview"
-          className="mr-2 ml-1.5 max-md:hidden"
+          className="mr-2.5 ml-1.5 rounded-full max-md:hidden"
         >
           <Eye /> Preview
         </Button>

@@ -1,8 +1,10 @@
 import type { FontId } from './types'
 
+export const fontGroups = ['Sans', 'Serif', 'Mono', 'Display', 'Hand'] as const
+
 type FontInfo = {
   label: string
-  group: 'Sans' | 'Serif' | 'Mono' | 'Display'
+  group: (typeof fontGroups)[number]
   weights: number[]
   /** A comfortable starting letter spacing for headlines, in em. */
   tracking: number
@@ -111,13 +113,118 @@ export const fontList: Record<FontId, FontInfo> = {
   },
   caveat: {
     label: 'Caveat',
-    group: 'Display',
+    group: 'Hand',
     weights: range(400, 700),
     tracking: 0,
   },
+  manrope: {
+    label: 'Manrope',
+    group: 'Sans',
+    weights: range(200, 800),
+    tracking: -0.045,
+  },
+  figtree: {
+    label: 'Figtree',
+    group: 'Sans',
+    weights: range(300, 900),
+    tracking: -0.04,
+  },
+  'dm-sans': {
+    label: 'DM Sans',
+    group: 'Sans',
+    weights: range(100, 900),
+    tracking: -0.045,
+  },
+  sora: {
+    label: 'Sora',
+    group: 'Sans',
+    weights: range(100, 800),
+    tracking: -0.05,
+  },
+  jakarta: {
+    label: 'Plus Jakarta Sans',
+    group: 'Sans',
+    weights: range(200, 800),
+    tracking: -0.045,
+  },
+  'instrument-sans': {
+    label: 'Instrument Sans',
+    group: 'Sans',
+    weights: range(400, 700),
+    tracking: -0.04,
+  },
+  schibsted: {
+    label: 'Schibsted Grotesk',
+    group: 'Sans',
+    weights: range(400, 900),
+    tracking: -0.045,
+  },
+  fraunces: {
+    label: 'Fraunces',
+    group: 'Serif',
+    weights: range(100, 900),
+    tracking: -0.035,
+  },
+  lora: {
+    label: 'Lora',
+    group: 'Serif',
+    weights: range(400, 700),
+    tracking: -0.025,
+  },
+  garamond: {
+    label: 'EB Garamond',
+    group: 'Serif',
+    weights: range(400, 800),
+    tracking: -0.025,
+  },
+  'young-serif': {
+    label: 'Young Serif',
+    group: 'Serif',
+    weights: [400],
+    tracking: -0.03,
+  },
+  gloock: { label: 'Gloock', group: 'Serif', weights: [400], tracking: -0.02 },
+  'space-mono': {
+    label: 'Space Mono',
+    group: 'Mono',
+    weights: [400, 700],
+    tracking: -0.05,
+  },
+  'plex-mono': {
+    label: 'IBM Plex Mono',
+    group: 'Mono',
+    weights: [400, 600],
+    tracking: -0.04,
+  },
+  syne: {
+    label: 'Syne',
+    group: 'Display',
+    weights: range(400, 800),
+    tracking: -0.035,
+  },
+  anton: { label: 'Anton', group: 'Display', weights: [400], tracking: -0.01 },
+  bagel: {
+    label: 'Bagel Fat One',
+    group: 'Display',
+    weights: [400],
+    tracking: -0.02,
+  },
+  silkscreen: {
+    label: 'Silkscreen',
+    group: 'Display',
+    weights: [400, 700],
+    tracking: -0.06,
+  },
+  shantell: {
+    label: 'Shantell Sans',
+    group: 'Hand',
+    weights: range(300, 800),
+    tracking: -0.03,
+  },
+  gochi: { label: 'Gochi Hand', group: 'Hand', weights: [400], tracking: 0 },
 }
 
-export const fontGroups = ['Sans', 'Serif', 'Mono', 'Display'] as const
+export const fontIds = Object.keys(fontList) as FontId[]
 
 export const weightNames: Record<number, string> = {
   100: 'Thin',
@@ -136,3 +243,33 @@ export function nearestWeight(font: FontId, weight: number) {
     Math.abs(option - weight) < Math.abs(best - weight) ? option : best,
   )
 }
+
+export type FontPair = {
+  name: string
+  /** For the largest words, and for everything else. */
+  title: FontId
+  body: FontId
+  weight: number
+}
+
+/** Two faces that were tried together and get along. */
+export const fontPairs: FontPair[] = [
+  { name: 'House', title: 'host', body: 'geist', weight: 600 },
+  { name: 'Journal', title: 'instrument', body: 'inter', weight: 400 },
+  { name: 'Bakery', title: 'fraunces', body: 'figtree', weight: 600 },
+  {
+    name: 'Workshop',
+    title: 'bricolage',
+    body: 'instrument-sans',
+    weight: 700,
+  },
+  { name: 'Poster', title: 'anton', body: 'jakarta', weight: 400 },
+  { name: 'Column', title: 'gloock', body: 'dm-sans', weight: 400 },
+  { name: 'Gallery', title: 'syne', body: 'manrope', weight: 700 },
+  { name: 'Lab', title: 'grotesk', body: 'space-mono', weight: 600 },
+  { name: 'Library', title: 'garamond', body: 'schibsted', weight: 500 },
+  { name: 'Orbit', title: 'unbounded', body: 'outfit', weight: 600 },
+  { name: 'Kiosk', title: 'young-serif', body: 'sora', weight: 400 },
+  { name: 'Arcade', title: 'silkscreen', body: 'plex-mono', weight: 400 },
+  { name: 'Recess', title: 'bagel', body: 'shantell', weight: 400 },
+]

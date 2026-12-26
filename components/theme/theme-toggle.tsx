@@ -1,32 +1,11 @@
 'use client'
 
-import { Moon, Sun, Volume2, VolumeX } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
-import { isMuted, playSound, setMuted, subscribeMuted } from '@/lib/sound'
-
-export function SoundToggle() {
-  const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false)
-  const label = muted ? 'Turn sounds on' : 'Turn sounds off'
-  return (
-    <Tooltip label={label} side="bottom">
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={label}
-        onClick={() => {
-          setMuted(!muted)
-          playSound('toggle')
-        }}
-      >
-        {muted ? <VolumeX /> : <Volume2 />}
-      </Button>
-    </Tooltip>
-  )
-}
+import { playSound } from '@/lib/sound'
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()

@@ -19,6 +19,7 @@ import {
   unionBounds,
 } from '@/lib/editor/geometry'
 import { addColor, gradientStyles } from '@/lib/editor/gradient'
+import { pickedBy, withGroups } from '@/lib/editor/groups'
 import type { Design, DrawLayer, Layer, Point, Tool } from '@/lib/editor/types'
 import { refitText } from '@/lib/render/text'
 import { playSound } from '@/lib/sound'
@@ -35,7 +36,8 @@ type Gesture = { start: Point; client: Point } & (
       others: Bounds[]
       copy: boolean
       moved: boolean
-      toggle: string | null
+      /** Layers a shift-press takes back out of the selection. */
+      toggle: string[] | null
     }
   | { kind: 'resize'; layers: Layer[]; handle: Handle }
   | { kind: 'rotate'; layers: Layer[]; center: Point }
@@ -191,7 +193,8 @@ export function useStageGestures(
     if (event.button === 2) {
       // The context menu acts on whatever is under the pointer.
       const hit = layerAt(state.design, start, view.getState().zoom)
-      if (hit && !state.selection.includes(hit.id)) state.select([hit.id])
+      if (hit && !state.selection.includes(hit.id))
+        state.select(withGroups(state.design.layers, [hit.id]))
       return
     }
     if (event.button > 1) return
@@ -268,8 +271,12 @@ export function useStageGestures(
       return
     }
     const wasSelected = state.selection.includes(hit.id)
+    const picked =
+      event.metaKey || event.ctrlKey
+        ? [hit.id]
+        : pickedBy(hit, state.design.layers, state.selection)
     if (!wasSelected) {
-      state.select(event.shiftKey ? [...state.selection, hit.id] : [hit.id])
+      state.select(event.shiftKey ? [...state.selection, ...picked] : picked)
       playSound('tick')
     }
     const layers = selectedLayers()
@@ -284,7 +291,7 @@ export function useStageGestures(
         .map(boxBounds),
       copy: event.altKey,
       moved: false,
-      toggle: wasSelected && event.shiftKey ? hit.id : null,
+      toggle: wasSelected && event.shiftKey ? picked : null,
     })
   }
 
@@ -329,7 +336,8 @@ export function useStageGestures(
             (l) => !l.hidden && !l.locked && intersects(boxBounds(l), area),
           )
           .map((layer) => layer.id)
-        state.select([...new Set([...active.keep, ...inside])])
+        const caught = withGroups(state.design.layers, inside)
+        state.select([...new Set([...active.keep, ...caught])])
         setFeedback({ ...quiet, marquee: area })
         return
       }
@@ -503,7 +511,8 @@ export function useStageGestures(
     pointer.current = null
     const state = store.getState()
     if (active.kind === 'move' && !active.moved && active.toggle) {
-      state.select(state.selection.filter((id) => id !== active.toggle))
+      const { toggle } = active
+      state.select(state.selection.filter((id) => !toggle.includes(id)))
     }
     if (active.kind === 'create') {
       const drawn = state.design.layers.some((layer) => layer.id === active.id)
@@ -530,10 +539,12 @@ export function useStageGestures(
   }
 
   function onDoubleClick(event: { clientX: number; clientY: number }) {
-    const { design, tool, edit, updateBackdrop } = store.getState()
+    const { design, tool, edit, select, updateBackdrop } = store.getState()
     if (tool !== 'select') return
     const at = toCanvas({ x: event.clientX, y: event.clientY })
     const hit = layerAt(design, at, view.getState().zoom)
+    // The first double-click steps into a group, right onto the layer.
+    if (hit?.group) select([hit.id])
     if (hit?.type === 'text') edit(hit.id)
     if (hit || !design.layers.length) return
     // On an open stretch of a gradient, a double-click drops a new color.

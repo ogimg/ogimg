@@ -10,6 +10,7 @@ import {
   type EditorStore,
 } from '@/lib/editor/store'
 import type { Design, Layer } from '@/lib/editor/types'
+import { keepReadable } from '@/lib/render/readable'
 
 /** The free space on the stage and the artboard that has to fit in it. */
 type Room = {
@@ -116,7 +117,7 @@ export function EditorProvider({
   children: ReactNode
 }) {
   const [value] = useState(() => ({
-    store: createEditorStore(design),
+    store: createEditorStore(design, { onBackdrop: keepReadable }),
     view: createViewStore(),
   }))
   return <EditorContext value={value}>{children}</EditorContext>

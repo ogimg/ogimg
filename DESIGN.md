@@ -32,6 +32,8 @@ ogimg prints pictures. Its mark is a ring with a rounded square cut out, and its
 
 The interface is black, white and grey. **Ink** is the only accent. It marks selection, focus and printed art, and nothing else. The main action uses `primary`, never ink.
 
+A main action is `lit`: light falls on its top edge, fills the inside and spills past the outline. On paper the spill is a soft shadow, and on dark it is a glow. The light has no hue, so it never competes with ink. It comes from four tokens, `--lit-sheen`, `--lit-rim`, `--lit-glow` and `--lit-glow-strong`, and only `Button variant="primary"` and the export button use it.
+
 On the homepage, picking a swatch under the canvas changes `--ink`, so the hero, the card, the closing print and the focus rings all reprint together.
 
 | Role | Light | Dark | Use |
@@ -65,15 +67,29 @@ The canvas stays in the middle of the stage. It never drifts while it fits, and 
 
 Settings are cards. One card holds one decision, opens and closes in place, and stays the way it was left. A closed card says what it is set to, so nothing has to be opened to be read. Cards that most designs never touch start closed.
 
+The left panel has up to four tabs: looks, templates, components and layers. Only the open one shows its name, so the panel stays narrow.
+
+A component lands as a group, in the colors of the design, and behaves as one piece. Its words and colors are listed together in the settings. A double-click steps inside. In the layers list a group is a single row that opens.
+
+Black, white and grey words belong to the backdrop. When a new one is chosen and they would sink into it, they turn over together. A color someone picked is never touched.
+
 The toolbar has one button per kind of thing: text, image, website, shapes, notes, stickers. Tools of one family share a button, and every tool keeps its key. A tool that would do nothing right now, such as moving a canvas that fits, is not shown.
 
-The export button names the file it will make. Copying and the format are beside it.
+The export button names the file it will make. Copying and the format are beside it. It is the only full pill in the top bar besides Preview, and its arrow turns into a check when the file is ready.
 
 ## Starting
 
 An empty canvas is a sheet of guides with one card on it: Image, Website, Demo. Every choice ends in a finished design, never a bare picture on white. The card uses full pills inside a 34px corner, which sets it apart from the panels as the one thing to press.
 
 Looks live in the left panel, under the two pictures a site can start from: its page and the image it shares today. Each is drawn from the same picture, words and colors, so choosing between them is comparing results, not reading names.
+
+## Choosing a part of a page
+
+The whole page is one long sheet that scrolls. Pressing it picks the section underneath, and dragging frames any other part. Everything outside the frame is dimmed. The list beside it does the same from the keyboard. A cut from the sheet is used at once, and a sharper photo takes its place when it arrives, so nobody waits.
+
+## Crafts
+
+Backgrounds in the Craft set look made by hand: paper, thread, beads and ink. Each has one light, from the top left, and one idea. They are drawn in code from two to eight colors, so any palette works. Do not trace another tool's backgrounds or use stock pictures.
 
 ## Pictures
 
@@ -96,6 +112,7 @@ Every setting is one of the components in `components/fields`:
 - `NumberField`: an exact size in pixels, with one letter as its label.
 - `PadField`: two related values on one surface, used for 3D tilt.
 - `ColorField`: a swatch that opens the picker.
+- `PanelTabs`: tabs for a narrow panel. The open one makes room for its name.
 
 ## Motion
 
@@ -107,6 +124,9 @@ Every setting is one of the components in `components/fields`:
 | Press | Scale to 0.97 in 160ms |
 | Menus and popovers | Scale from 0.97 at the trigger, 180ms in, 120ms out |
 | Cards | Height follows `ease-spring`, a spring with no bounce: 320ms to open, 260ms to close |
+| Template filter | Cards that stay glide to their new places, cards that leave sink back, and new ones rise into the gap. A 35ms step between them, and the page below follows |
+| Panel tabs | The open tab grows and its name slides in, 320ms on `ease-spring` |
+| New colors, new layout | The icon turns half a circle with every press |
 | Theme | A clean edge wipes across the page in 700ms. Dark comes down from the top, light comes up from the bottom |
 | Looks on the homepage | One dissolves into the next every 2.8s while in view, and stops as soon as the pointer enters |
 | Keyboard actions | No animation |
@@ -115,7 +135,7 @@ Use `--ease-out` for entrances and `--ease-in-out` for movement on screen. Under
 
 ## Sound
 
-Sounds are short, quiet and synthesized in `lib/sound.ts`. They confirm an action the person took and never play on their own. Everything must make sense with sound off.
+Sounds are off until someone picks a set, and picking one plays it. Each set answers the same seven actions with its own material: soft tones, keys, wood, glass, bubbles or an old console. They are short, quiet and made in `lib/sound`. They confirm an action the person took and never play on their own. Everything must make sense with sound off.
 
 ## Writing
 

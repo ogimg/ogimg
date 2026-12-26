@@ -2,9 +2,11 @@ import { getAsset } from '../editor/assets'
 import { hexToRgb } from '../editor/color'
 import type { Backdrop } from '../editor/types'
 import { artworkAsset, drawArtwork, isArtwork } from './artwork'
+import { drawCraft } from './craft'
 import { drawField, drawTone, effectGrid, imageField } from './effects'
 import { drawGradient } from './gradient'
 import { smoothstep } from './noise'
+import { drawPattern } from './pattern'
 import { clearance, sampleScene } from './scenes'
 import {
   blurSurface,
@@ -17,7 +19,6 @@ import {
 } from './surface'
 
 const cache = createSurfaceCache(40_000_000)
-const lightCache = createSurfaceCache(10_000_000)
 
 function drawPhoto(
   ctx: Context,
@@ -132,84 +133,6 @@ function drawClearing(
   ctx.fillRect(0, 0, width, height)
 }
 
-function drawPattern(
-  ctx: Context,
-  backdrop: Backdrop,
-  width: number,
-  height: number,
-) {
-  const { pattern, patternSize: size } = backdrop
-  if (pattern === 'none') return
-  ctx.save()
-  ctx.globalAlpha = backdrop.patternOpacity / 100
-  ctx.fillStyle = backdrop.patternColor
-  ctx.strokeStyle = backdrop.patternColor
-  ctx.lineWidth = 1
-  const cols = Math.ceil(width / size / 2)
-  const rows = Math.ceil(height / size / 2)
-  const cx = width / 2
-  const cy = height / 2
-  ctx.beginPath()
-  if (pattern === 'dots') {
-    const radius = Math.max(0.9, size * 0.052)
-    for (let row = -rows; row <= rows; row++) {
-      for (let col = -cols; col <= cols; col++) {
-        const x = cx + col * size
-        const y = cy + row * size
-        ctx.moveTo(x + radius, y)
-        ctx.arc(x, y, radius, 0, Math.PI * 2)
-      }
-    }
-    ctx.fill()
-  } else if (pattern === 'grid') {
-    for (let col = -cols; col <= cols; col++) {
-      ctx.moveTo(cx + col * size, 0)
-      ctx.lineTo(cx + col * size, height)
-    }
-    for (let row = -rows; row <= rows; row++) {
-      ctx.moveTo(0, cy + row * size)
-      ctx.lineTo(width, cy + row * size)
-    }
-    ctx.stroke()
-  } else if (pattern === 'lines') {
-    for (let x = -height; x < width; x += size * 0.7) {
-      ctx.moveTo(x, height)
-      ctx.lineTo(x + height, 0)
-    }
-    ctx.stroke()
-  } else if (pattern === 'cross') {
-    const arm = size * 0.13
-    for (let row = -rows; row <= rows; row++) {
-      for (let col = -cols; col <= cols; col++) {
-        const x = cx + col * size
-        const y = cy + row * size
-        ctx.moveTo(x - arm, y)
-        ctx.lineTo(x + arm, y)
-        ctx.moveTo(x, y - arm)
-        ctx.lineTo(x, y + arm)
-      }
-    }
-    ctx.stroke()
-  } else {
-    const x = Math.round(width * 0.06)
-    const y = Math.round(x * 0.95)
-    for (const at of [x, width - x]) {
-      ctx.moveTo(at, 0)
-      ctx.lineTo(at, height)
-    }
-    for (const at of [y, height - y]) {
-      ctx.moveTo(0, at)
-      ctx.lineTo(width, at)
-    }
-    ctx.stroke()
-    const node = 3.5
-    for (const nx of [x, width - x])
-      for (const ny of [y, height - y])
-        ctx.fillRect(nx - node, ny - node, node * 2, node * 2)
-  }
-  ctx.restore()
-}
-
 let grainTile: Surface | undefined
 
 function drawGrain(
@@ -294,6 +217,8 @@ export function drawBackdrop(
         height,
         canvas.width / width,
       )
+    } else if (backdrop.kind === 'craft') {
+      drawCraft(paint, backdrop, width, height)
     } else if (backdrop.kind === 'image') {
       drawPhoto(paint, backdrop, width, height, scale)
       drawClearing(paint, backdrop.clear, backdrop.color, width, height)
@@ -308,96 +233,4 @@ export function drawBackdrop(
     return canvas
   })
   ctx.drawImage(raster, 0, 0, width, height)
-}
-
-function paintLight(kind: Backdrop['light'], width: number, height: number) {
-  const { canvas, ctx } = createSurface(width / 4, height / 4)
-  const w = canvas.width
-  const h = canvas.height
-  if (kind === 'glow') {
-    const paint = ctx.createRadialGradient(
-      w * 0.08,
-      -h * 0.1,
-      0,
-      w * 0.08,
-      -h * 0.1,
-      w * 0.95,
-    )
-    for (let i = 0; i <= 8; i++)
-      paint.addColorStop(
-        i / 8,
-        `rgba(255,246,228,${(1 - smoothstep(0, 1, i / 8)) * 0.95})`,
-      )
-    ctx.fillStyle = paint
-    ctx.fillRect(0, 0, w, h)
-    return canvas
-  }
-  ctx.fillStyle = '#0a0a18'
-  if (kind === 'leaves') {
-    let seed = 11
-    const random = () => {
-      seed = (Math.imul(1103515245, seed) + 12345) >>> 0
-      return (seed >>> 8) / 0xffffff
-    }
-    for (let i = 0; i < 120; i++) {
-      const along = random() ** 0.8
-      ctx.save()
-      ctx.translate(
-        w * (1.04 - along * 0.72 * random()),
-        h * (random() * 1.1 - 0.05) * (0.35 + along * 0.65),
-      )
-      ctx.rotate(random() * 1.3 + 0.4)
-      ctx.globalAlpha = 0.45 + random() * 0.4
-      ctx.beginPath()
-      ctx.ellipse(
-        0,
-        0,
-        h * (0.05 + random() * 0.07),
-        h * 0.02,
-        0,
-        0,
-        Math.PI * 2,
-      )
-      ctx.fill()
-      ctx.restore()
-    }
-    return blurSurface(canvas, h * 0.014)
-  }
-  // Fill with shade, then cut out the light that falls through.
-  ctx.fillRect(0, 0, w, h)
-  ctx.globalCompositeOperation = 'destination-out'
-  ctx.transform(1, 0.16, -0.42, 1, w * 0.3, -h * 0.1)
-  if (kind === 'blinds') {
-    for (let i = -4; i < 22; i++)
-      ctx.fillRect(-w * 0.1, i * h * 0.075, w * 0.86, h * 0.044)
-  } else {
-    for (let row = 0; row < 3; row++)
-      for (let col = 0; col < 3; col++)
-        ctx.fillRect(
-          w * (0.02 + col * 0.2),
-          h * (0.08 + row * 0.35),
-          w * 0.18,
-          h * 0.32,
-        )
-  }
-  return blurSurface(canvas, h * 0.022)
-}
-
-/** Light and shadow falling over the whole composition. */
-export function drawLight(
-  ctx: Context,
-  { light, lightOpacity }: Backdrop,
-  width: number,
-  height: number,
-) {
-  if (light === 'none' || !lightOpacity) return
-  const raster = lightCache(`${light}|${width}|${height}`, () =>
-    paintLight(light, width, height),
-  )
-  ctx.save()
-  ctx.globalAlpha = (lightOpacity / 100) * (light === 'glow' ? 1 : 0.8)
-  ctx.globalCompositeOperation = light === 'glow' ? 'screen' : 'multiply'
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(raster, 0, 0, width, height)
-  ctx.restore()
 }

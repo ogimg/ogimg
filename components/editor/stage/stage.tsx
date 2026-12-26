@@ -5,8 +5,11 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
 } from 'react'
+import { boundsToBox, unionBounds } from '@/lib/editor/geometry'
+import { pickedBy } from '@/lib/editor/groups'
 import type { Box, Tool } from '@/lib/editor/types'
 import { cn } from '@/lib/utils'
 import { useEditor, useView, useViewStore } from '../context'
@@ -61,6 +64,15 @@ export function Stage({
   const x = useView((state) => state.x)
   const y = useView((state) => state.y)
   const { feedback, hovered, handlers } = useStageGestures(viewport, spaceHeld)
+
+  /** What a press would pick, unless it is selected already. */
+  const outlined = useMemo(() => {
+    const hit = layers.find((layer) => layer.id === hovered)
+    if (!hit || selection.includes(hit.id)) return null
+    const ids = new Set(pickedBy(hit, layers, selection))
+    if (ids.size === 1) return hit
+    return boundsToBox(unionBounds(layers.filter(({ id }) => ids.has(id))))
+  }, [hovered, layers, selection])
 
   useLayoutEffect(() => {
     const element = viewport.current
@@ -166,7 +178,7 @@ export function Stage({
           </div>
           <Overlay
             selected={selected}
-            hovered={layers.find((layer) => layer.id === hovered) ?? null}
+            hovered={outlined}
             feedback={feedback}
             place={place}
             editing={Boolean(editing)}

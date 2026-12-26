@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createDesign, createImage } from '../lib/editor/create.ts'
+import {
+  createDesign,
+  createImage,
+  defaultBackdrop,
+} from '../lib/editor/create.ts'
 import { upgradeDesign } from '../lib/editor/upgrade.ts'
 import { highlight } from '../lib/highlight.ts'
 
@@ -50,4 +54,13 @@ export const metadata: Metadata = {
   const [first] = highlight(code)
   assert.equal(first[0].kind, 'keyword')
   assert.equal(first.at(-1).kind, 'string')
+})
+
+test('a backdrop saved before crafts gets their settings', () => {
+  const { craft, craftDepth, ...older } = defaultBackdrop
+  const design = createDesign({ backdrop: { ...older, kind: 'solid' } })
+  const { backdrop } = upgradeDesign(design)
+  assert.equal(backdrop.craft, craft)
+  assert.equal(backdrop.craftDepth, craftDepth)
+  assert.equal(backdrop.kind, 'solid')
 })

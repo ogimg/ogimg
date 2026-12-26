@@ -4,7 +4,8 @@ import { ArrowUpRight, Github } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
-import { SoundToggle, ThemeToggle } from '@/components/theme/preferences'
+import { SoundMenu } from '@/components/theme/sound-menu'
+import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { SOCIAL_LINKS } from '@/constants/site'
@@ -112,7 +113,7 @@ export function Navbar() {
                 </Button>
               </Tooltip>
               <span className="contents max-sm:hidden">
-                <SoundToggle />
+                <SoundMenu />
               </span>
               <ThemeToggle />
               <Button variant="primary" asChild className="group ml-1.5">

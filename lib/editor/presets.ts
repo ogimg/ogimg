@@ -1,4 +1,3 @@
-import { shuffleColors, shuffleLayout } from './gradient'
 import type { Effect, Gradient, Point, SceneId } from './types'
 
 type GradientPreset = Gradient & { name: string }
@@ -296,10 +295,4 @@ export const randomScene = () => {
     ink,
     paper,
   }
-}
-
-/** A fresh gradient: someone's settings, new colors, a new arrangement. */
-export function randomGradient(): Gradient {
-  const { name: _, ...preset } = pick(gradientPresets.slice(0, 19))
-  return shuffleLayout(shuffleColors(preset))
 }

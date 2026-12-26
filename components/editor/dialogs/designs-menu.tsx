@@ -13,7 +13,8 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { DesignPreview } from '@/components/design-preview'
-import { SoundToggle, ThemeToggle } from '@/components/theme/preferences'
+import { SoundMenu } from '@/components/theme/sound-menu'
+import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -197,7 +198,7 @@ export function DesignsMenu() {
             Theme and sound
             <span className="flex">
               <ThemeToggle />
-              <SoundToggle />
+              <SoundMenu />
             </span>
           </div>
         </div>

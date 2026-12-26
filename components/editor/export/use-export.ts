@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type { Design } from '@/lib/editor/types'
 import {
@@ -29,6 +29,14 @@ export function useExport() {
   const store = useEditorStore()
   const [options, setOptions] = useState(readOptions)
   const [busy, setBusy] = useState(false)
+  /** True for a moment after a file is ready. */
+  const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    if (!done) return
+    const timer = setTimeout(() => setDone(false), 1600)
+    return () => clearTimeout(timer)
+  }, [done])
 
   const change = useCallback((patch: Partial<ExportOptions>) => {
     setOptions((current) => {
@@ -47,6 +55,7 @@ export function useExport() {
       setBusy(true)
       try {
         toast.success(await action(store.getState().design))
+        setDone(true)
         playSound('success')
       } catch (error) {
         toast.error(
@@ -86,7 +95,7 @@ export function useExport() {
     [run, options],
   )
 
-  return { options, change, busy, download, copy }
+  return { options, change, busy, done, download, copy }
 }
 
 export type Export = ReturnType<typeof useExport>

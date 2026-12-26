@@ -1,29 +1,68 @@
 'use client'
 
-import { Grid3x3, SunDim } from 'lucide-react'
-import { Card, ColorField, Segmented, SliderField } from '@/components/fields'
-import type { Backdrop } from '@/lib/editor/types'
+import { Ban, Grid3x3, SunDim } from 'lucide-react'
+import { DesignPreview } from '@/components/design-preview'
+import {
+  Card,
+  ColorField,
+  SliderField,
+  Tile,
+  TileGrid,
+} from '@/components/fields'
+import type { Backdrop, LightId, PatternId } from '@/lib/editor/types'
 import { useEditor } from '../../context'
+import { thumb } from './thumb'
 
-const patterns: { value: Backdrop['pattern']; label: string }[] = [
-  { value: 'none', label: 'Off' },
-  { value: 'dots', label: 'Dots' },
-  { value: 'grid', label: 'Grid' },
-  { value: 'lines', label: 'Lines' },
-  { value: 'cross', label: 'Plus' },
-  { value: 'rails', label: 'Rails' },
-]
+const patterns: Record<PatternId, string> = {
+  none: 'Off',
+  dots: 'Dots',
+  grid: 'Grid',
+  lines: 'Lines',
+  cross: 'Plus',
+  rings: 'Rings',
+  waves: 'Waves',
+  rays: 'Rays',
+  checks: 'Checks',
+  bricks: 'Bricks',
+  hex: 'Hexagons',
+  rails: 'Rails',
+}
 
-const lights: { value: Backdrop['light']; label: string }[] = [
-  { value: 'none', label: 'Off' },
-  { value: 'window', label: 'Window' },
-  { value: 'blinds', label: 'Blinds' },
-  { value: 'leaves', label: 'Leaves' },
-  { value: 'glow', label: 'Glow' },
-]
+const lights: Record<LightId, string> = {
+  none: 'Off',
+  window: 'Window',
+  arch: 'Arches',
+  blinds: 'Blinds',
+  leaves: 'Leaves',
+  glow: 'Glow',
+  beam: 'Beams',
+  water: 'Water',
+}
 
-const nameOf = <T,>(options: { value: T; label: string }[], value: T) =>
-  options.find((option) => option.value === value)?.label
+/** Patterns are shown larger than life, so a small tile can tell them apart. */
+const patternTiles = (Object.keys(patterns) as PatternId[]).map((pattern) => ({
+  id: pattern,
+  design: thumb(
+    {
+      kind: 'none',
+      pattern,
+      patternColor: '#80808e',
+      patternOpacity: pattern === 'rays' || pattern === 'checks' ? 40 : 100,
+      patternSize: 24,
+    },
+    { width: 132, height: 99 },
+  ),
+}))
+
+const lightTiles = (Object.keys(lights) as LightId[]).map((light) => ({
+  id: light,
+  design: thumb({
+    kind: 'gradient',
+    gradient: { type: 'linear', angle: 150, stops: ['#ffb38a', '#6f63d9'] },
+    light,
+    lightOpacity: 85,
+  }),
+}))
 
 export function PatternCard({ backdrop }: { backdrop: Backdrop }) {
   const update = useEditor((state) => state.updateBackdrop)
@@ -34,14 +73,29 @@ export function PatternCard({ backdrop }: { backdrop: Backdrop }) {
       id="pattern"
       title="Pattern"
       icon={Grid3x3}
-      summary={nameOf(patterns, pattern)}
+      summary={patterns[pattern]}
     >
-      <Segmented
-        label="Pattern"
-        value={pattern}
-        options={patterns}
-        onChange={(next) => update({ pattern: next })}
-      />
+      <TileGrid columns={4}>
+        {patternTiles.map(({ id, design }) => (
+          <Tile
+            key={id}
+            label={patterns[id]}
+            selected={pattern === id}
+            onSelect={() => update({ pattern: id })}
+          >
+            {id === 'none' ? (
+              <Ban className="size-4 text-faint" />
+            ) : (
+              <DesignPreview
+                design={design}
+                width={264}
+                label=""
+                className="bg-transparent"
+              />
+            )}
+          </Tile>
+        ))}
+      </TileGrid>
       {pattern !== 'none' && (
         <>
           <SliderField
@@ -83,7 +137,7 @@ export function LightCard({ backdrop }: { backdrop: Backdrop }) {
   const update = useEditor((state) => state.updateBackdrop)
   const { light, grain, vignette } = backdrop
   const active = [
-    light !== 'none' && nameOf(lights, light),
+    light !== 'none' && lights[light],
     grain > 0 && 'Grain',
     vignette > 0 && 'Vignette',
   ].filter(Boolean)
@@ -95,15 +149,25 @@ export function LightCard({ backdrop }: { backdrop: Backdrop }) {
       icon={SunDim}
       summary={active.join(', ') || 'Off'}
     >
-      <Segmented
-        label="Light"
-        value={light}
-        options={lights}
-        onChange={(next) => update({ light: next })}
-      />
+      <TileGrid columns={4}>
+        {lightTiles.map(({ id, design }) => (
+          <Tile
+            key={id}
+            label={lights[id]}
+            selected={light === id}
+            onSelect={() => update({ light: id })}
+          >
+            {id === 'none' ? (
+              <Ban className="size-4 text-faint" />
+            ) : (
+              <DesignPreview design={design} width={160} label="" />
+            )}
+          </Tile>
+        ))}
+      </TileGrid>
       {light !== 'none' && (
         <SliderField
-          label="Light"
+          label="Strength"
           value={backdrop.lightOpacity}
           reset={40}
           unit="%"

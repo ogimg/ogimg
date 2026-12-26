@@ -20,7 +20,12 @@ const questions = [
   {
     question: 'Can I start from my own website?',
     answer:
-      'Yes. Paste its address on this page or in the editor. ogimg takes a picture of the top of the page, reads its headline and colors, and lays them out in several looks. If the site already has a share image, you can start from that one too. Everything stays editable.',
+      'Yes. Paste its address on this page or in the editor. ogimg takes a picture of the top of the page, reads its headline and colors, and lays them out in several looks. Want another part? Open the whole page, scroll it and press the section you like. If the site already has a share image, you can start from that one too.',
+  },
+  {
+    question: 'Can I change the fonts?',
+    answer:
+      'Yes. There are 38 open source typefaces, from quiet sans-serifs to handwriting, and pairs that set the whole design in one press. They are part of the app, so nothing loads from another site.',
   },
   {
     question: 'What size should I use?',

@@ -1,8 +1,10 @@
 import { AnnotateDemo } from './annotate-demo'
 import { BorderDemo } from './border-demo'
+import { CraftDemo } from './craft-demo'
 import { Feature } from './feature'
 import { KeyDemo } from './key-demo'
 import { PaletteDemo } from './palette-demo'
+import { PartsDemo } from './parts-demo'
 import { PrintLab } from './print-lab'
 import { ProjectsDemo } from './projects-demo'
 import { SizesDemo } from './sizes-demo'
@@ -46,6 +48,20 @@ export function Features() {
         text="Thirteen canvases, or your own. The layers move with you when you switch."
       >
         <SizesDemo />
+      </Feature>
+      <Feature
+        className="lg:col-span-5"
+        title="Components that fit in"
+        text="Twenty-six ready pieces, from reviews to code. Each one takes on your colors and stays editable, word by word."
+      >
+        <PartsDemo />
+      </Feature>
+      <Feature
+        className="lg:col-span-7"
+        title="Backgrounds made by hand"
+        text="Cut paper, satin, beads and ink, drawn in code. Mix new colors as often as you like."
+      >
+        <CraftDemo />
       </Feature>
       <Feature
         className="max-md:hidden lg:col-span-7"

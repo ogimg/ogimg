@@ -1,15 +1,15 @@
 'use client'
 
 import {
+  Blocks,
   Layers,
   LayoutTemplate,
-  type LucideIcon,
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
-import { Segmented } from '@/components/fields'
+import { type PanelTab, PanelTabs } from '@/components/fields'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { isBlank } from '@/lib/editor/create'
 import type { Design } from '@/lib/editor/types'
@@ -21,8 +21,10 @@ import { useExport } from './export/use-export'
 import { Inspector } from './inspector/inspector'
 import { LayerMenu } from './layer-menu'
 import { loadInitialDesign } from './load-design'
+import { PagePicker } from './page-picker'
 import { LayersPanel } from './panels/layers-panel'
 import { LooksPanel } from './panels/looks-panel'
+import { PartsPanel } from './panels/parts-panel'
 import { TemplatesPanel } from './panels/templates-panel'
 import { pickFile } from './pick-file'
 import { SizeMenu } from './stage/size-menu'
@@ -57,28 +59,18 @@ const Column = ({
   </aside>
 )
 
-const tabLabel = (Icon: LucideIcon, text: string) => (
-  <>
-    <Icon /> {text}
-  </>
-)
+type LeftTab = 'looks' | 'templates' | 'parts' | 'layers'
 
-type LeftTab = 'looks' | 'templates' | 'layers'
-
-const leftTabs: { value: LeftTab; label: string; icon: LucideIcon }[] = [
+const leftTabs: PanelTab<LeftTab>[] = [
   { value: 'looks', label: 'Looks', icon: Sparkles },
   { value: 'templates', label: 'Templates', icon: LayoutTemplate },
+  { value: 'parts', label: 'Components', icon: Blocks },
   { value: 'layers', label: 'Layers', icon: Layers },
 ]
 
-/** Looks only exist once there is a picture. Three tabs drop their icons. */
-const tabOptions = (withLooks: boolean) =>
-  withLooks
-    ? leftTabs
-    : leftTabs.slice(1).map(({ value, label, icon }) => ({
-        value,
-        label: tabLabel(icon, label),
-      }))
+/** Looks only exist once there is a picture. */
+const tabsFor = (withLooks: boolean) =>
+  withLooks ? leftTabs : leftTabs.slice(1)
 
 /** Room for the size on top, the dock at the bottom and air on the sides. */
 const stageInset = { x: 40, top: 72, bottom: 84 }
@@ -165,20 +157,20 @@ function Workspace({ link }: { link: string }) {
       <div className="flex min-h-0 flex-1 gap-3 max-lg:flex-col max-lg:gap-2.5">
         {wide && leftOpen && (
           <Column
-            label="Templates and layers"
+            label="Templates, components and layers"
             className="focus-in w-[264px] shrink-0"
             header={
-              <Segmented
+              <PanelTabs
                 label="Left panel"
                 value={left}
-                options={tabOptions(Boolean(subject))}
+                tabs={tabsFor(Boolean(subject))}
                 onChange={setLeft}
-                className="shrink-0 bg-tile-strong/70 dark:bg-tile"
               />
             }
           >
             {left === 'looks' && subject && <LooksPanel subject={subject} />}
             {left === 'templates' && <TemplatesPanel />}
+            {left === 'parts' && <PartsPanel />}
             {left === 'layers' && <LayersPanel />}
           </Column>
         )}
@@ -242,25 +234,18 @@ function Workspace({ link }: { link: string }) {
             label="Editing tools"
             className="h-[42dvh] shrink-0"
             header={
-              <Segmented
+              <PanelTabs
                 label="Panel"
                 value={mobile}
-                options={[
+                tabs={[
                   {
                     value: 'edit',
-                    label: subject
-                      ? hasSelection
-                        ? 'Layer'
-                        : 'Canvas'
-                      : tabLabel(
-                          SlidersHorizontal,
-                          hasSelection ? 'Layer' : 'Canvas',
-                        ),
+                    label: hasSelection ? 'Layer' : 'Canvas',
+                    icon: SlidersHorizontal,
                   },
-                  ...tabOptions(Boolean(subject)),
+                  ...tabsFor(Boolean(subject)),
                 ]}
                 onChange={setMobile}
-                className="shrink-0 bg-tile-strong/70 dark:bg-tile"
               />
             }
           >
@@ -269,11 +254,15 @@ function Workspace({ link }: { link: string }) {
             {mobile === 'templates' && (
               <TemplatesPanel onPick={() => setMobile('edit')} />
             )}
+            {mobile === 'parts' && (
+              <PartsPanel onPick={() => setMobile('edit')} />
+            )}
             {mobile === 'layers' && <LayersPanel />}
           </Column>
         )}
       </div>
 
+      <PagePicker />
       <PreviewDialog
         open={previewing}
         onOpenChange={(open) => {

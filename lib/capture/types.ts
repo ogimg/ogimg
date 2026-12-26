@@ -19,6 +19,35 @@ export type Capture = {
   accent: string
 }
 
+/** A part of a page, in CSS pixels from its top left corner. */
+export type Area = { x: number; y: number; width: number; height: number }
+
+export type PageSection = { name: string; y: number; height: number }
+
+/** The whole page in one tall picture, one pixel for each CSS pixel. */
+export type PagePicture = Capture & {
+  width: number
+  height: number
+  sections: PageSection[]
+}
+
+/** One part of a page, at twice its size. */
+export type AreaPicture = { image: string }
+
+/** The tallest page and the tallest part that are photographed. */
+export const pageLimits = { width: 1440, height: 14_000, area: 3000 }
+
+/** Reads "x,y,width,height" and refuses anything outside a page. */
+export function parseArea(text: string): Area | null {
+  const [x, y, width, height, ...rest] = text.split(',').map(Number)
+  const all = [x, y, width, height]
+  if (rest.length || !all.every((n) => Number.isInteger(n) && n >= 0))
+    return null
+  if (width < 80 || x + width > pageLimits.width) return null
+  if (height < 40 || height > pageLimits.area) return null
+  return y + height > pageLimits.height ? null : { x, y, width, height }
+}
+
 export const captureErrors = {
   address:
     'That doesn’t look like a web address. Try something like stripe.com.',

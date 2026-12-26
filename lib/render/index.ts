@@ -9,13 +9,14 @@ import type {
   StepLayer,
 } from '../editor/types'
 import { fontFamily } from '../fonts'
-import { backdropAsset, drawBackdrop, drawLight } from './backdrop'
+import { backdropAsset, drawBackdrop } from './backdrop'
 import { drawImageLayer } from './image'
+import { drawLight } from './light'
 import { drawMark } from './marks'
 import { blurSurface, type Context, createSurface, shrink } from './surface'
 import { drawText, fitDesign, loadFonts } from './text'
 
-function drawShape(ctx: Context, layer: ShapeLayer) {
+function drawShape(ctx: Context, layer: ShapeLayer, scale: number) {
   const { width, height, shape, strokeWidth } = layer
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
@@ -48,8 +49,17 @@ function drawShape(ctx: Context, layer: ShapeLayer) {
   if (shape === 'ellipse') ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2)
   else ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(layer.radius, w / 2, h / 2))
   if (layer.fill) {
+    ctx.save()
+    if (layer.shadow) {
+      // Small things cast small shadows. Shadows ignore the canvas scale.
+      const reach = Math.min(height, 160) ** 0.5 * layer.shadow * 0.11
+      ctx.shadowColor = `rgb(8 8 28 / ${0.1 + layer.shadow * 0.0026})`
+      ctx.shadowBlur = reach * 1.7 * scale
+      ctx.shadowOffsetY = reach * 0.5 * scale
+    }
     ctx.fillStyle = layer.fill
     ctx.fill()
+    ctx.restore()
   }
   if (layer.stroke && strokeWidth) ctx.stroke()
 }
@@ -153,7 +163,7 @@ function drawLayer(ctx: Context, layer: Layer, scale: number) {
       break
     }
     case 'shape':
-      drawShape(ctx, layer)
+      drawShape(ctx, layer, scale)
       break
     case 'draw':
       drawStroke(ctx, layer)

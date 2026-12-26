@@ -39,23 +39,15 @@ import { Button } from '@/components/ui/button'
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  fontGroups,
-  fontList,
-  nearestWeight,
-  weightNames,
-} from '@/lib/editor/fonts'
+import { fontList, nearestWeight, weightNames } from '@/lib/editor/fonts'
 import { frameKinds, frameNames, hasEdge, withFrame } from '@/lib/editor/frames'
 import { effectNames } from '@/lib/editor/presets'
 import type {
   DrawLayer,
-  FontId,
   FrameKind,
   ImageLayer,
   LayerPatch,
@@ -65,7 +57,6 @@ import type {
   StepLayer,
   TextLayer,
 } from '@/lib/editor/types'
-import { fontFamily } from '@/lib/fonts'
 import { markIds, marks } from '@/lib/render/marks'
 import { cn } from '@/lib/utils'
 import { useEditor } from '../context'
@@ -73,8 +64,8 @@ import { MarkPicture } from '../dock/sticker-menu'
 import { pickFile } from '../pick-file'
 import { useCommands } from '../use-commands'
 import { EffectFields } from './effect-fields'
-
-const fontIds = Object.keys(fontList) as FontId[]
+import { FontPairsCard } from './font-pairs-card'
+import { FontPicker } from './font-picker'
 
 /** Patches one layer. The key groups a drag into a single undo step. */
 function usePatch(id: string) {
@@ -97,41 +88,17 @@ export function TextCards({ layer }: { layer: TextLayer }) {
           onKeyDown={(event) => event.stopPropagation()}
           className="w-full resize-none rounded-[14px] bg-tile px-3.5 py-2.5 text-[13px] leading-relaxed outline-offset-0"
         />
-        <Select
+        <FontPicker
           value={layer.font}
-          onValueChange={(font: FontId) =>
+          sample={layer.text}
+          onChange={(font) =>
             commands.setFont(layer.id, {
               font,
               weight: nearestWeight(font, layer.weight),
               tracking: fontList[font].tracking,
             })
           }
-        >
-          <SelectTrigger
-            aria-label="Font"
-            style={{ fontFamily: fontFamily(layer.font) }}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {fontGroups.map((group) => (
-              <SelectGroup key={group}>
-                <SelectLabel>{group}</SelectLabel>
-                {fontIds
-                  .filter((id) => fontList[id].group === group)
-                  .map((id) => (
-                    <SelectItem
-                      key={id}
-                      value={id}
-                      style={{ fontFamily: fontFamily(id) }}
-                    >
-                      {fontList[id].label}
-                    </SelectItem>
-                  ))}
-              </SelectGroup>
-            ))}
-          </SelectContent>
-        </Select>
+        />
         <Row className="grid-cols-[1fr_auto]">
           <Select
             value={String(layer.weight)}
@@ -185,6 +152,7 @@ export function TextCards({ layer }: { layer: TextLayer }) {
           onChange={(size) => patch({ size }, 'size')}
         />
       </Card>
+      <FontPairsCard />
       <Card id="text-color" title="Color" icon={Palette}>
         <Row>
           <ColorField
@@ -523,6 +491,15 @@ export function ShapeCards({ layer }: { layer: ShapeLayer }) {
           max={320}
           unit=" px"
           onChange={(radius) => patch({ radius }, 'radius')}
+        />
+      )}
+      {!open && layer.fill && (
+        <SliderField
+          label="Shadow"
+          value={layer.shadow ?? 0}
+          reset={0}
+          unit="%"
+          onChange={(shadow) => patch({ shadow }, 'shadow')}
         />
       )}
       {(open || layer.stroke) && (

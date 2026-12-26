@@ -40,6 +40,22 @@
   --well-shadow:
     inset 0 0 0 1px rgb(11 11 40 / 0.07), inset 0 2px 6px rgb(11 11 40 / 0.08),
     inset 0 20px 56px -24px rgb(11 11 40 / 0.18);
+  --lit-sheen: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.26),
+    rgb(255 255 255 / 0.1) 48%,
+    rgb(255 255 255 / 0.03)
+  );
+  --lit-rim:
+    inset 0 1.5px 0 -0.5px rgb(255 255 255 / 0.42),
+    inset 0 0 0 1px rgb(255 255 255 / 0.13),
+    inset 0 0 14px rgb(255 255 255 / 0.16);
+  --lit-glow:
+    0 0 0 1px rgb(11 11 13 / 0.92), 0 1px 3px rgb(11 11 40 / 0.3),
+    0 6px 20px -5px rgb(11 11 40 / 0.42);
+  --lit-glow-strong:
+    0 0 0 1px rgb(11 11 13 / 0.92), 0 1px 3px rgb(11 11 40 / 0.3),
+    0 0 0 5px rgb(11 11 40 / 0.06), 0 10px 28px -5px rgb(11 11 40 / 0.5);
 }
 
 .dark {
@@ -73,6 +89,21 @@
   --well-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.055),
     inset 0 3px 10px rgb(0 0 0 / 0.55), inset 0 24px 64px -28px rgb(0 0 0 / 0.9);
+  --lit-sheen: linear-gradient(
+    to bottom,
+    #fff,
+    rgb(255 255 255 / 0) 52%,
+    rgb(11 11 40 / 0.11)
+  );
+  --lit-rim:
+    inset 0 1px 0 #fff, inset 0 -1px 0 rgb(11 11 40 / 0.16),
+    inset 0 -8px 12px -8px rgb(11 11 40 / 0.22);
+  --lit-glow:
+    0 0 0 1px rgb(255 255 255 / 0.34), 0 0 18px -2px rgb(255 255 255 / 0.24),
+    0 0 44px -6px rgb(255 255 255 / 0.2);
+  --lit-glow-strong:
+    0 0 0 1px rgb(255 255 255 / 0.5), 0 0 24px -1px rgb(255 255 255 / 0.36),
+    0 0 64px -6px rgb(255 255 255 / 0.32);
 }
 
 @theme inline {
@@ -232,13 +263,29 @@
   );
 }
 
+/*
+ * The surface of a main action. Light falls on its top edge, fills the inside
+ * and spills past the outline. It has no hue, so ink keeps its own meaning.
+ */
+@utility lit {
+  background-color: var(--primary);
+  background-image: var(--lit-sheen);
+  color: var(--primary-foreground);
+  box-shadow: var(--lit-rim), var(--lit-glow);
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--lit-rim), var(--lit-glow-strong);
+    }
+  }
+}
+
 /* Presses answer at once and settle quickly. */
 @utility pressable {
   transition:
     transform 160ms var(--ease-out),
     background-color 140ms ease,
     color 140ms ease,
-    box-shadow 140ms ease,
+    box-shadow 220ms ease,
     opacity 140ms ease;
   &:active:not(:disabled) {
     transform: scale(0.97);
@@ -259,6 +306,23 @@
     opacity: 0;
     filter: blur(14px);
     transform: translateY(14px);
+  }
+}
+
+/* One bar of a level meter, answering a sound. */
+@keyframes meter {
+  30% {
+    transform: scaleY(1.7);
+  }
+  65% {
+    transform: scaleY(0.55);
+  }
+}
+
+/* A page rolling by while it is photographed. */
+@keyframes page-scroll {
+  to {
+    transform: translateY(-50%);
   }
 }
 
@@ -302,7 +366,7 @@
   }
 }
 
-/* The theme wipes across the page. See components/theme/preferences. */
+/* The theme wipes across the page. See components/theme/theme-toggle. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

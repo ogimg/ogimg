@@ -53,16 +53,16 @@ import {
   reverseColors,
   setColor,
   settingOf,
-  shuffleColors,
   shuffleLayout,
   tuned,
   turnTo,
 } from '@/lib/editor/gradient'
-import { gradientPresets } from '@/lib/editor/presets'
 import type { Gradient, GradientSetting } from '@/lib/editor/types'
 import { playSound } from '@/lib/sound'
 import { useEditor } from '../../context'
 import { ColorActions } from '../../stage/gradient-points'
+import { useTaste } from '../../taste'
+import { useCommands } from '../../use-commands'
 import { thumb } from './thumb'
 
 function useGradient() {
@@ -74,52 +74,29 @@ function useGradient() {
   ] as const
 }
 
-const presetDesigns = gradientPresets.map(({ name, ...gradient }) => ({
-  name,
-  gradient,
-  design: thumb({ kind: 'gradient', gradient }),
-}))
-
-export function GradientPresets() {
-  const [gradient, change] = useGradient()
-  return (
-    <TileGrid columns={4} limit={8}>
-      {presetDesigns.map((preset) => (
-        <Tile
-          key={preset.name}
-          bare
-          label={preset.name}
-          selected={
-            gradient.type === preset.gradient.type &&
-            gradient.stops.join() === preset.gradient.stops.join()
-          }
-          onSelect={() => change(preset.gradient)}
-        >
-          <DesignPreview design={preset.design} width={160} label="" />
-        </Tile>
-      ))}
-    </TileGrid>
-  )
-}
-
 const capital = (word: string) => word[0].toUpperCase() + word.slice(1)
 
 /** How the next shuffle picks its colors. */
-function PaletteSelect({
+function PaletteSelect<T extends string>({
   label,
   any,
-  value,
+  value = 'any' as T,
   options,
   onChange,
 }: {
   label: string
   any: string
-  value: string
-  options: string[]
-  onChange: (value: string) => void
+  value?: T
+  options: T[]
+  onChange: (value?: T) => void
 }) {
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select
+      value={value}
+      onValueChange={(next) =>
+        onChange(next === 'any' ? undefined : (next as T))
+      }
+    >
       <SelectTrigger aria-label={label}>
         <SelectValue />
       </SelectTrigger>
@@ -168,8 +145,11 @@ function Stop({ index }: { index: number }) {
 
 export function ColorsCard() {
   const [gradient, change] = useGradient()
-  const [harmony, setHarmony] = useState('any')
-  const [mood, setMood] = useState('any')
+  const commands = useCommands()
+  const isGradient = useEditor(
+    (state) => state.design.backdrop.kind === 'gradient',
+  )
+  const { harmony, mood } = useTaste()
   const { stops, type } = gradient
   return (
     <Card
@@ -208,16 +188,7 @@ export function ColorsCard() {
               variant="ghost"
               size="icon-sm"
               aria-label="New colors"
-              onClick={() => {
-                change(
-                  shuffleColors(
-                    gradient,
-                    harmony === 'any' ? undefined : (harmony as Harmony),
-                    mood === 'any' ? undefined : (mood as Mood),
-                  ),
-                )
-                playSound('toggle')
-              }}
+              onClick={() => commands.mixBackdrop('colors')}
             >
               <Dices />
             </Button>
@@ -246,7 +217,7 @@ export function ColorsCard() {
           </Tooltip>
         )}
       </div>
-      {type === 'orbs' && (
+      {isGradient && type === 'orbs' && (
         <ColorField
           label="Behind the orbs"
           value={groundOf(gradient)}
@@ -258,15 +229,15 @@ export function ColorsCard() {
           label="Harmony of new colors"
           any="Any harmony"
           value={harmony}
-          options={Object.keys(harmonies)}
-          onChange={setHarmony}
+          options={Object.keys(harmonies) as Harmony[]}
+          onChange={(next) => useTaste.setState({ harmony: next })}
         />
         <PaletteSelect
           label="Mood of new colors"
           any="Any mood"
           value={mood}
-          options={Object.keys(moods)}
-          onChange={setMood}
+          options={Object.keys(moods) as Mood[]}
+          onChange={(next) => useTaste.setState({ mood: next })}
         />
       </Row>
     </Card>

@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageOff, RotateCw } from 'lucide-react'
+import { ImageOff, RotateCw, ScanText } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { Button } from '@/components/ui/button'
@@ -99,7 +99,7 @@ function SourceCard({ subject }: { subject: Subject }) {
       >
         <div className="grid grid-cols-2 gap-2 px-0.5">
           <SourceTile
-            label="Website"
+            label={source.area ? 'Your part' : 'Top of page'}
             asset={page?.asset}
             selected={!usesCard}
             onSelect={() => commands.choosePicture('page')}
@@ -111,6 +111,13 @@ function SourceCard({ subject }: { subject: Subject }) {
             onSelect={() => commands.choosePicture('card')}
           />
         </div>
+        <Button
+          variant="tile"
+          onClick={() => commands.openPage(source.url, source.scheme)}
+          className="h-11 rounded-[14px] text-[13px]"
+        >
+          <ScanText /> Choose another part
+        </Button>
         <SchemeField value={source.scheme} onChange={commands.retakeWebsite} />
       </div>
     </div>

@@ -287,11 +287,24 @@ const likely: Harmony[] = [
   'triangle',
 ]
 
+/** Clean, bright palettes come up more often than heavy ones. */
+const often: Mood[] = [
+  'vivid',
+  'vivid',
+  'vivid',
+  'pastel',
+  'pastel',
+  'dusk',
+  'dusk',
+  'deep',
+  'muted',
+]
+
 /** New colors that belong together. Locked ones stay and set the hue. */
 export function shuffleColors(
   gradient: Gradient,
   harmony: Harmony = pick(likely),
-  mood: Mood = pick(Object.keys(moods) as Mood[]),
+  mood: Mood = pick(often),
 ): Gradient {
   const { stops, locks } = gradient
   const kept = stops.find((_, i) => locks?.[i])
@@ -360,3 +373,56 @@ export const shuffleLayout = (gradient: Gradient): Gradient => ({
       ? Math.round(Math.random() * 360)
       : gradient.angle,
 })
+
+/** Styles that carry more of a design come up more often. */
+const chances: Record<GradientType, number> = {
+  mesh: 4,
+  fluid: 3,
+  silk: 3,
+  orbs: 2,
+  linear: 1,
+  radial: 1,
+  conic: 1,
+}
+
+const bag = gradientTypes.flatMap((type) =>
+  Array<GradientType>(chances[type]).fill(type),
+)
+
+/** A setting close to its default. Far from it, few gradients look good. */
+function near(key: GradientSetting, reach: number) {
+  const { min, max, reset } = gradientSettings[key]
+  const value = reset + (Math.random() - 0.5) * (max - min) * reach
+  return Math.round(Math.min(max, Math.max(min, value)))
+}
+
+/** A new gradient from scratch. Locked colors are kept. */
+export function surprise(
+  current: Gradient,
+  harmony?: Harmony,
+  mood?: Mood,
+): Gradient {
+  const type = pick(bag)
+  const locks = current.locks ?? []
+  const count = Math.max(
+    3 + Math.floor(Math.random() * 3),
+    locks.lastIndexOf(true) + 1,
+  )
+  const stops = Array.from(
+    { length: count },
+    (_, i) => current.stops[i] ?? current.stops[0],
+  )
+  const reach = type === 'fluid' ? 0.16 : 0.32
+  const tune = Object.fromEntries(
+    gradientStyles[type].settings.map((key) => [key, near(key, reach)]),
+  )
+  const plain: Gradient = {
+    type,
+    stops,
+    angle: 135,
+    locks: stops.map((_, i) => Boolean(locks[i])),
+    // One in seven is seen through ribbed glass.
+    tune: Math.random() < 0.15 ? { ...tune, glass: 50, ribs: 24 } : tune,
+  }
+  return shuffleLayout(shuffleColors(plain, harmony, mood))
+}

@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
 import { BlankBoard } from '@/components/editor/start/blank-board'
 import { Segmented } from '@/components/fields'
-import { ThemeToggle } from '@/components/theme/preferences'
+import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {

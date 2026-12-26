@@ -1,4 +1,4 @@
-import type { Scheme } from '../capture/types'
+import type { Area, Scheme } from '../capture/types'
 
 export type Point = { x: number; y: number }
 export type Size = { width: number; height: number }
@@ -25,6 +25,26 @@ export type FontId =
   | 'departure'
   | 'doto'
   | 'caveat'
+  | 'manrope'
+  | 'figtree'
+  | 'dm-sans'
+  | 'sora'
+  | 'jakarta'
+  | 'instrument-sans'
+  | 'schibsted'
+  | 'fraunces'
+  | 'lora'
+  | 'garamond'
+  | 'young-serif'
+  | 'gloock'
+  | 'space-mono'
+  | 'plex-mono'
+  | 'syne'
+  | 'anton'
+  | 'bagel'
+  | 'silkscreen'
+  | 'shantell'
+  | 'gochi'
 
 export type EffectKind = 'none' | 'dither' | 'diffuse' | 'halftone' | 'ascii'
 
@@ -60,6 +80,14 @@ export type MarkId =
   | 'github'
   | 'globe'
   | 'arrow'
+  | 'quote'
+  | 'tick'
+  | 'plus'
+  | 'bell'
+  | 'chat'
+  | 'copy'
+  | 'search'
+  | 'user'
 
 type LayerBase = Box & {
   id: string
@@ -67,6 +95,8 @@ type LayerBase = Box & {
   opacity: number
   hidden: boolean
   locked: boolean
+  /** Layers of one group are picked and moved together. */
+  group?: { id: string; name: string }
 }
 
 export type TextLayer = LayerBase & {
@@ -120,6 +150,8 @@ export type ShapeLayer = LayerBase & {
   strokeWidth: number
   radius: number
   dashed: boolean
+  /** How far a filled shape stands off the backdrop, 0–100. */
+  shadow?: number
 }
 
 export type DrawLayer = LayerBase & {
@@ -183,6 +215,45 @@ export type ArtworkId =
 
 export type SceneId = FieldId | ArtworkId
 
+/** Backgrounds that look made by hand. See lib/render/craft. */
+export type CraftId =
+  | 'paper'
+  | 'ribbon'
+  | 'organ'
+  | 'overprint'
+  | 'pleats'
+  | 'stage'
+  | 'beads'
+  | 'quarry'
+  | 'weave'
+  | 'mosaic'
+  | 'arches'
+  | 'scales'
+
+export type PatternId =
+  | 'none'
+  | 'dots'
+  | 'grid'
+  | 'lines'
+  | 'cross'
+  | 'rails'
+  | 'rings'
+  | 'rays'
+  | 'waves'
+  | 'checks'
+  | 'bricks'
+  | 'hex'
+
+export type LightId =
+  | 'none'
+  | 'window'
+  | 'blinds'
+  | 'leaves'
+  | 'glow'
+  | 'arch'
+  | 'beam'
+  | 'water'
+
 export type GradientType =
   | 'mesh'
   | 'fluid'
@@ -239,9 +310,13 @@ export type Gradient = {
 }
 
 export type Backdrop = {
-  kind: 'none' | 'solid' | 'gradient' | 'scene' | 'image'
+  kind: 'none' | 'solid' | 'gradient' | 'craft' | 'scene' | 'image'
   color: string
+  /** A craft is made in the same colors as the gradient. */
   gradient: Gradient
+  craft: CraftId
+  /** How strong its light and shade are, 0–100. */
+  craftDepth: number
   scene: SceneId
   /** Overall density of the printed scene, 0–100. */
   density: number
@@ -253,11 +328,11 @@ export type Backdrop = {
   blur: number
   /** Print settings for scenes, and an optional effect for photos. */
   effect: Effect
-  pattern: 'none' | 'dots' | 'grid' | 'lines' | 'cross' | 'rails'
+  pattern: PatternId
   patternColor: string
   patternOpacity: number
   patternSize: number
-  light: 'none' | 'window' | 'blinds' | 'leaves' | 'glow'
+  light: LightId
   lightOpacity: number
   grain: number
   vignette: number
@@ -288,7 +363,12 @@ export type Subject = Picture & {
   accent: string
   /** The look on the canvas right now. */
   look: string
-  source?: { url: string; scheme: Scheme }
+  source?: {
+    url: string
+    scheme: Scheme
+    /** The part of the page in the picture. Without it, the top. */
+    area?: Area
+  }
 }
 
 export type Design = Size & {

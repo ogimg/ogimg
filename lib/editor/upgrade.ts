@@ -1,3 +1,4 @@
+import { defaultBackdrop } from './create'
 import { framedHeight } from './frames'
 import type { Design, FrameKind, ImageLayer, Subject } from './types'
 
@@ -23,6 +24,8 @@ export function upgradeDesign(design: Design): Design {
   const { subject } = design
   return {
     ...design,
+    // Settings that came later start at their defaults.
+    backdrop: { ...defaultBackdrop, ...design.backdrop },
     layers: design.layers.map((layer) =>
       layer.type === 'image' ? upgradeImage(layer) : layer,
     ),

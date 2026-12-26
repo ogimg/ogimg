@@ -98,7 +98,7 @@ export function StartCard({
       </div>
       <p className="rounded-full bg-panel/80 px-3 py-1 text-center text-muted-foreground text-xs">
         {linking
-          ? 'Uses the top of the page as your picture'
+          ? 'Any part of the page can be your picture'
           : 'Or paste a link or an image'}
       </p>
     </div>

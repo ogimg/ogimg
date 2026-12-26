@@ -1,6 +1,12 @@
 'use client'
 
-import { Copy, Download, LoaderCircle, SlidersHorizontal } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  Download,
+  LoaderCircle,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { type ComponentProps, type ReactNode, useEffect, useState } from 'react'
 import { Segmented, SliderField } from '@/components/fields'
 import {
@@ -28,7 +34,7 @@ const Part = ({ className, ...props }: ComponentProps<'button'>) => (
   <button
     type="button"
     className={cn(
-      'flex h-full items-center justify-center transition-colors duration-150 hover:bg-primary-foreground/14 focus-visible:z-10 disabled:opacity-60 data-[state=open]:bg-primary-foreground/18 [&_svg]:size-4 [&_svg]:shrink-0',
+      'flex h-full items-center justify-center transition-colors duration-150 hover:bg-primary-foreground/14 dark:hover:bg-primary-foreground/8 focus-visible:z-10 disabled:opacity-60 data-[state=open]:bg-primary-foreground/18 [&_svg]:size-4 [&_svg]:shrink-0',
       className,
     )}
     {...props}
@@ -38,6 +44,27 @@ const Part = ({ className, ...props }: ComponentProps<'button'>) => (
 const Line = () => (
   <span aria-hidden className="h-full w-px bg-primary-foreground/18" />
 )
+
+const icons = { ready: Download, busy: LoaderCircle, done: Check }
+
+/** The arrow, then a spinner, then a check. Each one takes the last one's place. */
+function StateIcon({ state }: { state: keyof typeof icons }) {
+  const Icon = icons[state]
+  return (
+    <span
+      key={state}
+      className="fade-in-0 zoom-in-60 animate-in duration-200 ease-out"
+    >
+      <Icon
+        className={cn(
+          state === 'busy' && 'animate-spin',
+          state === 'ready' &&
+            'transition-transform duration-200 ease-out group-hover/save:translate-y-px',
+        )}
+      />
+    </span>
+  )
+}
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -85,7 +112,7 @@ export function ExportButton({
   open,
   onOpenChange,
 }: ExportButtonProps) {
-  const { options, change, busy, download, copy } = output
+  const { options, change, busy, done, download, copy } = output
   const { format, scale, quality } = options
   const width = useEditor((state) => state.design.width)
   const height = useEditor((state) => state.design.height)
@@ -93,18 +120,20 @@ export function ExportButton({
   const { name, ending } = formats[format]
 
   return (
-    <div className="flex h-10 items-center overflow-hidden rounded-[13px] bg-primary text-primary-foreground">
+    <div className="lit flex h-10 items-center overflow-hidden rounded-full transition-shadow duration-220">
       <Tooltip label={`Save as ${name}`} keys="⌘ E" side="bottom">
         <Part
           aria-label={`Export ${name}`}
           disabled={busy}
           onClick={download}
-          className="gap-2 pr-3 pl-3.5 font-medium text-sm"
+          className="group/save gap-2 pr-3.5 pl-4 font-medium text-sm"
         >
-          {busy ? <LoaderCircle className="animate-spin" /> : <Download />}
+          <StateIcon state={done ? 'done' : busy ? 'busy' : 'ready'} />
           <span className="max-sm:hidden">Export</span>
-          <span className="font-normal text-xs opacity-65 tabular-nums">
-            {scale}× {name}
+          <span className="flex items-center gap-1.5 font-normal text-xs tabular-nums opacity-70">
+            {scale}×
+            <span aria-hidden className="size-[3px] rounded-full bg-current" />
+            {name}
           </span>
         </Part>
       </Tooltip>
@@ -114,7 +143,7 @@ export function ExportButton({
           aria-label="Copy as PNG"
           disabled={busy}
           onClick={copy}
-          className="w-10 max-md:hidden"
+          className="w-10.5 max-md:hidden"
         >
           <Copy />
         </Part>
@@ -125,7 +154,7 @@ export function ExportButton({
       <Popover open={open} onOpenChange={onOpenChange}>
         <Tooltip label="Format and size" keys="⇧ ⌘ E" side="bottom">
           <PopoverTrigger asChild>
-            <Part aria-label="Export options" className="w-10">
+            <Part aria-label="Export options" className="w-11 pr-0.5">
               <SlidersHorizontal />
             </Part>
           </PopoverTrigger>

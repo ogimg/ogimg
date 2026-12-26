@@ -1,7 +1,11 @@
 import type { NextRequest } from 'next/server'
 import { parseSite } from '@/lib/capture/address'
-import { captureSite } from '@/lib/capture/capture'
-import { CaptureError, type CaptureErrorCode } from '@/lib/capture/types'
+import { captureArea, capturePage, captureSite } from '@/lib/capture/capture'
+import {
+  CaptureError,
+  type CaptureErrorCode,
+  parseArea,
+} from '@/lib/capture/types'
 
 export const maxDuration = 60
 
@@ -18,7 +22,7 @@ const statuses: Record<CaptureErrorCode, number> = {
 
 const live = process.env.NODE_ENV === 'production'
 const window = 5 * 60_000
-const allowance = 15
+const allowance = 30
 const visits = new Map<string, number[]>()
 
 /** A light limit per visitor. It resets whenever the server restarts. */
@@ -37,6 +41,10 @@ const fail = (code: CaptureErrorCode) =>
     { status: statuses[code], headers: { 'Cache-Control': 'no-store' } },
   )
 
+/**
+ * Opens a site and answers with its hero. With `view=page` it answers with the
+ * whole page, and with `area=x,y,width,height` with one sharp part of it.
+ */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl
   const url = parseSite(searchParams.get('url') ?? '')
@@ -50,8 +58,13 @@ export async function GET(request: NextRequest) {
   }
   try {
     const scheme = searchParams.get('scheme') === 'dark' ? 'dark' : 'light'
-    const capture = await captureSite(url, scheme)
-    return Response.json(capture, {
+    const area = parseArea(searchParams.get('area') ?? '')
+    const picture = area
+      ? await captureArea(url, scheme, area)
+      : searchParams.get('view') === 'page'
+        ? await capturePage(url, scheme)
+        : await captureSite(url, scheme)
+    return Response.json(picture, {
       headers: {
         // The next person who asks for the same page gets this copy.
         'Cache-Control': live ? 'public, s-maxage=3600' : 'no-store',

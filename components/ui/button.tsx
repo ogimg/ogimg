@@ -8,8 +8,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          'bg-primary text-primary-foreground hover:bg-primary/88 dark:hover:bg-primary/90',
+        primary: 'lit',
         secondary:
           'bg-panel text-foreground shadow-panel hover:bg-tile dark:hover:bg-tile',
         tile: 'bg-tile text-foreground hover:bg-tile-strong',

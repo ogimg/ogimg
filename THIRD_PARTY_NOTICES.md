@@ -2,7 +2,7 @@
 
 ## gradii
 
-The gradient shaders in `lib/render/gradient-shader.ts`, and the color harmonies and moods in `lib/editor/gradient.ts`, are adapted from [gradii](https://github.com/keshav-exe/gradii).
+The gradient shaders in `lib/render/gradient-shader.ts`, and the color harmonies, moods and shuffles in `lib/editor/gradient.ts`, are adapted from [gradii](https://github.com/keshav-exe/gradii).
 
 > The MIT License (MIT)
 > Copyright (c) 2025 Keshav Bagaade

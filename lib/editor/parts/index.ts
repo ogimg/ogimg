@@ -1,0 +1,86 @@
+import { prepareDesign } from '../../render'
+import { inkUnder } from '../../render/readable'
+import { createDesign, createId } from '../create'
+import { boundsToBox, scaleLayer, unionBounds } from '../geometry'
+import type { Design, Layer } from '../types'
+import { actionParts } from './actions'
+import { cardParts } from './cards'
+import { type Part, type PartGroup, themeOf } from './kit'
+import { proofParts } from './proof'
+import { wordParts } from './words'
+
+export type { Part, PartGroup } from './kit'
+
+export const parts: Part[] = [
+  ...wordParts,
+  ...proofParts,
+  ...actionParts,
+  ...cardParts,
+]
+
+export const partGroups: PartGroup[] = ['Words', 'Proof', 'Actions', 'Cards']
+
+/**
+ * Builds a component in a design's colors and centers it on the canvas. Its
+ * ink depends on what it covers, so it is measured before it is colored.
+ */
+async function layOut(
+  part: Part,
+  design: Design,
+  scaleFor: (box: { width: number; height: number }) => number,
+): Promise<Layer[]> {
+  async function build(ink: string) {
+    const layers = part.build(themeOf(design, ink))
+    return (await prepareDesign(createDesign({ layers }))).layers
+  }
+  const middle = { x: design.width / 2, y: design.height / 2 }
+  const draft = await build('#0b0b0d')
+  const box = boundsToBox(unionBounds(draft))
+  const scale = scaleFor(box)
+  const ink = inkUnder(design, {
+    ...middle,
+    width: box.width * scale,
+    height: box.height * scale,
+  })
+  const layers = ink === '#0b0b0d' ? draft : await build(ink)
+  return layers.map((layer) =>
+    scaleLayer(
+      {
+        ...layer,
+        x: layer.x + middle.x - box.x,
+        y: layer.y + middle.y - box.y,
+      },
+      middle,
+      scale,
+    ),
+  )
+}
+
+/** Layers ready to add: sized for this canvas, in its middle, as one group. */
+export async function placePart(part: Part, design: Design) {
+  const layers = await layOut(part, design, ({ width, height }) =>
+    Math.min(
+      design.width / 1200,
+      (design.width * 0.86) / width,
+      (design.height * 0.86) / height,
+    ),
+  )
+  const group = { id: createId('group'), name: part.name }
+  return layers.map((layer) => ({ ...layer, group }))
+}
+
+/** The component on a piece of the design's own backdrop. */
+export async function previewPart(part: Part, design: Design): Promise<Design> {
+  const tile: Design = {
+    ...design,
+    id: `part-${part.id}`,
+    name: part.name,
+    width: 480,
+    height: 360,
+    layers: [],
+  }
+  const layers = await layOut(part, tile, ({ width, height }) =>
+    Math.min(0.94, (tile.width * 0.82) / width, (tile.height * 0.76) / height),
+  )
+  return { ...tile, layers }
+}

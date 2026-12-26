@@ -10,12 +10,20 @@ type TooltipProps = {
   /** Shown beside the label, for example "⌘ Z". */
   keys?: string
   side?: 'top' | 'right' | 'bottom' | 'left'
+  /** Keeps it closed, for example while the label is already in view. */
+  hidden?: boolean
   children: ReactElement
 }
 
-export function Tooltip({ label, keys, side = 'top', children }: TooltipProps) {
+export function Tooltip({
+  label,
+  keys,
+  side = 'top',
+  hidden,
+  children,
+}: TooltipProps) {
   return (
-    <TooltipPrimitive.Root>
+    <TooltipPrimitive.Root open={hidden ? false : undefined}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content

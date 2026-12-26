@@ -1,9 +1,14 @@
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { isLink, parseSite, siteName } from '@/lib/capture/address'
-import { captureErrors, type Scheme } from '@/lib/capture/types'
 import {
-  backdropInk,
+  type Area,
+  captureErrors,
+  type PagePicture,
+  type Scheme,
+} from '@/lib/capture/types'
+import { craftIds } from '@/lib/editor/crafts'
+import {
   createDesign,
   createId,
   createImage,
@@ -12,12 +17,34 @@ import {
   isBlank,
   resizeDesign,
 } from '@/lib/editor/create'
+import { type FontPair, fontList, nearestWeight } from '@/lib/editor/fonts'
 import { framedHeight } from '@/lib/editor/frames'
-import { type Alignment, alignBoxes } from '@/lib/editor/geometry'
+import {
+  type Alignment,
+  boundsToBox,
+  scaleLayer,
+  unionBounds,
+} from '@/lib/editor/geometry'
+import { shuffleColors, shuffleLayout, surprise } from '@/lib/editor/gradient'
+import {
+  alignLayers,
+  groupLayers,
+  renameGroups,
+  ungroupLayers,
+} from '@/lib/editor/groups'
 import { buildLooks } from '@/lib/editor/looks'
+import { type Part, placePart } from '@/lib/editor/parts'
+import { type Spot, spotCenter, spotOf } from '@/lib/editor/placement'
+import { randomScene } from '@/lib/editor/presets'
 import { samples } from '@/lib/editor/samples'
 import { type EditorStore, fromTemplate } from '@/lib/editor/store'
-import { fromPicture, readSite, readWords } from '@/lib/editor/subject'
+import {
+  cutPart,
+  fromPicture,
+  readSite,
+  readWords,
+  sharpenPart,
+} from '@/lib/editor/subject'
 import type {
   ImageLayer,
   Layer,
@@ -25,13 +52,16 @@ import type {
   MarkId,
   Point,
   Subject,
+  TextLayer,
 } from '@/lib/editor/types'
 import { importImage } from '@/lib/editor/upload'
 import { prepareDesign } from '@/lib/render'
+import { centerInk, keepReadable } from '@/lib/render/readable'
 import { loadFont, refitText } from '@/lib/render/text'
 import { playSound } from '@/lib/sound'
 import { useEditorStore } from './context'
 import { pickFile } from './pick-file'
+import { useTaste } from './taste'
 
 /** Copied layers stay in this tab. The system clipboard only gets a marker. */
 let clipboard: Layer[] = []
@@ -108,10 +138,8 @@ function createCommands(store: EditorStore) {
 
   /** Opens a site, then hands over what it found. Only one runs at a time. */
   async function capture(
-    address: string,
-    scheme: Scheme,
+    { address, ...site }: Omit<Parameters<typeof readSite>[0], 'signal'>,
     use: (subject: Subject) => Promise<void> | void,
-    fresh = false,
   ) {
     const url = parseSite(address)
     if (!url) {
@@ -123,7 +151,7 @@ function createCommands(store: EditorStore) {
     request = own
     get().setCapturing(siteName(url))
     try {
-      const subject = await readSite(address, scheme, own.signal, fresh)
+      const subject = await readSite({ ...site, address, signal: own.signal })
       if (own.signal.aborted) return
       await use(subject)
       playSound('success')
@@ -143,6 +171,61 @@ function createCommands(store: EditorStore) {
     }
   }
 
+  /**
+   * On an empty canvas a site becomes a finished preview. On a design that is
+   * under way it only adds the picture, and offers looks on the side.
+   */
+  async function arrive(subject: Subject) {
+    if (get().design.layers.length === 0) return applyLook(subject)
+    // Both changes belong to one undo step.
+    get().beginGesture()
+    await placeImage(subject.asset, subject.ratio, subject.site, undefined, {
+      frame: 'glass',
+    })
+    get().update((design) => ({ ...design, subject }))
+    get().endGesture()
+  }
+
+  /** Swaps new pictures of the same site in wherever the old ones are used. */
+  async function exchange(fresh: Subject, relayout: boolean) {
+    const { design, update } = get()
+    const before = design.subject
+    const usesCard = Boolean(before) && before?.card?.asset === before?.asset
+    const subject = {
+      ...fresh,
+      ...(usesCard && !fresh.source?.area && fresh.card),
+      ...readWords(design),
+      look: before?.look ?? '',
+    }
+    if (subject.look && relayout) return applyLook(subject, subject.look)
+    const swaps = new Map([
+      [before?.page?.asset, fresh.page],
+      [before?.card?.asset, fresh.card],
+    ])
+    const used = [
+      design.backdrop.asset,
+      ...design.layers.map((layer) => layer.type === 'image' && layer.asset),
+    ].some((asset) => asset && swaps.get(asset))
+    if (!used) return arrive(subject)
+    update((current) => ({
+      ...current,
+      subject,
+      backdrop: {
+        ...current.backdrop,
+        asset:
+          swaps.get(current.backdrop.asset)?.asset ?? current.backdrop.asset,
+      },
+      layers: current.layers.map((layer) => {
+        const next = layer.type === 'image' ? swaps.get(layer.asset) : undefined
+        if (layer.type !== 'image' || !next) return layer
+        const image = { ...layer, ...next }
+        return next.ratio === layer.ratio
+          ? image
+          : { ...image, height: framedHeight(image) }
+      }),
+    }))
+  }
+
   /** Changes a layer. Text is remeasured, so its box always fits. */
   function patch(ids: string[], change: LayerPatch, mergeKey?: string) {
     get().updateLayers(
@@ -160,70 +243,48 @@ function createCommands(store: EditorStore) {
     importFiles,
     patch,
 
-    /**
-     * On an empty canvas a link becomes a finished preview. On a design that
-     * is under way it only adds the picture, and offers looks on the side.
-     */
     addWebsite: (address: string, scheme: Scheme = 'light') =>
-      capture(address, scheme, async (subject) => {
-        if (get().design.layers.length === 0) return applyLook(subject)
-        // Both changes belong to one undo step.
-        get().beginGesture()
-        await placeImage(
-          subject.asset,
-          subject.ratio,
-          subject.site,
-          undefined,
-          { frame: 'glass' },
-        )
-        get().update((design) => ({ ...design, subject }))
-        get().endGesture()
-      }),
+      capture({ address, scheme }, arrive),
 
     /** Takes the picture again and swaps it in everywhere it is used. */
     async retakeWebsite(scheme?: Scheme) {
-      const before = get().design.subject
-      if (!before?.source) return
+      const source = get().design.subject?.source
+      if (!source) return
+      const { url: address, area } = source
       await capture(
-        before.source.url,
-        scheme ?? before.source.scheme,
-        async (fresh) => {
-          const { design, update } = get()
-          const usesCard = before.card?.asset === before.asset
-          const subject = {
-            ...fresh,
-            ...(usesCard && fresh.card),
-            ...readWords(design),
-            look: design.subject?.look ?? '',
-          }
-          // Another theme needs a new layout, not just a new file.
-          if (subject.look && scheme) return applyLook(subject, subject.look)
-          const swaps = new Map([
-            [before.page?.asset, fresh.page],
-            [before.card?.asset, fresh.card],
-          ])
-          update((current) => ({
-            ...current,
-            subject,
-            backdrop: {
-              ...current.backdrop,
-              asset:
-                swaps.get(current.backdrop.asset)?.asset ??
-                current.backdrop.asset,
-            },
-            layers: current.layers.map((layer) => {
-              const next =
-                layer.type === 'image' ? swaps.get(layer.asset) : undefined
-              if (layer.type !== 'image' || !next) return layer
-              const image = { ...layer, ...next }
-              return next.ratio === layer.ratio
-                ? image
-                : { ...image, height: framedHeight(image) }
-            }),
-          }))
-        },
-        true,
+        { address, area, scheme: scheme ?? source.scheme, fresh: true },
+        // Another theme needs a new layout, not just a new file.
+        (subject) => exchange(subject, Boolean(scheme)),
       )
+    },
+
+    /** Opens the whole page, so the person can point at the part they want. */
+    openPage(address: string, scheme: Scheme) {
+      if (parseSite(address)) get().setPicking({ address, scheme })
+      else toast.error(captureErrors.address)
+    },
+
+    /**
+     * Uses one part of an open page. The cut from the page goes in first, and
+     * a photo at twice the size takes its place when it arrives.
+     */
+    async takePart(picture: PagePicture, area: Area) {
+      const site = get().picking
+      if (!site) return
+      get().setPicking(null)
+      const subject = await cutPart(picture, site, area)
+      const same = get().design.subject?.source?.url === subject.source?.url
+      await (same ? exchange(subject, true) : arrive(subject))
+      playSound('success')
+      const id = toast.loading('Getting a sharper picture')
+      await sharpenPart(subject.asset, site, area)
+        .then(() => toast.dismiss(id))
+        .catch(() =>
+          toast('The sharper picture did not arrive', {
+            id,
+            description: 'Yours still works. Retake it any time.',
+          }),
+        )
     },
 
     /** Builds the looks from the site itself or from what it shares today. */
@@ -282,6 +343,44 @@ function createCommands(store: EditorStore) {
       }
     },
 
+    /**
+     * New colors, a new layout, or everything at once, in whatever the
+     * backdrop is made of. Plain ones turn into a gradient.
+     */
+    mixBackdrop(what: 'colors' | 'layout' | 'all') {
+      const { design, updateBackdrop } = get()
+      const { kind, gradient, effect } = design.backdrop
+      const { harmony, mood } = useTaste.getState()
+      const seed = Math.round(Math.random() * 200) / 10
+      const recolored = () => shuffleColors(gradient, harmony, mood)
+      playSound('toggle')
+      if (kind === 'craft') {
+        const craft = craftIds[Math.floor(Math.random() * craftIds.length)]
+        updateBackdrop({
+          ...(what !== 'colors' && { seed }),
+          ...(what !== 'layout' && { gradient: recolored() }),
+          ...(what === 'all' && { craft }),
+        })
+      } else if (kind === 'scene') {
+        const next = randomScene()
+        const { ink, paper } = next
+        updateBackdrop({
+          ...(what !== 'colors' && { seed }),
+          ...(what !== 'layout' && { effect: { ...effect, ink, paper } }),
+          ...(what === 'all' && { scene: next.scene }),
+        })
+      } else if (kind === 'gradient' && what !== 'all') {
+        updateBackdrop({
+          gradient: what === 'colors' ? recolored() : shuffleLayout(gradient),
+        })
+      } else {
+        updateBackdrop({
+          kind: 'gradient',
+          gradient: surprise(gradient, harmony, mood),
+        })
+      }
+    },
+
     async setBackdropImage(file: File) {
       try {
         const { id } = await importImage(file)
@@ -300,18 +399,134 @@ function createCommands(store: EditorStore) {
       patch([id], change)
     },
 
+    /** Sets the whole design in two faces: one for the largest words. */
+    async setPair({ title, body, weight }: FontPair) {
+      const texts = get().design.layers.filter((l) => l.type === 'text')
+      if (!texts.length) return
+      const largest = Math.max(...texts.map((layer) => layer.size))
+      const changes = new Map(
+        texts.map((layer) => {
+          const leads = layer.size > largest * 0.6
+          const font = leads ? title : body
+          const change: Pick<TextLayer, 'font' | 'weight' | 'tracking'> = {
+            font,
+            weight: nearestWeight(font, leads ? weight : layer.weight),
+            tracking: leads ? fontList[font].tracking : -0.015,
+          }
+          return [layer.id, change]
+        }),
+      )
+      await Promise.all(
+        texts.map((layer) => loadFont({ ...layer, ...changes.get(layer.id) })),
+      )
+      get().updateLayers([...changes.keys()], (layer) =>
+        layer.type === 'text' ? refitText(layer, changes.get(layer.id)) : layer,
+      )
+      playSound('select')
+    },
+
     addText(text = 'Add a headline') {
       const { design, addLayers, edit } = get()
       const layer = refitText(
         createText({
           text,
           size: Math.round(design.width * 0.06),
-          color: backdropInk(design.backdrop),
+          color: centerInk(design),
         }),
       )
       addLayers([{ ...layer, ...center() }])
       playSound('add')
       if (text === 'Add a headline') edit(layer.id)
+    },
+
+    /** Moves the selection, as one piece, to one of nine spots. */
+    place(spot: Spot, runsOff: boolean) {
+      const { design, updateLayers, update, beginGesture, endGesture } = get()
+      const layers = selected().filter((layer) => !layer.locked)
+      if (!layers.length) return
+      const box = boundsToBox(unionBounds(layers))
+      const to = spotCenter(spot, box, design, runsOff)
+      // Words may leave a white picture for a dark backdrop on the way.
+      beginGesture()
+      updateLayers(
+        layers.map((layer) => layer.id),
+        (layer) => ({
+          ...layer,
+          x: layer.x + to.x - box.x,
+          y: layer.y + to.y - box.y,
+        }),
+      )
+      update(keepReadable)
+      endGesture()
+      playSound('snap')
+    },
+
+    /** Scales the selection to a width. It stays at the spot it was put on. */
+    resize(width: number) {
+      const { design } = get()
+      const layers = selected().filter((layer) => !layer.locked)
+      if (!layers.length) return
+      const bounds = unionBounds(layers)
+      const box = boundsToBox(bounds)
+      const scale = width / box.width
+      const at = spotOf(bounds, design)
+      const size = { width, height: box.height * scale }
+      const to = at ? spotCenter(at.spot, size, design, at.runsOff) : box
+      const next = new Map(
+        layers.map((layer) => {
+          const scaled = scaleLayer(layer, box, scale)
+          const moved = {
+            ...scaled,
+            x: scaled.x + to.x - box.x,
+            y: scaled.y + to.y - box.y,
+          }
+          return [layer.id, moved]
+        }),
+      )
+      get().updateLayers(
+        [...next.keys()],
+        (layer) => next.get(layer.id) ?? layer,
+        'resize',
+      )
+    },
+
+    /** Puts changed copies of layers back in their places. */
+    recolor(layers: Layer[], mergeKey: string) {
+      const next = new Map(layers.map((layer) => [layer.id, layer]))
+      get().updateLayers(
+        [...next.keys()],
+        (layer) => next.get(layer.id) ?? layer,
+        mergeKey,
+      )
+    },
+
+    /** Adds a ready-made component in the design's own colors. */
+    async addPart(part: Part) {
+      const { design, addLayers } = get()
+      addLayers(await placePart(part, design))
+      playSound('add')
+    },
+
+    /** Ties the selection together, so it moves and scales as one piece. */
+    group() {
+      const { design, selection, update } = get()
+      if (selection.length < 2) return
+      const group = { id: createId('group'), name: 'Group' }
+      update((current) => ({
+        ...current,
+        layers: groupLayers(design.layers, selection, group),
+      }))
+      playSound('snap')
+    },
+
+    ungroup() {
+      const { selection, update } = get()
+      if (!selected().some((layer) => layer.group)) return
+      update((current) => ({
+        ...current,
+        layers: ungroupLayers(current.layers, selection),
+      }))
+      playSound('toggle')
     },
 
     addMark(mark: MarkId, name: string) {
@@ -323,7 +538,7 @@ function createCommands(store: EditorStore) {
           name,
           width: size,
           height: size,
-          color: backdropInk(design.backdrop),
+          color: centerInk(design),
           ...center(),
         }),
       ])
@@ -376,7 +591,7 @@ function createCommands(store: EditorStore) {
       }
       const text = data?.getData('text/plain').trim() ?? ''
       if (clipboard.length && (text === marker || !text)) {
-        clipboard = clipboard.map((layer) => ({
+        clipboard = renameGroups(clipboard, createId).map((layer) => ({
           ...layer,
           id: createId(),
           x: layer.x + 24,
@@ -422,12 +637,12 @@ function createCommands(store: EditorStore) {
 
     align(alignment: Alignment) {
       const layers = selected().filter((layer) => !layer.locked)
-      const moves = alignBoxes(layers, alignment, get().design)
-      const next = new Map(layers.map((layer, i) => [layer.id, moves[i]]))
-      get().updateLayers([...next.keys()], (layer) => ({
-        ...layer,
-        ...next.get(layer.id),
-      }))
+      const moved = alignLayers(layers, alignment, get().design)
+      const next = new Map(moved.map((layer) => [layer.id, layer]))
+      get().updateLayers(
+        [...next.keys()],
+        (layer) => next.get(layer.id) ?? layer,
+      )
       playSound('snap')
     },
   }

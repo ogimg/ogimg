@@ -4,7 +4,6 @@ import { isHex } from '../lib/editor/color.ts'
 import {
   addColor,
   gradientSettings,
-  gradientStyles,
   gradientTypes,
   isFinished,
   maxColors,
@@ -14,12 +13,13 @@ import {
   reverseColors,
   shuffleColors,
   shuffleLayout,
+  surprise,
   toggleLock,
   tuned,
   turnTo,
 } from '../lib/editor/gradient.ts'
 import { hexToOklch, oklchToHex } from '../lib/editor/oklab.ts'
-import { gradientPresets, randomGradient } from '../lib/editor/presets.ts'
+import { gradientPresets } from '../lib/editor/presets.ts'
 
 const mesh = {
   type: 'mesh',
@@ -89,11 +89,30 @@ test('presets only use settings and types that exist', () => {
       assert.ok(value >= min && value <= max, `${key} is out of range`)
     }
   }
-  assert.ok(gradientStyles[randomGradient().type])
 })
 
 test('a finish is only on once something moved', () => {
   assert.equal(isFinished(mesh), false)
   assert.equal(isFinished(tuned(mesh, 'ribs', 30)), false)
   assert.equal(isFinished(tuned(mesh, 'glass', 30)), true)
+})
+
+test('a surprise keeps locked colors and stays near the defaults', () => {
+  const start = {
+    ...mesh,
+    stops: ['#ff0000', '#00ff00', '#0000ff', '#ffffff'],
+    locks: [false, false, true, false],
+  }
+  for (let i = 0; i < 60; i++) {
+    const next = surprise(start)
+    assert.ok(gradientTypes.includes(next.type))
+    assert.ok(next.stops.length >= 3 && next.stops.length <= 5)
+    assert.equal(next.stops[2], '#0000ff')
+    assert.ok(next.stops.every(isHex))
+    assert.equal(next.points.length, next.stops.length)
+    for (const [key, value] of Object.entries(next.tune)) {
+      const { min, max } = gradientSettings[key]
+      assert.ok(value >= min && value <= max, key)
+    }
+  }
 })

@@ -31,6 +31,14 @@ export function subscribeAssets(listener: () => void) {
   }
 }
 
+// `decode()` stalls in background tabs, so wait for the load event.
+const opened = (image: HTMLImageElement, source: string) =>
+  new Promise((resolve, reject) => {
+    image.onload = resolve
+    image.onerror = reject
+    image.src = source
+  })
+
 function load(id: string, blob?: Blob): Asset {
   const image = new Image()
   const asset: Asset = {
@@ -44,12 +52,7 @@ function load(id: string, blob?: Blob): Asset {
         ? undefined
         : (blob ?? (await resolveBlob(id)))
       if (!file && !id.startsWith('/')) throw new Error('Missing image data.')
-      // `decode()` stalls in background tabs, so wait for the load event.
-      await new Promise((resolve, reject) => {
-        image.onload = resolve
-        image.onerror = reject
-        image.src = file ? URL.createObjectURL(file) : id
-      })
+      await opened(image, file ? URL.createObjectURL(file) : id)
       asset.status = 'ready'
     } catch {
       asset.status = 'error'
@@ -80,4 +83,15 @@ export async function registerAsset(id: string, blob: Blob) {
   const image = getAsset(id)
   if (!image) throw new Error('This image could not be opened.')
   return image.naturalWidth / image.naturalHeight
+}
+
+/**
+ * Puts a better file behind an id that is already in use. Every design and
+ * every undo step that points at it improves with it.
+ */
+export async function replaceAsset(id: string, blob: Blob) {
+  const image = new Image()
+  await opened(image, URL.createObjectURL(blob))
+  assets.set(id, { image, status: 'ready', promise: Promise.resolve() })
+  notify()
 }

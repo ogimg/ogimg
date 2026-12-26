@@ -1,4 +1,9 @@
-import type { BrowserContext, HTTPResponse, Page } from 'puppeteer-core'
+import type {
+  BrowserContext,
+  HTTPResponse,
+  Page,
+  ScreenshotClip,
+} from 'puppeteer-core'
 import { withBrowser } from './browser'
 import {
   assertPublic,
@@ -10,13 +15,27 @@ import {
   distractions,
   findCards,
   readPage,
+  readSections,
   settlePage,
   showCard,
   tidyPage,
+  walkPage,
 } from './page'
-import { type Capture, CaptureError, type Scheme } from './types'
+import {
+  type Area,
+  type AreaPicture,
+  type Capture,
+  CaptureError,
+  type PagePicture,
+  pageLimits,
+  type Scheme,
+} from './types'
 
-const viewport = { width: 1440, height: 810, deviceScaleFactor: 2 }
+const viewport = {
+  width: pageLimits.width,
+  height: 810,
+  deviceScaleFactor: 2,
+}
 
 const wait = (time: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, time))
@@ -53,15 +72,12 @@ async function preparePage(page: Page, scheme: Scheme, allowed: HostGuard) {
   page.on('dialog', (dialog) => void dialog.dismiss().catch(() => {}))
 }
 
-const photograph = async (
-  page: Page,
-  clip?: { width: number; height: number },
-) => {
+const photograph = async (page: Page, clip?: ScreenshotClip, quality = 90) => {
   const picture = await page.screenshot({
     type: 'webp',
-    quality: 90,
+    quality,
     encoding: 'base64',
-    ...(clip && { clip: { x: 0, y: 0, ...clip } }),
+    ...(clip && { clip }),
   })
   return `data:image/webp;base64,${picture}`
 }
@@ -79,7 +95,7 @@ async function captureCard(
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 })
   await guardRequests(page, allowed)
   const height = await page.evaluate(showCard, addresses)
-  return height ? photograph(page, { width: 1200, height }) : ''
+  return height ? photograph(page, { x: 0, y: 0, width: 1200, height }) : ''
 }
 
 function checkResponse(response: HTTPResponse | null, title: string) {
@@ -94,8 +110,20 @@ function checkResponse(response: HTTPResponse | null, title: string) {
   if (status >= 500) throw new CaptureError('unreachable')
 }
 
-/** Opens a page and brings back its hero, its words and its colors. */
-export async function captureSite(url: URL, scheme: Scheme): Promise<Capture> {
+type Visit = {
+  page: Page
+  context: BrowserContext
+  allowed: HostGuard
+  /** Waits until the page looks finished and hides what floats over it. */
+  settle: () => Promise<void>
+}
+
+/** Opens a page in its own private window and always closes it again. */
+async function visit<T>(
+  url: URL,
+  scheme: Scheme,
+  use: (visit: Visit) => Promise<T>,
+): Promise<T> {
   const allowed = createHostGuard()
   if (!(await allowed(url))) throw new CaptureError('private')
 
@@ -113,28 +141,85 @@ export async function captureSite(url: URL, scheme: Scheme): Promise<Capture> {
           )
         })
       checkResponse(response, await page.title())
-      // The current share image loads while the page is still settling.
-      const card = page
-        .evaluate(findCards)
-        .then((addresses) => captureCard(context, addresses, allowed))
-        .catch(() => '')
-      await Promise.race([
-        page.waitForNetworkIdle({ idleTime: 500, concurrency: 2 }),
-        wait(7000),
-      ]).catch(() => {})
-      await page.evaluate(settlePage)
-      await wait(700)
-      await page.evaluate(tidyPage)
-      const { icons, ...details } = await page.evaluate(readPage)
-      const image = await photograph(page)
-      let icon = ''
-      for (const address of icons) {
-        icon = await fetchIcon(address, allowed).catch(() => '')
-        if (icon) break
+      async function settle() {
+        await Promise.race([
+          page.waitForNetworkIdle({ idleTime: 500, concurrency: 2 }),
+          wait(7000),
+        ]).catch(() => {})
+        await page.evaluate(settlePage)
+        await wait(700)
+        await page.evaluate(tidyPage)
       }
-      return { ...details, url: page.url(), image, icon, card: await card }
+      return await use({ page, context, allowed, settle })
     } finally {
       await context.close().catch(() => {})
     }
   })
 }
+
+/** Reads a page and photographs it. `take` decides how much of it. */
+const capturePicture = <T extends { image: string }>(
+  url: URL,
+  scheme: Scheme,
+  take: (page: Page) => Promise<T>,
+): Promise<Omit<Capture, 'image'> & T> =>
+  visit(url, scheme, async ({ page, context, allowed, settle }) => {
+    // The current share image loads while the page is still settling.
+    const card = page
+      .evaluate(findCards)
+      .then((addresses) => captureCard(context, addresses, allowed))
+      .catch(() => '')
+    await settle()
+    const { icons, ...details } = await page.evaluate(readPage)
+    // A tab behind another one stops drawing, so its entrances never run.
+    const shared = await card
+    await page.bringToFront()
+    const picture = await take(page)
+    let icon = ''
+    for (const address of icons) {
+      icon = await fetchIcon(address, allowed).catch(() => '')
+      if (icon) break
+    }
+    return { ...details, ...picture, url: page.url(), icon, card: shared }
+  })
+
+/** Brings back the top of a page, its words and its colors. */
+export const captureSite = (url: URL, scheme: Scheme): Promise<Capture> =>
+  capturePicture(url, scheme, async (page) => ({
+    image: await photograph(page),
+  }))
+
+/** Responses above this are refused by some hosts, so tall pages compress. */
+const heaviest = 3_600_000
+
+/** Photographs a page from top to bottom and names the parts it is made of. */
+export const capturePage = (url: URL, scheme: Scheme): Promise<PagePicture> =>
+  capturePicture(url, scheme, async (page) => {
+    // Pictures and entrances further down only start once they are seen.
+    await page.evaluate(walkPage, pageLimits.height)
+    await page.evaluate(settlePage, pageLimits.height)
+    // Browsers cannot paint a tall page at double size in one piece.
+    await page.setViewport({ ...viewport, deviceScaleFactor: 1 })
+    const { width } = viewport
+    const { height, sections } = await page.evaluate(
+      readSections,
+      pageLimits.height,
+    )
+    const clip = { x: 0, y: 0, width, height }
+    let image = await photograph(page, clip, 72)
+    if (image.length > heaviest) image = await photograph(page, clip, 40)
+    return { image, width, height, sections }
+  })
+
+/** Photographs one part of a page in full detail. */
+export const captureArea = (
+  url: URL,
+  scheme: Scheme,
+  area: Area,
+): Promise<AreaPicture> =>
+  visit(url, scheme, async ({ page, settle }) => {
+    await settle()
+    await page.evaluate(walkPage, area.y + area.height)
+    await page.evaluate(settlePage, area.y + area.height)
+    return { image: await photograph(page, area, 88) }
+  })

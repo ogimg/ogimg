@@ -91,23 +91,29 @@ export function Overlay({
   editing,
 }: {
   selected: Layer[]
-  hovered: Layer | null
+  /** The layer or the whole group under the pointer. */
+  hovered: Box | null
   feedback: Feedback
   place: Place
   editing: boolean
 }) {
-  const group = selected.length > 1
+  const several = selected.length > 1
+  // Lines around every piece of a component would hide the component.
+  const single = selected[0]?.group?.id
+  const isGroup =
+    several && single && selected.every((layer) => layer.group?.id === single)
   return (
     <>
-      {hovered && !selected.includes(hovered) && (
+      {hovered && (
         <div
           className="pointer-events-none absolute border-[1.5px] border-ink/70"
           style={place(hovered)}
         />
       )}
       {!editing &&
+        !isGroup &&
         selected.map((layer) =>
-          group ? (
+          several ? (
             <div
               key={layer.id}
               className="pointer-events-none absolute border border-ink/60"
@@ -123,7 +129,7 @@ export function Overlay({
             />
           ),
         )}
-      {group && (
+      {several && (
         <Frame
           box={boundsToBox(unionBounds(selected))}
           handles={[

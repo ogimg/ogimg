@@ -7,19 +7,25 @@ import {
   AlignEndVertical,
   AlignStartHorizontal,
   AlignStartVertical,
+  Blocks,
   Copy,
+  Group,
   type LucideIcon,
   Trash2,
+  Ungroup,
   X,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import type { Alignment } from '@/lib/editor/geometry'
+import { wholeGroup } from '@/lib/editor/groups'
 import type { Layer } from '@/lib/editor/types'
 import { useEditor, useSelectedLayer } from '../context'
 import { layerIcon, layerTitle } from '../panels/layers-panel'
 import { useCommands } from '../use-commands'
 import { BackdropCards } from './backdrop'
+import { ColorsCard, ContentCard } from './group-cards'
 import {
   DrawCards,
   ImageCards,
@@ -30,6 +36,7 @@ import {
   StepCards,
   TextCards,
 } from './layer-cards'
+import { PositionCard } from './position-card'
 
 const alignments: { value: Alignment; label: string; icon: LucideIcon }[] = [
   { value: 'left', label: 'Align left', icon: AlignStartVertical },
@@ -133,33 +140,76 @@ function LayerCards({ layer }: { layer: Layer }) {
 }
 
 /** The selected layers: what they are, and what to do with them. */
-const Selected = ({ title, icon }: { title: string; icon?: LucideIcon }) => (
+const Selected = ({
+  title,
+  icon,
+  children,
+}: {
+  title: string
+  icon?: LucideIcon
+  children?: ReactNode
+}) => (
   <section className="rounded-[24px] bg-panel px-3 pb-3 shadow-panel">
     <SelectionHeader title={title} icon={icon} />
     <AlignRow />
+    {children}
   </section>
 )
 
 /** Settings for the selection, or for the canvas when nothing is selected. */
 export function Inspector() {
   const layer = useSelectedLayer()
-  const count = useEditor((state) => state.selection.length)
+  const commands = useCommands()
+  const layers = useEditor((state) => state.design.layers)
+  const selection = useEditor((state) => state.selection)
+  const count = selection.length
+  const group = count > 1 ? wholeGroup(layers, selection) : null
 
   if (layer)
     return (
       <div key={layer.id} className="grid gap-2.5">
         <Selected title={layerTitle(layer)} icon={layerIcon(layer)} />
         <LayerCards layer={layer} />
+        <PositionCard layers={[layer]} />
         <PlacementCard layer={layer} />
+      </div>
+    )
+
+  if (group)
+    return (
+      <div key={group.id} className="grid gap-2.5">
+        <Selected title={group.name} icon={Blocks}>
+          <Button
+            variant="tile"
+            onClick={commands.ungroup}
+            className="mt-2 h-11 w-full rounded-[14px] text-[13px]"
+          >
+            <Ungroup /> Ungroup
+          </Button>
+        </Selected>
+        <ContentCard layers={group.members} />
+        <ColorsCard layers={group.members} />
+        <PositionCard layers={group.members} />
+        <p className="px-4 text-[13px] text-muted-foreground">
+          Double-click a piece on the canvas to change it alone.
+        </p>
       </div>
     )
 
   if (count > 1)
     return (
       <div className="grid gap-2.5">
-        <Selected title={`${count} layers`} />
+        <Selected title={`${count} layers`}>
+          <Button
+            variant="tile"
+            onClick={commands.group}
+            className="mt-2 h-11 w-full rounded-[14px] text-[13px]"
+          >
+            <Group /> Group
+          </Button>
+        </Selected>
         <p className="px-4 text-[13px] text-muted-foreground">
-          Drag to move them together, or pull a corner to scale the group.
+          Drag to move them together, or pull a corner to scale them.
         </p>
       </div>
     )

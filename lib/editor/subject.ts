@@ -1,13 +1,16 @@
 import { parseSite, siteName } from '../capture/address'
 import {
+  type Area,
+  type AreaPicture,
   type Capture,
   type CaptureErrorCode,
   captureErrors,
+  type PagePicture,
   type Scheme,
 } from '../capture/types'
 import { createId } from './create'
 import type { Design, FontId, Picture, Subject, TextLayer } from './types'
-import { importImage } from './upload'
+import { importImage, refreshImage, toWebp } from './upload'
 
 /** Stands in for a headline until the person writes one. */
 export const placeholderTitle = 'Say it in one line'
@@ -15,8 +18,23 @@ export const placeholderTitle = 'Say it in one line'
 /** Families ogimg ships, matched against the page's own font name. */
 const families: [RegExp, FontId][] = [
   [/jetbrains/i, 'jetbrains'],
+  [/space.?mono/i, 'space-mono'],
+  [/plex.?mono/i, 'plex-mono'],
   [/mono|courier|menlo|consolas/i, 'mono'],
   [/space.?grotesk/i, 'grotesk'],
+  [/manrope/i, 'manrope'],
+  [/figtree/i, 'figtree'],
+  [/dm.?sans/i, 'dm-sans'],
+  [/\bsora\b/i, 'sora'],
+  [/jakarta/i, 'jakarta'],
+  [/instrument.?sans/i, 'instrument-sans'],
+  [/schibsted/i, 'schibsted'],
+  [/\bsyne\b/i, 'syne'],
+  [/fraunces/i, 'fraunces'],
+  [/\blora\b/i, 'lora'],
+  [/eb.?garamond/i, 'garamond'],
+  [/gloock/i, 'gloock'],
+  [/\banton\b/i, 'anton'],
   [/bricolage/i, 'bricolage'],
   [/outfit/i, 'outfit'],
   [/unbounded/i, 'unbounded'],
@@ -73,46 +91,55 @@ export function shorten(text: string, limit = 110) {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:–—-]$/, '')}…`
 }
 
+const toBlob = async (dataUrl: string) => (await fetch(dataUrl)).blob()
+
 async function store(dataUrl: string): Promise<Picture> {
-  const { id, ratio } = await importImage(await (await fetch(dataUrl)).blob())
+  const { id, ratio } = await importImage(await toBlob(dataUrl))
   return { asset: id, ratio }
 }
 
-/** Opens a site on the server and brings back everything a look needs. */
-export async function readSite(
-  address: string,
-  scheme: Scheme,
-  signal: AbortSignal,
-  /** Skips the copy a cache may still hold. */
-  fresh = false,
-): Promise<Subject> {
+type Site = { address: string; scheme: Scheme; signal?: AbortSignal }
+
+/** Asks the server to open a site. `extra` says how much of it is wanted. */
+async function ask<T>(
+  { address, scheme, signal }: Site,
+  extra: Record<string, string> = {},
+): Promise<T> {
   const url = parseSite(address)
   if (!url) throw new Error(captureErrors.address)
-  const query = new URLSearchParams({ url: url.href, scheme })
-  if (fresh) query.set('at', createId('at'))
+  const query = new URLSearchParams({ url: url.href, scheme, ...extra })
   const response = await fetch(`/api/capture?${query}`, { signal }).catch(
     (error: Error) => {
       if (error.name === 'AbortError') throw error
       throw new Error('You seem to be offline. Reconnect and try again.')
     },
   )
-  if (!response.ok) {
-    const { code } = await response
-      .json()
-      .catch((): { code?: CaptureErrorCode } => ({}))
-    throw new Error(
-      captureErrors[code as CaptureErrorCode] ?? captureErrors.slow,
-    )
-  }
-  const capture: Capture = await response.json()
+  if (response.ok) return response.json()
+  const { code } = await response
+    .json()
+    .catch((): { code?: CaptureErrorCode } => ({}))
+  throw new Error(captureErrors[code as CaptureErrorCode] ?? captureErrors.slow)
+}
+
+/** Photographs the whole page, so a person can point at any part of it. */
+export const readPage = (site: Site) => ask<PagePicture>(site, { view: 'page' })
+
+const askArea = (site: Site, { x, y, width, height }: Area) =>
+  ask<AreaPicture>(site, { area: [x, y, width, height].join() })
+
+/** Everything a look needs, from what the server read and one picture. */
+async function describe(
+  capture: Capture,
+  page: Picture,
+  source: NonNullable<Subject['source']>,
+): Promise<Subject> {
   const optional = (dataUrl: string) =>
     dataUrl ? store(dataUrl).catch(() => null) : null
-  const [page, icon, card] = await Promise.all([
-    store(capture.image),
+  const [icon, card] = await Promise.all([
     optional(capture.icon),
     optional(capture.card),
   ])
-  signal.throwIfAborted()
+  const dark = source.scheme === 'dark'
   return {
     ...page,
     page,
@@ -122,12 +149,67 @@ export async function readSite(
     site: siteName(capture.url),
     icon: icon?.asset ?? '',
     font: matchFont(capture.font),
-    paper: capture.paper || (scheme === 'dark' ? '#0b0b0d' : '#ffffff'),
-    ink: capture.ink || (scheme === 'dark' ? '#ffffff' : '#0b0b0d'),
+    paper: capture.paper || (dark ? '#0b0b0d' : '#ffffff'),
+    ink: capture.ink || (dark ? '#ffffff' : '#0b0b0d'),
     accent: capture.accent,
     look: '',
-    source: { url: url.href, scheme },
+    source,
   }
+}
+
+/** Opens a site and brings back everything a look needs. */
+export async function readSite(
+  site: Site & {
+    /** The part to photograph. Without it, the top of the page. */
+    area?: Area
+    /** Skips the copy a cache may still hold. */
+    fresh?: boolean
+  },
+): Promise<Subject> {
+  const { scheme, area, signal, fresh } = site
+  const [capture, part] = await Promise.all([
+    ask<Capture>(site, fresh ? { at: createId('at') } : {}),
+    area && askArea(site, area),
+  ])
+  const page = await store((part ?? capture).image)
+  signal?.throwIfAborted()
+  return describe(capture, page, { url: addressOf(site), scheme, area })
+}
+
+const addressOf = ({ address }: Site) => parseSite(address)?.href ?? address
+
+/** Cuts a part out of the page picture, so it can be used at once. */
+export async function cutPart(
+  picture: PagePicture,
+  site: Site,
+  area: Area,
+): Promise<Subject> {
+  const image = new Image()
+  await new Promise((resolve, reject) => {
+    image.onload = resolve
+    image.onerror = reject
+    image.src = picture.image
+  })
+  const { x, y, width, height } = area
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  canvas
+    .getContext('2d')
+    ?.drawImage(image, x, y, width, height, 0, 0, width, height)
+  const { id, ratio } = await importImage(await toWebp(canvas))
+  const { scheme } = site
+  return describe(
+    picture,
+    { asset: id, ratio },
+    { url: addressOf(site), scheme, area },
+  )
+}
+
+/** Swaps the first cut for a photo of the same part at twice the size. */
+export async function sharpenPart(asset: string, site: Site, area: Area) {
+  const { image } = await askArea(site, area)
+  await refreshImage(asset, await toBlob(image))
 }
 
 /** An uploaded picture. Its words are left for the person to write. */

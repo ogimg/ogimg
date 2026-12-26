@@ -46,8 +46,10 @@ function measure(ctx: Context, layer: TextLayer, text: string) {
 }
 
 function breakLines(ctx: Context, layer: TextLayer, limit: number) {
+  const paragraphs = layer.text.split('\n')
+  if (limit === Infinity) return paragraphs
   const lines: string[] = []
-  for (const paragraph of layer.text.split('\n')) {
+  for (const paragraph of paragraphs) {
     let line = ''
     for (const word of paragraph.split(' ')) {
       const next = line ? `${line} ${word}` : word
