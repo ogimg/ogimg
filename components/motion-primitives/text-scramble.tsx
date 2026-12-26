@@ -1,6 +1,6 @@
 'use client'
 import { type MotionProps, motion } from 'motion/react'
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, useEffect, useEffectEvent, useState } from 'react'
 
 export type TextScrambleProps = {
   children: string
@@ -34,7 +34,7 @@ export function TextScramble({
   const [isAnimating, setIsAnimating] = useState(false)
   const text = children
 
-  const scramble = async () => {
+  const scramble = useEffectEvent(() => {
     if (isAnimating) return
     setIsAnimating(true)
 
@@ -69,7 +69,7 @@ export function TextScramble({
         onScrambleComplete?.()
       }
     }, speed * 1000)
-  }
+  })
 
   useEffect(() => {
     if (!trigger) return

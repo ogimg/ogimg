@@ -1,0 +1,37 @@
+landing:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/page.tsx
+          - components/pages/landing.tsx
+          - components/landing/**
+
+editor:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/editor/**
+          - components/editor/**
+
+branding:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/metadata.ts
+          - constants/site.ts
+          - public/logo.svg
+          - public/favicon.png
+          - public/og-image.png
+          - public/site.webmanifest
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/workflows/**
+          - .github/labeler.yml
+          - biome.json
+          - package.json
+          - package-lock.json
+          - tsconfig.json
+
+release:
+  - all:
+      - base-branch: "^main$"
+      - head-branch: "^staging$"

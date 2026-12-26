@@ -34,11 +34,13 @@ Then open `http://localhost:3000`.
 
 ## Quality checks
 
-This repo uses **Biome** for linting/formatting.
+CI runs Biome, TypeScript, and the Next.js production build. Before opening a
+pull request, run the same checks locally.
 
 ```bash
-# lint
 npm run lint
+npm run typecheck
+npm run build
 
 # lint + auto-fix
 npm run lint:fix
@@ -47,10 +49,12 @@ npm run lint:fix
 npm run format
 ```
 
-Please run `npm run lint` (and fix issues) before opening a PR.
-
 ## Submitting a pull request
 
+- Open feature and fix PRs against `staging`.
+- Pick one type label from `feature`, `fix`, `refactor`, `docs`, or `chore`.
+- GitHub applies the `landing`, `editor`, `branding`, and `ci` labels based on
+  changed files.
 - Keep PRs focused and reasonably sized
 - Describe the problem and the approach
 - Include screenshots/screen recordings for UI changes when possible
@@ -58,9 +62,18 @@ Please run `npm run lint` (and fix issues) before opening a PR.
 
 ### Suggested PR checklist
 
-- [ ] I ran `npm run lint` and fixed issues
+- [ ] Lint, typecheck, and build pass
 - [ ] I verified the change locally with `npm run dev`
 - [ ] I updated docs/README if behavior changed
+
+## Promoting staging to main
+
+When staging is ready to release, open a
+[promotion PR](https://github.com/ogimg/ogimg/compare/main...staging?expand=1).
+The PR Labeler gives new promotion PRs the title **Release: Staging → Production**
+and applies the `release` label. CI checks that the PR comes from this
+repository's `staging` branch. Once all required checks pass, use **Create a merge
+commit** so Git retains the shared history for the next promotion.
 
 ## Reporting bugs
 

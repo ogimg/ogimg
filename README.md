@@ -144,7 +144,6 @@ For questions, issues, or suggestions:
 - Check existing issues before creating new ones
 - Provide detailed information for bug reports
 
-
 ## Built By
 
 - Twitter(X): [@meghtrix](https://x.com/meghtrix)
@@ -162,6 +161,5 @@ If you like this project, consider giving it a ⭐️ on GitHub and sharing it w
    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ogimg/ogimg&type=date&legend=top-left" />
  </picture>
 </a>
-
 
 > _**Happy coding!**_
