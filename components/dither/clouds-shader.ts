@@ -1,3 +1,6 @@
+/** How many presses can be on their way through the print at once. */
+export const rippleCount = 4
+
 export const vertexShader = `
 attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`
@@ -20,7 +23,7 @@ uniform float u_reveal;
 uniform float u_dark;
 uniform vec3 u_ink;
 uniform vec2 u_light;
-uniform vec3 u_ripple;
+uniform vec3 u_ripples[${rippleCount}];
 uniform float u_fade;
 
 float hash(vec2 p) {
@@ -100,21 +103,28 @@ void main() {
   vec2 p = vec2(cell.x - u_size.x * 0.5, cell.y - u_size.y + u_hero * 0.5) / u_hero;
   float floorY = 0.5 - u_size.y / u_hero;
 
-  // A press sends a soft wave through the print.
-  float age = u_ripple.z;
-  vec2 from = p - u_ripple.xy;
-  float ring = (length(from) - age * 0.7) * 10.0;
-  float wave = age < 4.0 ? exp(-ring * ring - age * 2.0) : 0.0;
+  // A press sends a ring through the print, with a fainter one behind it.
+  float wave = 0.0;
+  vec2 push = vec2(0.0);
+  for (int i = 0; i < ${rippleCount}; i++) {
+    float age = u_ripples[i].z;
+    if (age > 3.0) continue;
+    vec2 from = p - u_ripples[i].xy;
+    float front = length(from) - 0.03 - age * 0.52;
+    float ring = exp(-front * front * 420.0);
+    ring += 0.45 * exp(-(front + 0.1) * (front + 0.1) * 600.0) * smoothstep(0.1, 0.3, age);
+    ring *= smoothstep(0.0, 0.08, age) * exp(-age * 1.7);
+    wave += ring;
+    push += normalize(from + 1e-4) * ring;
+  }
 
   // The banks roll up from below when the page opens.
-  vec2 q = p + normalize(from + 1e-4) * wave * 0.04;
+  vec2 q = p + push * 0.04;
   q.y += (1.0 - u_reveal) * 0.42;
   float tone = q.y > 0.3 ? 0.0 : clouds(q);
   tone *= u_dark > 0.5 ? 1.0 : 0.88;
   tone *= u_reveal;
-  // A wave darkens the clouds it crosses. Where the sky is clear it leaves no
-  // mark, so a click there never prints dots out of nowhere.
-  tone += wave * 0.24 * smoothstep(0.02, 0.14, tone);
+  tone += wave * 0.5;
 
   // Below the headline the print thins out, and the last dots turn pale, so
   // the sky ends in the paper and not on a line.

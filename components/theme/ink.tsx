@@ -29,7 +29,9 @@ export function InkProvider({ children }: { children: ReactNode }) {
   useEffect(() => setMounted(true), [])
   const tone = mounted && resolvedTheme === 'dark' ? ink.dark : ink.light
   const value = useMemo(() => ({ ink, tone, setInk }), [ink, tone])
-  const style = mounted ? ({ '--ink': tone } as CSSProperties) : undefined
+  const style = mounted
+    ? ({ '--ink': tone, '--primary': ink.button } as CSSProperties)
+    : undefined
   return (
     <InkContext value={value}>
       <div style={style}>{children}</div>

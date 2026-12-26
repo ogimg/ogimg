@@ -1,4 +1,4 @@
-import { registerAsset, replaceAsset } from './assets'
+import { getAsset, loadAssets, registerAsset, replaceAsset } from './assets'
 import { createId } from './create'
 import { saveAsset } from './storage'
 
@@ -45,6 +45,22 @@ export const toWebp = (canvas: HTMLCanvasElement) =>
     ),
   )
 
+/** A stored picture as a PNG, the one format every clipboard takes. */
+export async function toPng(asset: string) {
+  await loadAssets([asset])
+  const image = getAsset(asset)
+  if (!image) throw new Error('Missing image data.')
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  canvas.getContext('2d')?.drawImage(image, 0, 0)
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((blob) =>
+      blob ? resolve(blob) : reject(new Error('Empty picture.')),
+    ),
+  )
+}
+
 /** Adds an image to the design's files and stores a local copy. */
 export async function importImage(file: Blob) {
   if (!file.type.startsWith('image/'))
@@ -61,6 +77,14 @@ export async function importImage(file: Blob) {
   } catch {
     throw new Error('That image could not be opened. Try a PNG or JPEG copy.')
   }
+}
+
+/** Adds a picture that is fine as it is, so its file stays the original. */
+export async function keepImage(file: Blob) {
+  const id = createId('asset')
+  const ratio = await registerAsset(id, file)
+  await saveAsset(id, file).catch(() => {})
+  return { id, ratio }
 }
 
 /** Replaces the file behind an id, for example with a sharper copy. */

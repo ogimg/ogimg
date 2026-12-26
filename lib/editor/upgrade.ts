@@ -41,6 +41,12 @@ function upgradeBackdrop(stored: StoredBackdrop): Backdrop {
   }
 }
 
+export const upgradeSubject = (subject: Subject): Subject => ({
+  ...subject,
+  page: subject.page ?? pictureOf(subject),
+  card: subject.card ?? null,
+})
+
 /** Brings a design saved by an earlier version up to date. */
 export function upgradeDesign(design: Design): Design {
   const { subject } = design
@@ -50,13 +56,7 @@ export function upgradeDesign(design: Design): Design {
     layers: design.layers.map((layer) =>
       layer.type === 'image' ? upgradeImage(layer) : layer,
     ),
-    ...(subject && {
-      subject: {
-        ...subject,
-        page: subject.page ?? pictureOf(subject),
-        card: subject.card ?? null,
-      },
-    }),
+    ...(subject && { subject: upgradeSubject(subject) }),
   }
 }
 

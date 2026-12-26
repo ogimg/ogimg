@@ -79,13 +79,15 @@ export function assertPublic(address: string | undefined) {
   if (isPrivateAddress(address)) throw new CaptureError('private')
 }
 
-const maxIconBytes = 400_000
-
-/** Downloads a small picture and checks every redirect on the way. */
-export async function fetchIcon(address: string, allowed: HostGuard) {
+/** Downloads a picture as it is and checks every redirect on the way. */
+export async function fetchPicture(
+  address: string,
+  allowed: HostGuard,
+  maxBytes = 400_000,
+) {
   let url = new URL(address)
   if (url.protocol === 'data:')
-    return address.startsWith('data:image/') && address.length < maxIconBytes
+    return address.startsWith('data:image/') && address.length < maxBytes
       ? address
       : ''
   for (let hop = 0; hop < 4; hop++) {
@@ -101,10 +103,9 @@ export async function fetchIcon(address: string, allowed: HostGuard) {
     }
     const type = response.headers.get('content-type')?.split(';')[0] ?? ''
     const size = Number(response.headers.get('content-length') ?? 0)
-    if (!response.ok || !type.startsWith('image/') || size > maxIconBytes)
-      return ''
+    if (!response.ok || !type.startsWith('image/') || size > maxBytes) return ''
     const bytes = Buffer.from(await response.arrayBuffer())
-    if (bytes.length > maxIconBytes) return ''
+    if (bytes.length > maxBytes) return ''
     return `data:${type};base64,${bytes.toString('base64')}`
   }
   return ''

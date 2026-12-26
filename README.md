@@ -8,7 +8,9 @@ Design Open Graph images on a real canvas, right in your browser. Free, open sou
 
 ## What it does
 
-- **Start from a link.** Paste a web address and get finished previews built from the site's hero, headline, icon and colors. Retake it in dark mode with one click, or start from the share image the site uses today.
+- **Start from a link.** Paste a web address and get finished previews built from the site's hero, headline, icon and colors. Retake it in dark mode with one click.
+- **Take the OG image a site already has.** Choose "OG image" for a link and its own image lands on the canvas, whole. Download the original file or copy it into another project. The page itself is photographed too, so you can switch between the two.
+- **Templates from your websites.** Every site you open stays under Templates, with its own image and a set of designs made from its page.
 - **Any part of a page.** Open the whole page, scroll it, and press a section or drag your own frame. The part you pick arrives in full sharpness.
 - **Components.** Thirty-four ready pieces: headlines, handwritten notes, quotes, stats, reviews, buttons, code, prices, posts and more. Each takes on your design's colors, moves as one piece and stays editable down to the last word.
 - **Layers.** Add any number of text, image, shape, arrow, drawing, icon and numbered step layers. Drag, resize and rotate them on the canvas, with snapping and multi-select.
@@ -64,7 +66,7 @@ Open [localhost:3000](http://localhost:3000), or go straight to [the editor](htt
 
 ### Website capture
 
-`/api/capture` opens a page in headless Chrome. It also looks for the page's share image, first in its `og:image` and `twitter:image` tags, then at common addresses such as `/og.png` and `/opengraph-image`. It needs no account or key:
+`/api/capture` opens a page in headless Chrome. It also brings back the page's Open Graph image, found in its `og:image` and `twitter:image` tags or at common addresses such as `/og.png` and `/opengraph-image`. A PNG, JPEG or WebP under 2 MB arrives as the original file. It needs no account or key:
 
 - **On your computer** it uses the Chrome, Edge, Brave or Chromium you already have. If yours lives somewhere unusual, set `CHROME_PATH`. Addresses on `localhost` work too, so you can preview a site before it ships.
 - **On Vercel** it uses the bundled `@sparticuz/chromium`. Private addresses are refused, and each visitor gets 30 captures every five minutes.

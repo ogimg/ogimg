@@ -11,6 +11,8 @@ type LinkFieldProps = {
   onSubmit: (address: string) => void
   /** Names the button. Without it the button is an arrow. */
   action?: ReactNode
+  /** Tells two of them on one page apart. */
+  label?: string
   autoFocus?: boolean
   className?: string
 }
@@ -19,6 +21,7 @@ type LinkFieldProps = {
 export function LinkField({
   onSubmit,
   action,
+  label = 'Website address',
   autoFocus,
   className,
 }: LinkFieldProps) {
@@ -58,7 +61,7 @@ export function LinkField({
           spellCheck={false}
           // biome-ignore lint/a11y/noAutofocus: it opens because the person asked to type a link.
           autoFocus={autoFocus}
-          aria-label="Website address"
+          aria-label={label}
           aria-invalid={invalid}
           aria-describedby={invalid ? hint : undefined}
           placeholder="yoursite.com"

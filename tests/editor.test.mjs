@@ -5,6 +5,7 @@ import {
   createDesign,
   createImage,
   createShape,
+  defaultBackdrop,
   resizeDesign,
 } from '../lib/editor/create.ts'
 import { framedHeight, frameKinds, withFrame } from '../lib/editor/frames.ts'
@@ -125,4 +126,13 @@ test('canvas sizes are unique and have readable names', () => {
   assert.equal(sizeName({ width: 1201, height: 630 }), 'Custom')
   assert.equal(ratioName({ width: 1920, height: 1080 }), '16:9')
   assert.equal(ratioName({ width: 1200, height: 630 }), '1.90:1')
+})
+
+test('resizing takes only the size, whatever else comes along', () => {
+  const look = createDesign({ backdrop: { ...defaultBackdrop, grain: 9 } })
+  const other = createDesign({ width: 1600, height: 900 })
+  const next = resizeDesign(look, other)
+  assert.equal(next.width, 1600)
+  assert.equal(next.backdrop.grain, 9)
+  assert.equal(next.id, look.id)
 })

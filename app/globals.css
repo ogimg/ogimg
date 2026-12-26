@@ -19,7 +19,7 @@
   --muted-foreground: #62626c;
   --faint: #9c9ca6;
   --hairline: #e4e4e9;
-  --primary: #0b0b0d;
+  --primary: #3361f5;
   --primary-foreground: #ffffff;
   --ink: #2440ff;
   --pen: #213a94;
@@ -48,22 +48,11 @@
   --well-shadow:
     inset 0 0 0 1px rgb(11 11 40 / 0.07), inset 0 2px 6px rgb(11 11 40 / 0.08),
     inset 0 20px 56px -24px rgb(11 11 40 / 0.18);
-  --lit-sheen: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.26),
-    rgb(255 255 255 / 0.1) 48%,
-    rgb(255 255 255 / 0.03)
-  );
-  --lit-rim:
-    inset 0 1.5px 0 -0.5px rgb(255 255 255 / 0.42),
-    inset 0 0 0 1px rgb(255 255 255 / 0.13),
-    inset 0 0 14px rgb(255 255 255 / 0.16);
-  --lit-glow:
-    0 0 0 1px rgb(11 11 13 / 0.92), 0 1px 3px rgb(11 11 40 / 0.3),
-    0 6px 20px -5px rgb(11 11 40 / 0.42);
-  --lit-glow-strong:
-    0 0 0 1px rgb(11 11 13 / 0.92), 0 1px 3px rgb(11 11 40 / 0.3),
-    0 0 0 5px rgb(11 11 40 / 0.06), 0 10px 28px -5px rgb(11 11 40 / 0.5);
+  --soft: linear-gradient(to bottom, #ffffff, #f6f6f9);
+  --soft-hover: linear-gradient(to bottom, #ffffff, #ededf2);
+  --soft-edge:
+    0 0 0 1px rgb(11 11 40 / 0.1), inset 0 -1.5px 0 rgb(11 11 40 / 0.055),
+    0 1px 2px rgb(11 11 40 / 0.07), 0 4px 10px -4px rgb(11 11 40 / 0.1);
 }
 
 .dark {
@@ -77,8 +66,7 @@
   --muted-foreground: #a2a2ac;
   --faint: #6c6c76;
   --hairline: #232328;
-  --primary: #f5f5f7;
-  --primary-foreground: #0b0b0d;
+  --primary: #3361f5;
   --ink: #8496ff;
   --pen: #aab6e6;
   --ink-soft: #1d2342;
@@ -104,21 +92,11 @@
   --well-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.055),
     inset 0 3px 10px rgb(0 0 0 / 0.55), inset 0 24px 64px -28px rgb(0 0 0 / 0.9);
-  --lit-sheen: linear-gradient(
-    to bottom,
-    #fff,
-    rgb(255 255 255 / 0) 52%,
-    rgb(11 11 40 / 0.11)
-  );
-  --lit-rim:
-    inset 0 1px 0 #fff, inset 0 -1px 0 rgb(11 11 40 / 0.16),
-    inset 0 -8px 12px -8px rgb(11 11 40 / 0.22);
-  --lit-glow:
-    0 0 0 1px rgb(255 255 255 / 0.34), 0 0 18px -2px rgb(255 255 255 / 0.24),
-    0 0 44px -6px rgb(255 255 255 / 0.2);
-  --lit-glow-strong:
-    0 0 0 1px rgb(255 255 255 / 0.5), 0 0 24px -1px rgb(255 255 255 / 0.36),
-    0 0 64px -6px rgb(255 255 255 / 0.32);
+  --soft: linear-gradient(to bottom, #2c2c32, #212126);
+  --soft-hover: linear-gradient(to bottom, #37373e, #29292f);
+  --soft-edge:
+    0 0 0 1px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 2px 5px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
@@ -294,17 +272,52 @@
 }
 
 /*
- * The surface of a main action. Light falls on its top edge, fills the inside
- * and spills past the outline. It has no hue, so ink keeps its own meaning.
+ * The surface of a main action: the primary color, lit from above, inside a
+ * darker edge. All of it is mixed from one color, so when the page is printed
+ * in another ink its buttons turn over with it.
  */
 @utility lit {
+  --edge: color-mix(in oklab, var(--primary), #000 26%);
+  --shade: color-mix(in oklab, var(--primary), transparent 45%);
   background-color: var(--primary);
-  background-image: var(--lit-sheen);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--primary), #fff 24%),
+    color-mix(in oklab, var(--primary), #fff 5%) 58%,
+    color-mix(in oklab, var(--primary), #000 6%)
+  );
   color: var(--primary-foreground);
-  box-shadow: var(--lit-rim), var(--lit-glow);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    inset 0 2px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 0 2px rgb(255 255 255 / 0.12),
+    0 1px 2px rgb(11 11 40 / 0.16),
+    0 6px 14px -7px var(--shade);
   @media (hover: hover) {
     &:hover {
-      box-shadow: var(--lit-rim), var(--lit-glow-strong);
+      background-image: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--primary), #fff 32%),
+        color-mix(in oklab, var(--primary), #fff 11%) 58%,
+        var(--primary)
+      );
+      box-shadow:
+        inset 0 0 0 1px var(--edge),
+        inset 0 2px 0 rgb(255 255 255 / 0.26),
+        inset 0 0 0 2px rgb(255 255 255 / 0.16),
+        0 1px 2px rgb(11 11 40 / 0.16),
+        0 10px 22px -8px var(--shade);
+    }
+  }
+}
+
+/* Its quiet partner: paper with a soft lower lip. */
+@utility soft {
+  background-image: var(--soft);
+  box-shadow: var(--soft-edge);
+  @media (hover: hover) {
+    &:hover {
+      background-image: var(--soft-hover);
     }
   }
 }

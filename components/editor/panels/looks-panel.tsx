@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageOff, RotateCw, ScanText } from 'lucide-react'
+import { Copy, Download, ImageOff, RotateCw, ScanText } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { Button } from '@/components/ui/button'
@@ -57,7 +57,7 @@ function SourceTile({
   )
 }
 
-/** Where the picture came from, what the site shares today, and retakes. */
+/** Where the picture came from, the image the site has now, and retakes. */
 function SourceCard({ subject }: { subject: Subject }) {
   const commands = useCommands()
   const busy = useEditor((state) => state.capturing !== null)
@@ -99,18 +99,40 @@ function SourceCard({ subject }: { subject: Subject }) {
       >
         <div className="grid grid-cols-2 gap-2 px-0.5">
           <SourceTile
-            label={source.area ? 'Your part' : 'Top of page'}
+            label={source.area ? 'Your part' : 'Landing page'}
             asset={page?.asset}
             selected={!usesCard}
             onSelect={() => commands.choosePicture('page')}
           />
           <SourceTile
-            label={card ? 'Shared today' : 'No share image'}
+            label={card ? 'OG image' : 'No OG image'}
             asset={card?.asset}
             selected={usesCard}
             onSelect={() => commands.choosePicture('card')}
           />
         </div>
+        {card && (
+          <div className="flex gap-2">
+            <Button
+              variant="tile"
+              onClick={() => commands.downloadCard(subject)}
+              className="h-11 flex-1 rounded-[14px] text-[13px]"
+            >
+              <Download /> Download OG image
+            </Button>
+            <Tooltip label="Copy OG image">
+              <Button
+                variant="tile"
+                size="icon"
+                aria-label="Copy OG image"
+                onClick={() => commands.copyCard(subject)}
+                className="size-11 rounded-[14px]"
+              >
+                <Copy />
+              </Button>
+            </Tooltip>
+          </div>
+        )}
         <Button
           variant="tile"
           onClick={() => commands.openPage(source.url, source.scheme)}

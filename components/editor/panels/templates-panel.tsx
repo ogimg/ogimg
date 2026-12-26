@@ -21,6 +21,7 @@ import {
 import { prepareDesign } from '@/lib/render'
 import { playSound } from '@/lib/sound'
 import { useEditor } from '../context'
+import { SitesCard } from './sites-card'
 
 const groupIcons: Record<Template['group'], LucideIcon> = {
   Launch: Rocket,
@@ -30,7 +31,14 @@ const groupIcons: Record<Template['group'], LucideIcon> = {
   Docs: BookOpen,
 }
 
-export function TemplatesPanel({ onPick }: { onPick?: () => void }) {
+export function TemplatesPanel({
+  onPick,
+  onUseSite,
+}: {
+  onPick?: () => void
+  /** Hears which picture of a website is about to go on the canvas. */
+  onUseSite?: (asset: string) => void
+}) {
   const update = useEditor((state) => state.update)
   const select = useEditor((state) => state.select)
 
@@ -76,6 +84,12 @@ export function TemplatesPanel({ onPick }: { onPick?: () => void }) {
       >
         <Plus className="size-4" /> Blank canvas
       </button>
+      <SitesCard
+        onUse={(asset) => {
+          onUseSite?.(asset)
+          onPick?.()
+        }}
+      />
       {templateGroups.map((group, index) => {
         const items = templates.filter((template) => template.group === group)
         return (

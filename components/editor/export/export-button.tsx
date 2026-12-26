@@ -34,7 +34,7 @@ const Part = ({ className, ...props }: ComponentProps<'button'>) => (
   <button
     type="button"
     className={cn(
-      'flex h-full items-center justify-center transition-colors duration-150 hover:bg-primary-foreground/14 dark:hover:bg-primary-foreground/8 focus-visible:z-10 disabled:opacity-60 data-[state=open]:bg-primary-foreground/18 [&_svg]:size-4 [&_svg]:shrink-0',
+      'flex h-full items-center justify-center transition-colors duration-150 hover:bg-primary-foreground/14 focus-visible:z-10 disabled:opacity-60 data-[state=open]:bg-primary-foreground/18 [&_svg]:size-4 [&_svg]:shrink-0',
       className,
     )}
     {...props}
@@ -42,7 +42,7 @@ const Part = ({ className, ...props }: ComponentProps<'button'>) => (
 )
 
 const Line = () => (
-  <span aria-hidden className="h-full w-px bg-primary-foreground/18" />
+  <span aria-hidden className="h-full w-px bg-primary-foreground/24" />
 )
 
 const icons = { ready: Download, busy: LoaderCircle, done: Check }
@@ -130,7 +130,7 @@ export function ExportButton({
         >
           <StateIcon state={done ? 'done' : busy ? 'busy' : 'ready'} />
           <span className="max-sm:hidden">Export</span>
-          <span className="flex items-center gap-1.5 font-normal text-xs tabular-nums opacity-70">
+          <span className="flex items-center gap-1.5 font-normal text-xs tabular-nums opacity-85">
             {scale}×
             <span aria-hidden className="size-[3px] rounded-full bg-current" />
             {name}

@@ -216,12 +216,11 @@ export async function showCard(addresses: string[]) {
   const pictures = await Promise.all(addresses.map(load))
   const picture = pictures.find((image) => image !== null)
   if (!picture) return null
+  const { src: address, naturalWidth: width, naturalHeight } = picture
   picture.style.cssText = 'display:block;width:1200px;height:auto'
   document.body.replaceChildren(picture)
-  return Math.min(
-    1500,
-    Math.round((1200 * picture.naturalHeight) / picture.naturalWidth),
-  )
+  const height = Math.min(1500, Math.round((1200 * naturalHeight) / width))
+  return { address, width, height }
 }
 
 /** Reads the words and colors a designer would take from the hero. */

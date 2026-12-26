@@ -8,7 +8,7 @@ import { withBrowser } from './browser'
 import {
   assertPublic,
   createHostGuard,
-  fetchIcon,
+  fetchPicture,
   type HostGuard,
 } from './network'
 import {
@@ -82,20 +82,38 @@ const photograph = async (page: Page, clip?: ScreenshotClip, quality = 90) => {
   return `data:image/webp;base64,${picture}`
 }
 
+/** What a page shares: the file itself, and a photo of it that always fits. */
+type Card = { original: string; photo: string }
+
+/** Formats that every browser and every app opens. */
+const common = /^data:image\/(png|jpeg|webp);/
+
 /**
- * Brings back the image a site shares today. Chrome draws it, so any format
- * works and an oversized file still travels as a small one.
+ * Brings back the Open Graph image of a page. The original is best, since
+ * people take it with them. Chrome also draws it, so any format works and an
+ * oversized file still travels as a small one.
  */
 async function captureCard(
   context: BrowserContext,
   addresses: string[],
   allowed: HostGuard,
-) {
+): Promise<Card | null> {
   const page = await context.newPage()
-  await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 })
+  const size = { width: 1200, height: 630 }
+  await page.setViewport({ ...size, deviceScaleFactor: 1 })
   await guardRequests(page, allowed)
-  const height = await page.evaluate(showCard, addresses)
-  return height ? photograph(page, { x: 0, y: 0, width: 1200, height }) : ''
+  const found = await page.evaluate(showCard, addresses)
+  if (!found) return null
+  const { address, width, height } = found
+  const file = fetchPicture(address, allowed, 2_000_000).catch(() => '')
+  if (width > 1200)
+    await page.setViewport({
+      ...size,
+      deviceScaleFactor: Math.min(2, width / 1200),
+    })
+  const photo = await photograph(page, { x: 0, y: 0, width: 1200, height })
+  const original = await file
+  return { photo, original: common.test(original) ? original : '' }
 }
 
 function checkResponse(response: HTTPResponse | null, title: string) {
@@ -157,6 +175,9 @@ async function visit<T>(
   })
 }
 
+/** Responses above this are refused by some hosts, so tall pages compress. */
+const heaviest = 3_600_000
+
 /** Reads a page and photographs it. `take` decides how much of it. */
 const capturePicture = <T extends { image: string }>(
   url: URL,
@@ -164,23 +185,37 @@ const capturePicture = <T extends { image: string }>(
   take: (page: Page) => Promise<T>,
 ): Promise<Omit<Capture, 'image'> & T> =>
   visit(url, scheme, async ({ page, context, allowed, settle }) => {
-    // The current share image loads while the page is still settling.
-    const card = page
-      .evaluate(findCards)
-      .then((addresses) => captureCard(context, addresses, allowed))
-      .catch(() => '')
+    const find = () => page.evaluate(findCards).catch((): string[] => [])
+    const load = (addresses: string[]) =>
+      captureCard(context, addresses, allowed).catch(() => null)
+    // The Open Graph image loads while the page is still settling.
+    const early = await find()
+    const card = load(early)
     await settle()
     const { icons, ...details } = await page.evaluate(readPage)
     // A tab behind another one stops drawing, so its entrances never run.
-    const shared = await card
+    let shared = await card
+    if (!shared) {
+      // Some pages only write their tags once their scripts have run.
+      const late = await find()
+      if (late.join() !== early.join()) shared = await load(late)
+    }
     await page.bringToFront()
     const picture = await take(page)
     let icon = ''
     for (const address of icons) {
-      icon = await fetchIcon(address, allowed).catch(() => '')
+      icon = await fetchPicture(address, allowed).catch(() => '')
       if (icon) break
     }
-    return { ...details, ...picture, url: page.url(), icon, card: shared }
+    const { original = '', photo = '' } = shared ?? {}
+    const fits = picture.image.length + original.length < heaviest
+    return {
+      ...details,
+      ...picture,
+      url: page.url(),
+      icon,
+      card: (fits && original) || photo,
+    }
   })
 
 /** Brings back the top of a page, its words and its colors. */
@@ -188,9 +223,6 @@ export const captureSite = (url: URL, scheme: Scheme): Promise<Capture> =>
   capturePicture(url, scheme, async (page) => ({
     image: await photograph(page),
   }))
-
-/** Responses above this are refused by some hosts, so tall pages compress. */
-const heaviest = 3_600_000
 
 /** Photographs a page from top to bottom and names the parts it is made of. */
 export const capturePage = (url: URL, scheme: Scheme): Promise<PagePicture> =>

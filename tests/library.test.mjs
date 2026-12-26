@@ -25,6 +25,7 @@ import {
 import { wallpaperShaders } from '../lib/render/wallpaper-shader.ts'
 import { parseChoice, silent } from '../lib/sound/index.ts'
 import { soundPackIds, soundPacks } from '../lib/sound/packs.ts'
+import { strike } from '../lib/sound/switches.ts'
 
 const parts = [
   ...wordParts,
@@ -147,4 +148,19 @@ test('every sound pack answers every action, quietly', () => {
         assert.ok(delay + time < 1, id)
       }
   }
+})
+
+test('a key lands hard, comes back lightly and never clips', () => {
+  const rate = 48_000
+  const peak = (samples) => Math.max(...samples.map(Math.abs))
+  const key = { size: 1, seed: 7, rate }
+  const down = strike({ ...key, way: 'down' })
+  const up = strike({ ...key, way: 'up' })
+  assert.ok(peak(down) < 0.91 && peak(down) > 0.6)
+  assert.ok(peak(up) < peak(down) / 2)
+  assert.ok(up.length < down.length)
+  assert.ok(Math.abs(down.at(-1)) < 1e-6)
+  // The same key always sounds the same, and its neighbor does not.
+  assert.deepEqual(down, strike({ ...key, way: 'down' }))
+  assert.notDeepEqual(down, strike({ ...key, seed: 8, way: 'down' }))
 })

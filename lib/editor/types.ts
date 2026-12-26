@@ -409,7 +409,7 @@ export type Picture = { asset: string; ratio: number }
 export type Subject = Picture & {
   /** The top of the site. Empty for an upload. */
   page: Picture | null
-  /** The image the site shares today, when it has one. */
+  /** The site's own Open Graph image, when it has one. */
   card: Picture | null
   title: string
   description: string

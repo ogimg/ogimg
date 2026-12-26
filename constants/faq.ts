@@ -13,7 +13,12 @@ export const questions = [
   {
     question: 'Can I start from my own website?',
     answer:
-      'Yes. Paste its address on this page or in the editor. ogimg takes a picture of the top of the page, reads its headline and colors, and lays them out in several looks. Want another part? Open the whole page, scroll it and press the section you like. If the site already has a share image, you can start from that one too.',
+      'Yes. Paste its address on this page or in the editor. ogimg takes a picture of the top of the page, reads its headline and colors, and lays them out in several looks. Want another part? Open the whole page, scroll it and press the section you like. Every site you open keeps its own set under Templates.',
+  },
+  {
+    question: 'Can I get the OG image a site already has?',
+    answer:
+      'Yes. In the editor, choose OG image when you add a link. The image the site has now lands on the canvas, and you can download the original file or copy it. It still belongs to whoever made it, so ask before you use an image that is not yours.',
   },
   {
     question: 'Can I change the fonts?',

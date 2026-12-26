@@ -46,6 +46,8 @@ Open the editor: ${absolute('/editor')}
 ## What it does
 
 - **Start from a link.** Paste an address and ogimg photographs the page, reads its headline and colors, and lays them out in several looks. Open the whole page to pick another part of it.
+- **Take the OG image a site already has.** Its own image lands on the canvas, ready to download as the original file or copy.
+- **Templates from your websites.** Every site you open keeps a set of designs made from its page.
 - **Backdrops.** ${wallpaperIds.length} wallpapers (${wallpaperIds.map((id) => wallpapers[id].name).join(', ')}), mesh and fluid gradients, printed scenes, photos and solid colors, plus backdrops mixed from your picture.
 - **Print effects.** Dither, scan, halftone and ASCII, on any picture.
 - **Type.** ${fontIds.length} open source typefaces and ${fontPairs.length} pairs that set a whole design at once.

@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Keyboard, type KeyboardHandle } from '@/components/keyboard/keyboard'
-import { legendOf } from '@/components/keyboard/layout'
+import { legendOf, soundOf } from '@/components/keyboard/layout'
 import {
   findShortcut,
   type Shortcut,
   shortcutGroups,
   shortcuts,
 } from '@/lib/editor/shortcuts'
-import { playSound } from '@/lib/sound'
+import { playKey } from '@/lib/sound'
 
 const legendsOf = ({ keys }: Shortcut) => keys.map(legendOf)
 
@@ -30,8 +30,20 @@ export function KeyDemo() {
   const board = useRef<HTMLDivElement>(null)
   const keys = useRef<KeyboardHandle>(null)
   const held = useRef(new Set<string>())
+  /** Keys that were heard going down and still have to come back up. */
+  const sounding = useRef(new Set<string>())
   /** Set once a person has pressed something. */
   const joined = useRef(false)
+
+  function strike(codes: readonly string[]) {
+    for (const [index, code] of codes.entries()) {
+      const key = soundOf(code)
+      if (!key || sounding.current.has(code)) continue
+      sounding.current.add(code)
+      // Fingers of one hand never land at the same instant.
+      playKey({ ...key, way: 'down', delay: index * 0.024 })
+    }
+  }
 
   function press(code: string) {
     if (!joined.current) {
@@ -41,13 +53,17 @@ export function KeyDemo() {
     held.current.add(code)
     keys.current?.press(code)
     setActive(findShortcut(held.current))
-    playSound('tick')
+    strike([code])
   }
 
   function release(code?: string) {
     if (code) held.current.delete(code)
     else held.current.clear()
     keys.current?.release(code)
+    for (const up of code ? [code] : [...sounding.current]) {
+      const key = soundOf(up)
+      if (sounding.current.delete(up) && key) playKey({ ...key, way: 'up' })
+    }
   }
 
   function show(shortcut: Shortcut) {
@@ -55,7 +71,7 @@ export function KeyDemo() {
     release()
     for (const code of shortcut.keys) keys.current?.press(code)
     setActive(shortcut)
-    playSound('tick')
+    strike(shortcut.keys)
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the handlers only touch refs and a setter.
@@ -64,10 +80,15 @@ export function KeyDemo() {
     let turn = 0
     let lift = 0
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    /** The person left, so the keys come up without a sound. */
+    function letGo() {
+      sounding.current.clear()
+      release()
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting
-        if (!visible) release()
+        if (!visible) letGo()
       },
       { threshold: 0.35 },
     )
@@ -91,7 +112,6 @@ export function KeyDemo() {
       // macOS sends no key-up for letters that were held with Command.
       release(code.startsWith('Meta') ? undefined : code)
     }
-    const letGo = () => release()
     window.addEventListener('keydown', onDown)
     window.addEventListener('keyup', onUp)
     window.addEventListener('blur', letGo)

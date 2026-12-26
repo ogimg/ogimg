@@ -5,7 +5,7 @@ export type Capture = {
   url: string
   image: string
   icon: string
-  /** The image this page already shares, or empty when it has none. */
+  /** Its own Open Graph image, untouched when it can be. Empty without one. */
   card: string
   /** The largest heading on screen, which usually sells the page best. */
   headline: string

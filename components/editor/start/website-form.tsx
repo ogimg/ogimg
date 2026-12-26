@@ -7,7 +7,7 @@ import type { Scheme } from '@/lib/capture/types'
 import { useCommands } from '../use-commands'
 
 /** The last choices. Kept while the editor is, so repeats are quick. */
-let last: { part: Part; scheme: Scheme } = { part: 'top', scheme: 'light' }
+let last: { want: Want; scheme: Scheme } = { want: 'page', scheme: 'light' }
 
 export function SchemeField({
   value,
@@ -43,14 +43,14 @@ export function SchemeField({
   )
 }
 
-/** Whether a link brings the top of its page or opens it to choose from. */
-type Part = 'top' | 'any'
+/** The top of the page, any part of it, or the image the site has now. */
+type Want = 'page' | 'part' | 'card'
 
-/** Asks for a link, the part of the page to use and the theme to open it in. */
+/** Asks for a link, what to bring from it and the theme to open it in. */
 export function WebsiteForm({ onDone }: { onDone?: () => void }) {
   const commands = useCommands()
   const [choice, setChoice] = useState(last)
-  const { part, scheme } = choice
+  const { want, scheme } = choice
 
   function change(patch: Partial<typeof last>) {
     last = { ...choice, ...patch }
@@ -62,19 +62,20 @@ export function WebsiteForm({ onDone }: { onDone?: () => void }) {
       <LinkField
         autoFocus
         onSubmit={(address) => {
-          if (part === 'any') commands.openPage(address, scheme)
-          else void commands.addWebsite(address, scheme)
+          if (want === 'part') commands.openPage(address, scheme)
+          else void commands.addWebsite(address, scheme, want)
           onDone?.()
         }}
       />
-      <Segmented<Part>
-        label="Part of the page"
-        value={part}
+      <Segmented<Want>
+        label="What to bring"
+        value={want}
         options={[
-          { value: 'top', label: 'Top of page' },
-          { value: 'any', label: 'Choose a part' },
+          { value: 'page', label: 'Page', title: 'Top of the page' },
+          { value: 'part', label: 'Part', title: 'Any part of the page' },
+          { value: 'card', label: 'OG image', title: 'The site’s OG image' },
         ]}
-        onChange={(next) => change({ part: next })}
+        onChange={(next) => change({ want: next })}
       />
       <SchemeField
         value={scheme}

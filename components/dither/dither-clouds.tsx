@@ -4,7 +4,7 @@ import { useTheme } from 'next-themes'
 import { useEffect, useRef } from 'react'
 import { hexToRgb } from '@/lib/editor/color'
 import { cn } from '@/lib/utils'
-import { fragmentShader, vertexShader } from './clouds-shader'
+import { fragmentShader, rippleCount, vertexShader } from './clouds-shader'
 
 /** One printed dot, in CSS pixels. */
 const dot = 2
@@ -18,7 +18,7 @@ const uniformNames = [
   'u_dark',
   'u_ink',
   'u_light',
-  'u_ripple',
+  'u_ripples',
   'u_fade',
 ] as const
 
@@ -92,8 +92,13 @@ export function DitherClouds({
     const start = performance.now()
     const light = { x: 0, y: 0, toX: 0, toY: 0 }
     const tint = hexToRgb(look.current.ink)
-    // Long over, so the page does not open with a wave nobody made.
-    const ripple = { x: 0, y: 0, time: -1e5 }
+    // Long over, so the page does not open with a ring nobody made.
+    const ripples = Array.from({ length: rippleCount }, () => ({
+      x: 0,
+      y: 0,
+      time: -1e5,
+    }))
+    let pressed = 0
     let frame = 0
     let last = 0
     let visible = true
@@ -120,7 +125,10 @@ export function DitherClouds({
       gl.uniform1f(at.u_dark, look.current.dark ? 1 : 0)
       gl.uniform3f(at.u_ink, tint[0] / 255, tint[1] / 255, tint[2] / 255)
       gl.uniform2f(at.u_light, light.x, light.y)
-      gl.uniform3f(at.u_ripple, ripple.x, ripple.y, (now - ripple.time) / 1000)
+      gl.uniform3fv(
+        at.u_ripples,
+        ripples.flatMap(({ x, y, time }) => [x, y, (now - time) / 1000]),
+      )
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
@@ -162,9 +170,20 @@ export function DitherClouds({
       light.toX = x * -0.035
       light.toY = y * 0.03
     }
+    /**
+     * Any press on the sky sends a ring, also on the navigation bar above it.
+     * A finger answers when it lifts, since touching is also how it scrolls.
+     */
     function onPress(event: PointerEvent) {
-      if ((event.target as HTMLElement).closest('a, button')) return
-      Object.assign(ripple, locate(event), { time: performance.now() })
+      const touch = event.pointerType === 'touch'
+      if (touch !== (event.type === 'pointerup') || event.button !== 0) return
+      const target = event.target as HTMLElement
+      if (!host?.contains(target) && !target.closest('header')) return
+      if (target.closest('a, button, form')) return
+      const spot = locate(event)
+      // The bar follows the page down, where there is no sky behind it.
+      if (Math.abs(spot.y) > 0.5) return
+      ripples[pressed++ % rippleCount] = { ...spot, time: performance.now() }
     }
 
     repaint.current = () => paint(performance.now())
@@ -176,7 +195,8 @@ export function DitherClouds({
     })
     views.observe(element)
     host.addEventListener('pointermove', onMove)
-    host.addEventListener('pointerdown', onPress)
+    document.addEventListener('pointerdown', onPress)
+    document.addEventListener('pointerup', onPress)
     document.addEventListener('visibilitychange', sync)
     still.addEventListener('change', sync)
     sync()
@@ -185,7 +205,8 @@ export function DitherClouds({
       sizes.disconnect()
       views.disconnect()
       host.removeEventListener('pointermove', onMove)
-      host.removeEventListener('pointerdown', onPress)
+      document.removeEventListener('pointerdown', onPress)
+      document.removeEventListener('pointerup', onPress)
       document.removeEventListener('visibilitychange', sync)
       still.removeEventListener('change', sync)
     }

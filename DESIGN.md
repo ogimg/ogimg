@@ -12,7 +12,7 @@ colors:
   muted-foreground: "#62626c"
   faint: "#9c9ca6"
   hairline: "#e4e4e9"
-  primary: "#0b0b0d"
+  primary: "#3361f5"
   ink: "#2440ff"
   danger: "#d3281a"
 typography:
@@ -30,11 +30,11 @@ ogimg prints pictures. Its mark is a ring with a rounded square cut out, and its
 
 ## Color
 
-The interface is black, white and grey. **Ink** is the only accent. It marks selection, focus and printed art, and nothing else. The main action uses `primary`, never ink.
+The interface is black, white and grey, with one blue in two jobs. **Ink** marks selection, focus and printed art. **Primary** is the same blue a little softer, and it belongs to the main action.
 
-A main action is `lit`: light falls on its top edge, fills the inside and spills past the outline. On paper the spill is a soft shadow, and on dark it is a glow. The light has no hue, so it never competes with ink. It comes from four tokens, `--lit-sheen`, `--lit-rim`, `--lit-glow` and `--lit-glow-strong`, and only `Button variant="primary"` and the export button use it.
+A main action is `lit`: a gradient from light to deep, a darker edge, a thin highlight inside it and a short shadow in its own color. Everything is mixed from `--primary`, so there is one value to change. Only `Button variant="primary"` and the export button use it, and a view has one. Its partner is `soft`, paper with a gentle lower lip, used by `Button variant="secondary"`. Words on `lit` are always white.
 
-On the homepage, picking a swatch under the canvas changes `--ink`, so the hero, the card, the closing print and the focus rings all reprint together.
+On the homepage, picking a swatch under the canvas changes `--ink` and `--primary`, so the hero, the card, the buttons, the closing print and the focus rings all reprint together.
 
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ On the homepage, picking a swatch under the canvas changes `--ink`, so the hero,
 | muted-foreground | #62626c | #a2a2ac | Supporting text |
 | hairline | #e4e4e9 | #232328 | Rules |
 | ink | #2440ff | #8496ff | Selection, focus, print |
+| primary | #3361f5 | #3361f5 | The main action |
 
 Components use these names, never raw hex values. The exceptions are colors that belong to a design, such as swatches. Code has three colors of its own: `code-keyword`, `code-string` and `code-number`.
 
@@ -72,6 +73,8 @@ The canvas stays in the middle of the stage. It never drifts while it fits, and 
 Settings are cards. One card holds one decision, opens and closes in place, and stays the way it was left. A closed card says what it is set to, so nothing has to be opened to be read. Cards that most designs never touch start closed.
 
 The left panel has up to four tabs: looks, templates, components and layers. Only the open one shows its name, so the panel stays narrow.
+
+The templates begin with the person's own websites. Each one keeps its Open Graph image and the designs made from its page. Adding a link there never touches a design that is under way.
 
 A component lands as a group, in the colors of the design, and behaves as one piece. Its words and colors are listed together in the settings. A double-click steps inside. In the layers list a group is a single row that opens.
 
@@ -148,6 +151,8 @@ Use `--ease-out` for entrances and `--ease-in-out` for movement on screen. Under
 ## Sound
 
 Sounds are off until someone picks a set, and picking one plays it. Each set answers the same seven actions with its own material: soft tones, keys, wood, glass, bubbles or an old console. They are short, quiet and made in `lib/sound`. They confirm an action the person took and never play on their own. Everything must make sense with sound off.
+
+The keyboard on the homepage is the exception, because a keyboard that is pressed is expected to sound. Each key has its own voice, worked out in `lib/sound/switches.ts`: a click, a landing that is deeper on long keys, and a lighter knock on the way up. It is silent while it types by itself.
 
 ## Writing
 

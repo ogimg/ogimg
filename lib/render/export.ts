@@ -40,8 +40,12 @@ export async function exportDesign(
   })
 }
 
-export const fileName = (design: Design, format: ExportFormat) => {
-  const slug = design.name
+/** A name that is safe in any file system. */
+export const fileName = (
+  { name }: Pick<Design, 'name'>,
+  format: ExportFormat,
+) => {
+  const slug = name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')

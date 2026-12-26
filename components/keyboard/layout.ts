@@ -66,6 +66,29 @@ export const keyboardRows: KeyShape[][] = [
   ],
 ]
 
+export type KeySound = {
+  /** Width in normal keys. */
+  size: number
+  /** Its place in the board, so each key has its own voice. */
+  seed: number
+  /** From -1 at the left edge to 1 at the right. */
+  side: number
+}
+
+/** What a key sounds like follows from its size and where it sits. */
+const sounds = new Map(
+  keyboardRows.flatMap((row, line) => {
+    let left = 0
+    return row.map(({ code, span }, index): [string, KeySound] => {
+      const side = (left + span / 2) / 30 - 1
+      left += span
+      return [code, { size: span / 4, seed: line * 20 + index + 1, side }]
+    })
+  }),
+)
+
+export const soundOf = (code: string) => sounds.get(code)
+
 const legends = new Map(
   keyboardRows.flat().map(({ code, legend }) => [code, legend]),
 )

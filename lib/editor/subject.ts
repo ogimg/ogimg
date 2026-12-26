@@ -10,7 +10,7 @@ import {
 } from '../capture/types'
 import { createId } from './create'
 import type { Design, FontId, Picture, Subject, TextLayer } from './types'
-import { importImage, refreshImage, toWebp } from './upload'
+import { importImage, keepImage, refreshImage, toWebp } from './upload'
 
 /** Stands in for a headline until the person writes one. */
 export const placeholderTitle = 'Say it in one line'
@@ -93,8 +93,8 @@ export function shorten(text: string, limit = 110) {
 
 const toBlob = async (dataUrl: string) => (await fetch(dataUrl)).blob()
 
-async function store(dataUrl: string): Promise<Picture> {
-  const { id, ratio } = await importImage(await toBlob(dataUrl))
+async function store(dataUrl: string, add = importImage): Promise<Picture> {
+  const { id, ratio } = await add(await toBlob(dataUrl))
   return { asset: id, ratio }
 }
 
@@ -133,11 +133,11 @@ async function describe(
   page: Picture,
   source: NonNullable<Subject['source']>,
 ): Promise<Subject> {
-  const optional = (dataUrl: string) =>
-    dataUrl ? store(dataUrl).catch(() => null) : null
+  const optional = (dataUrl: string, add = importImage) =>
+    dataUrl ? store(dataUrl, add).catch(() => null) : null
   const [icon, card] = await Promise.all([
     optional(capture.icon),
-    optional(capture.card),
+    optional(capture.card, keepImage),
   ])
   const dark = source.scheme === 'dark'
   return {

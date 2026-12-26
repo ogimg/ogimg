@@ -32,12 +32,13 @@ import {
   renameGroups,
   ungroupLayers,
 } from '@/lib/editor/groups'
-import { buildLooks } from '@/lib/editor/looks'
+import { buildLooks, cardLook, cardLookId } from '@/lib/editor/looks'
 import { type Part, placePart } from '@/lib/editor/parts'
 import { type Spot, spotCenter, spotOf } from '@/lib/editor/placement'
 import { randomScene } from '@/lib/editor/presets'
 import { samples } from '@/lib/editor/samples'
 import { penOn, scribbles } from '@/lib/editor/scribbles'
+import { readAsset, saveSite } from '@/lib/editor/storage'
 import { type EditorStore, fromTemplate } from '@/lib/editor/store'
 import {
   cutPart,
@@ -47,18 +48,21 @@ import {
   sharpenPart,
 } from '@/lib/editor/subject'
 import type {
+  Design,
   ImageLayer,
   Layer,
   LayerPatch,
   MarkId,
   Point,
   ScribbleId,
+  Size,
   Subject,
   TextLayer,
 } from '@/lib/editor/types'
-import { importImage } from '@/lib/editor/upload'
+import { importImage, toPng } from '@/lib/editor/upload'
 import { randomWallpaper } from '@/lib/editor/wallpapers'
 import { prepareDesign } from '@/lib/render'
+import { downloadBlob, fileName } from '@/lib/render/export'
 import { centerInk, keepReadable } from '@/lib/render/readable'
 import { loadFont, refitText } from '@/lib/render/text'
 import { playSound } from '@/lib/sound'
@@ -81,19 +85,52 @@ function createCommands(store: EditorStore) {
     y: get().design.height / 2,
   })
 
-  /** Lays the subject out in one of its looks. Undo brings the old one back. */
-  async function applyLook(subject: Subject, id = '', name = subject.site) {
-    const looks = await buildLooks(subject)
-    const look = looks.find((item) => item.id === id) ?? looks[0]
-    const next = await prepareDesign(fromTemplate(look.design))
+  /** Puts a finished design of a subject on the canvas, in the size asked. */
+  async function lay(source: Design, subject: Subject, size?: Size, name = '') {
+    const next = await prepareDesign(fromTemplate(source))
     const { select, update } = get()
     select([])
     update((current) => ({
-      ...resizeDesign(next, { width: current.width, height: current.height }),
+      ...resizeDesign(next, size ?? current),
       id: current.id,
-      name: current.name === 'Untitled' ? name || 'Untitled' : current.name,
-      subject: { ...subject, look: look.id },
+      name:
+        current.name === 'Untitled'
+          ? name || subject.site || 'Untitled'
+          : current.name,
+      subject,
     }))
+  }
+
+  /** Lays the subject out in one of its looks. Undo brings the old one back. */
+  async function applyLook(
+    subject: Subject,
+    id = '',
+    options: { name?: string; size?: Size } = {},
+  ) {
+    const looks = await buildLooks(subject)
+    const look = looks.find((item) => item.id === id) ?? looks[0]
+    await lay(
+      look.design,
+      { ...subject, look: look.id },
+      options.size,
+      options.name,
+    )
+  }
+
+  const shapeOf = ({ width, height }: Size) => width / height
+  const sameShape = (a: number, b: number) => Math.abs(a / b - 1) < 0.01
+
+  /** Shows the Open Graph image a site has now, whole, on its own canvas. */
+  async function applyCard(subject: Subject) {
+    const look = cardLook(subject)
+    if (!look) return
+    const { width, height } = look.design
+    const kept = sameShape(shapeOf(get().design), shapeOf(look.design))
+    await lay(
+      look.design,
+      { ...subject, ...subject.card, look: look.id },
+      kept ? undefined : { width, height },
+    )
   }
 
   /** On a blank canvas a picture arrives already designed. */
@@ -106,7 +143,7 @@ function createCommands(store: EditorStore) {
   ) {
     const { design, addLayers } = get()
     if (isBlank(design)) {
-      await applyLook(fromPicture(asset, ratio), '', name)
+      await applyLook(fromPicture(asset, ratio), '', { name })
       playSound('success')
       return
     }
@@ -156,6 +193,8 @@ function createCommands(store: EditorStore) {
     try {
       const subject = await readSite({ ...site, address, signal: own.signal })
       if (own.signal.aborted) return
+      // Its templates stay in the panel, for this design and the next ones.
+      await saveSite(subject).catch(() => {})
       await use(subject)
       playSound('success')
     } catch (error) {
@@ -189,6 +228,17 @@ function createCommands(store: EditorStore) {
     get().endGesture()
   }
 
+  /** Brings the site's own image, or its page when it has none. */
+  async function arriveWithCard(subject: Subject) {
+    if (!subject.card) {
+      await arrive(subject)
+      toast(`${subject.site} has no OG image yet`, {
+        description: 'Here is its page instead, ready to become one.',
+      })
+    } else if (get().design.layers.length === 0) await applyCard(subject)
+    else await arrive({ ...subject, ...subject.card })
+  }
+
   /** Swaps new pictures of the same site in wherever the old ones are used. */
   async function exchange(fresh: Subject, relayout: boolean) {
     const { design, update } = get()
@@ -200,6 +250,7 @@ function createCommands(store: EditorStore) {
       ...readWords(design),
       look: before?.look ?? '',
     }
+    if (subject.look === cardLookId && subject.card) return applyCard(subject)
     if (subject.look && relayout) return applyLook(subject, subject.look)
     const swaps = new Map([
       [before?.page?.asset, fresh.page],
@@ -246,8 +297,61 @@ function createCommands(store: EditorStore) {
     importFiles,
     patch,
 
-    addWebsite: (address: string, scheme: Scheme = 'light') =>
-      capture({ address, scheme }, arrive),
+    /** Opens a site for its page, or for the Open Graph image it has now. */
+    addWebsite: (
+      address: string,
+      scheme: Scheme = 'light',
+      picture: 'page' | 'card' = 'page',
+    ) =>
+      capture(
+        { address, scheme },
+        picture === 'card' ? arriveWithCard : arrive,
+      ),
+
+    /** Opens a site for its templates. A design under way is left alone. */
+    collectWebsite: (address: string) =>
+      capture({ address, scheme: 'light' }, (subject) =>
+        isBlank(get().design) ? arrive(subject) : undefined,
+      ),
+
+    /** Uses one of the templates that a site brought. */
+    async applySite(subject: Subject, id: string) {
+      await (id === cardLookId ? applyCard(subject) : applyLook(subject, id))
+      playSound('add')
+    },
+
+    /** Saves the site's Open Graph image, as the file the site serves. */
+    async downloadCard({ card, site }: Subject) {
+      const file = card && (await readAsset(card.asset).catch(() => undefined))
+      if (!file) {
+        toast.error('That image is no longer here. Open the site again.')
+        return
+      }
+      const format = file.type.replace('image/', '')
+      const known = format === 'jpeg' || format === 'webp' ? format : 'png'
+      const name = fileName({ name: `${site} og` }, known)
+      downloadBlob(file, name)
+      toast.success(`Saved ${name}`)
+      playSound('success')
+    },
+
+    /** Copies the site's Open Graph image, to paste in another app. */
+    async copyCard({ card }: Subject) {
+      if (!card || !('ClipboardItem' in window)) {
+        toast.error('This browser cannot copy images. Download it instead.')
+        return
+      }
+      try {
+        // Safari needs the promise itself, created inside the click.
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': toPng(card.asset) }),
+        ])
+        toast.success('OG image copied')
+        playSound('success')
+      } catch {
+        toast.error('The image could not be copied. Download it instead.')
+      }
+    },
 
     /** Takes the picture again and swaps it in everywhere it is used. */
     async retakeWebsite(scheme?: Scheme) {
@@ -276,6 +380,7 @@ function createCommands(store: EditorStore) {
       if (!site) return
       get().setPicking(null)
       const subject = await cutPart(picture, site, area)
+      await saveSite(subject).catch(() => {})
       const same = get().design.subject?.source?.url === subject.source?.url
       await (same ? exchange(subject, true) : arrive(subject))
       playSound('success')
@@ -290,15 +395,22 @@ function createCommands(store: EditorStore) {
         )
     },
 
-    /** Builds the looks from the site itself or from what it shares today. */
+    /** Switches between the page and the Open Graph image the site has now. */
     async choosePicture(source: 'page' | 'card') {
       const { design } = get()
-      const picture = design.subject?.[source]
-      if (!design.subject || !picture) return
-      await applyLook(
-        { ...design.subject, ...picture, ...readWords(design) },
-        design.subject.look,
-      )
+      const { subject } = design
+      const picture = subject?.[source]
+      if (!subject || !picture || picture.asset === subject.asset) return
+      const next = { ...subject, ...picture, ...readWords(design) }
+      if (source === 'card') await applyCard(next)
+      else {
+        // A canvas that took the shape of the image goes back to the usual one.
+        const shaped =
+          subject.card && sameShape(shapeOf(design), subject.card.ratio)
+        await applyLook(next, '', {
+          size: shaped ? { width: 1200, height: 630 } : undefined,
+        })
+      }
       playSound('add')
     },
 

@@ -41,10 +41,13 @@ import { useShortcuts } from './use-shortcuts'
 const Column = ({
   label,
   header,
+  tab,
   className,
   children,
 }: {
   label: string
+  /** What is shown right now. Another one starts at its own top. */
+  tab?: string
   header?: ReactNode
   className?: string
   children: ReactNode
@@ -54,7 +57,10 @@ const Column = ({
     className={cn('flex min-h-0 flex-col gap-2.5', className)}
   >
     {header}
-    <div className="card-scroll -mx-3 -my-2.5 min-h-0 flex-1 px-3 py-2.5">
+    <div
+      key={tab}
+      className="card-scroll -mx-3 -my-2.5 min-h-0 flex-1 px-3 py-2.5"
+    >
       {children}
     </div>
   </aside>
@@ -104,11 +110,17 @@ function Workspace({ link }: { link: string }) {
 
   // A new picture brings new looks, so show them. Without one the tab is gone.
   const picture = subject?.asset
+  /** Picked from the templates, where the person is still looking around. */
+  const browsed = useRef('')
   useEffect(() => {
+    setLinking(false)
+    if (picture && picture === browsed.current) return
     setLeft(picture ? 'looks' : 'templates')
     setMobile((tab) => (picture ? 'looks' : tab === 'looks' ? 'edit' : tab))
-    setLinking(false)
   }, [picture])
+  const markBrowsed = useCallback((asset: string) => {
+    browsed.current = asset
+  }, [])
 
   const opened = useRef(false)
   useEffect(() => {
@@ -159,6 +171,7 @@ function Workspace({ link }: { link: string }) {
         {wide && leftOpen && (
           <Column
             label="Templates, components and layers"
+            tab={left}
             className="focus-in w-[264px] shrink-0"
             header={
               <PanelTabs
@@ -170,7 +183,7 @@ function Workspace({ link }: { link: string }) {
             }
           >
             {left === 'looks' && subject && <LooksPanel subject={subject} />}
-            {left === 'templates' && <TemplatesPanel />}
+            {left === 'templates' && <TemplatesPanel onUseSite={markBrowsed} />}
             {left === 'parts' && <PartsPanel />}
             {left === 'layers' && <LayersPanel />}
           </Column>
@@ -234,6 +247,7 @@ function Workspace({ link }: { link: string }) {
         ) : (
           <Column
             label="Editing tools"
+            tab={mobile}
             className="h-[42dvh] shrink-0"
             header={
               <PanelTabs
@@ -254,7 +268,10 @@ function Workspace({ link }: { link: string }) {
             {mobile === 'edit' && <Inspector />}
             {mobile === 'looks' && subject && <LooksPanel subject={subject} />}
             {mobile === 'templates' && (
-              <TemplatesPanel onPick={() => setMobile('edit')} />
+              <TemplatesPanel
+                onPick={() => setMobile('edit')}
+                onUseSite={markBrowsed}
+              />
             )}
             {mobile === 'parts' && (
               <PartsPanel onPick={() => setMobile('edit')} />

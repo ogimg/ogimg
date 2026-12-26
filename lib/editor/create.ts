@@ -273,7 +273,8 @@ const fitScale = ({ width, height }: Size) =>
  * Moves a design to another canvas size. The scale depends only on the two
  * sizes, so switching back and forth returns every layer to where it began.
  */
-export function resizeDesign(design: Design, size: Size): Design {
+export function resizeDesign(design: Design, { width, height }: Size): Design {
+  const size = { width, height }
   const scale = fitScale(size) / fitScale(design)
   return {
     ...design,

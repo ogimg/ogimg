@@ -81,7 +81,7 @@ export function DesignsMenu() {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          className="min-w-0 max-w-52 px-3 text-foreground"
+          className="min-w-0 max-w-52 shrink px-3 text-foreground"
         >
           <span className="truncate">{name}</span>
           <ChevronDown className="!size-3.5 text-faint" />

@@ -23,6 +23,9 @@ import type {
 
 export type Look = { id: string; name: string; design: Design }
 
+/** The site's own Open Graph image, untouched, as a look of its own. */
+export const cardLookId = 'card'
+
 /** Looks are drawn at this size, then resized to the canvas in use. */
 const width = 1200
 const height = 630
@@ -289,7 +292,8 @@ type Kit = ReturnType<typeof createKit>
 type Recipe = {
   id: string
   name: string
-  draw: (kit: Kit) => { backdrop: Partial<Backdrop>; layers: Layer[] }
+  /** Answers with nothing when the subject lacks what it needs. */
+  draw: (kit: Kit) => { backdrop: Partial<Backdrop>; layers: Layer[] } | null
 }
 
 const recipes: Recipe[] = [
@@ -394,6 +398,29 @@ const recipes: Recipe[] = [
           : { ...screen({ x: 1030, width: 900 }), y: 330 },
       ],
     }),
+  },
+  {
+    id: 'pair',
+    name: 'Pair',
+    // The page with its Open Graph image in front, for a site that has both.
+    draw: ({ screen, mesh, page, card }) => {
+      if (!page || !card) return null
+      const back = screen(
+        { x: 500, width: 840 },
+        { asset: page.asset, ratio: page.ratio, rotation: -4 },
+      )
+      const front = screen(
+        { x: 852, width: 560 },
+        { ...card, name: 'OG image', rotation: 5, shadow: 64 },
+      )
+      return {
+        backdrop: mesh(),
+        layers: [
+          { ...back, y: 60 + back.height / 2 },
+          { ...front, y: Math.max(400, 590 - front.height / 2) },
+        ],
+      }
+    },
   },
   {
     id: 'print',
@@ -598,6 +625,7 @@ const orders = {
     'edge',
     'rise',
     'split',
+    'pair',
     'print',
     'tilt',
     'poster',
@@ -623,7 +651,12 @@ const orders = {
 /** Lays one subject out in every way that suits it, best first. */
 export async function buildLooks(subject: Subject): Promise<Look[]> {
   await Promise.all([
-    loadAssets([subject.asset, subject.icon, subject.page?.asset ?? '']),
+    loadAssets([
+      subject.asset,
+      subject.icon,
+      subject.page?.asset ?? '',
+      subject.card?.asset ?? '',
+    ]),
     loadFont({ font: subject.font, weight: 600, italic: false }),
     loadFont({ font: 'geist', weight: 400, italic: false }),
   ])
@@ -635,8 +668,9 @@ export async function buildLooks(subject: Subject): Promise<Look[]> {
       : orders.picture
   return order.flatMap((id) => {
     const recipe = recipes.find((item) => item.id === id)
-    if (!recipe) return []
-    const { backdrop, layers } = recipe.draw(kit)
+    const drawn = recipe?.draw(kit)
+    if (!recipe || !drawn) return []
+    const { backdrop, layers } = drawn
     return {
       id,
       name: recipe.name,
@@ -648,4 +682,38 @@ export async function buildLooks(subject: Subject): Promise<Look[]> {
       }),
     }
   })
+}
+
+/** The Open Graph image a site has now, on a canvas of its own shape. */
+export function cardLook({ card, site }: Subject): Look | null {
+  if (!card) return null
+  const size = { width, height: Math.round(width / card.ratio) }
+  return {
+    id: cardLookId,
+    name: 'OG image',
+    design: createDesign({
+      ...size,
+      id: 'look-card',
+      name: site,
+      backdrop: { ...defaultBackdrop, kind: 'solid', color: '#ffffff' },
+      layers: [
+        createImage({
+          ...card,
+          ...size,
+          name: 'OG image',
+          x: size.width / 2,
+          y: size.height / 2,
+          radius: 0,
+          shadow: 0,
+        }),
+      ],
+    }),
+  }
+}
+
+/** Every template a website brings: its own image, then the page laid out. */
+export async function siteLooks(subject: Subject): Promise<Look[]> {
+  const card = cardLook(subject)
+  const looks = await buildLooks(subject)
+  return card ? [card, ...looks] : looks
 }
