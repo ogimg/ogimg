@@ -1,13 +1,13 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { DesignPreview } from '@/components/design-preview'
 import { Segmented, SliderField } from '@/components/fields'
 import { useInk } from '@/components/theme/ink'
 import { createDesign, defaultBackdrop, noEffect } from '@/lib/editor/create'
 import { effectNames } from '@/lib/editor/presets'
 import { samples } from '@/lib/editor/samples'
 import type { EffectKind } from '@/lib/editor/types'
+import { DemoPicture } from './demo-picture'
 
 const effects: EffectKind[] = ['dither', 'diffuse', 'halftone', 'ascii']
 
@@ -31,14 +31,12 @@ export function PrintLab() {
     [kind, cell, ink],
   )
   return (
-    <div className="grid gap-2.5">
-      <div className="overflow-hidden rounded-[20px] shadow-panel">
-        <DesignPreview
-          design={design}
-          width={1000}
-          label={`A ring printed with the ${effectNames[kind]} effect`}
-        />
-      </div>
+    <div className="flex flex-1 flex-col gap-2.5">
+      <DemoPicture
+        design={design}
+        label={`A ring printed with the ${effectNames[kind]} effect`}
+        className="aspect-[1000/560]"
+      />
       <div className="grid gap-2.5 sm:grid-cols-[1.4fr_1fr]">
         <Segmented
           label="Effect"

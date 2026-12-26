@@ -92,7 +92,8 @@ export function DitherClouds({
     const start = performance.now()
     const light = { x: 0, y: 0, toX: 0, toY: 0 }
     const tint = hexToRgb(look.current.ink)
-    const ripple = { x: 0, y: 0, time: -100 }
+    // Long over, so the page does not open with a wave nobody made.
+    const ripple = { x: 0, y: 0, time: -1e5 }
     let frame = 0
     let last = 0
     let visible = true

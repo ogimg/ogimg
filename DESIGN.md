@@ -99,6 +99,8 @@ A wallpaper is a surface with light on it: cloth, sand, glass, sky. Each has one
 
 The landing page explains ogimg with ogimg: its own link, its own words, a picture of its own editor (`components/landing/own.ts`). No made-up customers, reviews or numbers. Placeholder words in a component say what belongs there, such as "Their name".
 
+In the feature grid the picture grows until neighbors end on the same line (`DemoPicture`), and texts stay within two lines, so titles line up across a row. Pictures of ogimg are saved at twice the size they are shown, and `DesignPreview` draws one pixel for each pixel on the screen.
+
 ## Pictures
 
 A picture sits in a glass border: a see-through rim that lets the backdrop's color in, with corners concentric to the picture inside. It may run off the right and bottom edges, so the part worth reading is larger. No window bars and no devices. They add detail that says nothing about the picture.

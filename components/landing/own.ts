@@ -44,7 +44,7 @@ const mark = createMark({
   height: 64,
 })
 
-/** ogimg's cover: the canvas in the hero, and the card in every app. */
+/** ogimg's cover, as the card in every app. */
 export const ownCover = createDesign({
   id: 'own-cover',
   name: 'ogimg',
@@ -65,6 +65,32 @@ export const ownCover = createDesign({
       lineHeight: 0.98,
     }),
     withFrame(editor, { frame: 'glass', edge: 13 }),
+  ],
+})
+
+const board = createImage({
+  ...samples.board,
+  id: 'board',
+  name: 'Picture',
+  x: 858,
+  y: 356,
+  width: 610,
+  edgeOpacity: 42,
+  radius: 18,
+  shadow: 46,
+  tiltX: 8,
+  tiltY: -16,
+  rotation: 2,
+})
+
+/** What lies on the live canvas under the headline. */
+export const heroDesign = createDesign({
+  ...ownCover,
+  id: 'hero',
+  name: 'Playground',
+  layers: [
+    ...ownCover.layers.slice(0, 2),
+    withFrame(board, { frame: 'glass', edge: 13 }),
   ],
 })
 

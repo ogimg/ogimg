@@ -103,7 +103,8 @@ void main() {
   // A press sends a soft wave through the print.
   float age = u_ripple.z;
   vec2 from = p - u_ripple.xy;
-  float wave = exp(-pow((length(from) - age * 0.7) * 10.0, 2.0)) * exp(-age * 2.0);
+  float ring = (length(from) - age * 0.7) * 10.0;
+  float wave = age < 4.0 ? exp(-ring * ring - age * 2.0) : 0.0;
 
   // The banks roll up from below when the page opens.
   vec2 q = p + normalize(from + 1e-4) * wave * 0.04;
@@ -118,6 +119,7 @@ void main() {
   tone *= smoothstep(0.0, 0.9, left);
   float pale = smoothstep(0.04, 0.62, left);
 
-  float on = step(bayer8(cell) + 0.012, tone) * pale;
+  // The sky above the banks is always clean, whatever a wave does up there.
+  float on = p.y < 0.34 && tone > bayer8(cell) + 0.012 ? pale : 0.0;
   gl_FragColor = vec4(u_ink * on, on);
 }`

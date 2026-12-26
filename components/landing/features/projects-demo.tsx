@@ -23,7 +23,7 @@ const rows = [
 /** What the projects page looks like after a few days of use. */
 export function ProjectsDemo() {
   return (
-    <div className="grid gap-1 rounded-[22px] bg-panel p-2 shadow-panel">
+    <div className="my-auto grid gap-1 rounded-[22px] bg-panel p-2 shadow-panel">
       {rows.map(({ design, name, when }) => {
         return (
           <div

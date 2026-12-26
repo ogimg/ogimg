@@ -28,7 +28,7 @@ export function Feature({
         className,
       )}
     >
-      <div className="grid flex-1 content-center">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
       <div>
         <h3
           className={cn(

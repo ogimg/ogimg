@@ -70,13 +70,17 @@ export async function placePart(part: Part, design: Design) {
 }
 
 /** The component on a piece of the design's own backdrop. */
-export async function previewPart(part: Part, design: Design): Promise<Design> {
+export async function previewPart(
+  part: Part,
+  design: Design,
+  height = 360,
+): Promise<Design> {
   const tile: Design = {
     ...design,
     id: `part-${part.id}`,
     name: part.name,
     width: 480,
-    height: 360,
+    height,
     layers: [],
   }
   const layers = await layOut(part, tile, ({ width, height }) =>

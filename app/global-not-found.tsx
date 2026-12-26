@@ -15,7 +15,7 @@ const order = (index: number) => ({ '--i': index }) as CSSProperties
 const FourZeroFour = () => (
   <p
     aria-hidden
-    className="focus-in flex items-center font-display font-medium text-[clamp(130px,min(27vw,32svh),340px)] leading-[0.78] tracking-[-0.06em]"
+    className="focus-in flex items-center font-display font-medium text-[clamp(130px,min(27vw,30svh),340px)] leading-[0.78] tracking-[-0.06em]"
   >
     4
     <LogoMark className="mx-[0.03em] size-[0.7em]" />4
@@ -41,7 +41,7 @@ export default function NotFound() {
             </a>
             <ThemeToggle />
           </header>
-          <main className="relative z-10 flex flex-1 flex-col items-center justify-center gap-8 px-6 pt-2 pb-[clamp(220px,min(32vw,42svh),420px)] text-center">
+          <main className="grid shrink-0 justify-items-center gap-[clamp(20px,4svh,36px)] px-6 pt-[4svh] text-center">
             <FourZeroFour />
             <div className="focus-in grid gap-3" style={order(2)}>
               <h1 className="font-display font-medium text-[clamp(28px,4vw,42px)] leading-none tracking-[-0.045em]">
@@ -66,7 +66,11 @@ export default function NotFound() {
               </Button>
             </div>
           </main>
-          <Horizon />
+          {/* The print starts just under the buttons and runs off the window.
+              Its picture is 5 by 2, and the top of it is empty. */}
+          <div className="relative mt-6 min-h-[220px] flex-1 overflow-hidden [--print:max(100vw,760px)]">
+            <Horizon className="top-[max(calc(var(--print)*-0.11),calc(100%-var(--print)*0.4))] bottom-auto" />
+          </div>
         </div>
       </InkProvider>
     </RootLayout>

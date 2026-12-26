@@ -29,7 +29,8 @@ vec3 shaded(vec3 lab, float light) {
 
 vec3 grained(vec3 lab, vec2 uv, float amount) {
   vec2 at = floor(uv * u_size / u_scale * 0.9);
-  lab.x += (hash(at + 3.1) - 0.5) * amount;
+  // A small picture has fewer, larger specks, so they are fainter.
+  lab.x += (hash(at + 3.1) - 0.5) * amount * clamp(u_scale, 0.35, 1.0);
   return lab;
 }
 `

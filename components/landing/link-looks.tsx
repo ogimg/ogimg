@@ -18,7 +18,7 @@ const subject: Subject = {
   title: own.title,
   description: own.description,
   site: own.domain,
-  icon: '/logo.svg',
+  icon: '/favicon.png',
   font: 'host',
   paper: '#fbfbfc',
   ink: '#0b0b0d',

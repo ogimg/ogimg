@@ -9,16 +9,35 @@ import { cn } from '@/lib/utils'
 
 type DesignPreviewProps = {
   design: Design
-  /** Raster width in pixels. Defaults to twice a typical thumbnail. */
+  /** Raster width in pixels until the size on screen is known. */
   width?: number
+  /** Keeps `width` at any size, for prints that are scaled up on purpose. */
+  fixed?: boolean
   label?: string
   className?: string
+}
+
+/** Wide enough for any preview on a Retina screen. */
+const largest = 2400
+
+/**
+ * One pixel drawn for each pixel shown, since scaling a canvas makes it soft.
+ * A preview that covers a taller box is cropped, so it is drawn wider.
+ */
+function pixelsOf(canvas: HTMLCanvasElement, design: Design, base: number) {
+  const { clientWidth, clientHeight } = canvas
+  if (!clientWidth) return base
+  const covers = getComputedStyle(canvas).objectFit === 'cover'
+  const tall = covers ? (clientHeight * design.width) / design.height : 0
+  const shown = Math.max(clientWidth, tall) * window.devicePixelRatio
+  return Math.min(largest, Math.ceil(shown))
 }
 
 /** A picture of a design. It waits until it is near the screen to paint. */
 export function DesignPreview({
   design,
-  width = 640,
+  width: base = 640,
+  fixed = false,
   label,
   className,
 }: DesignPreviewProps) {
@@ -50,6 +69,7 @@ export function DesignPreview({
     function draw() {
       const ctx = canvas.current?.getContext('2d')
       if (!current || !ready || !canvas.current || !ctx) return
+      const width = fixed ? base : pixelsOf(canvas.current, ready, base)
       const scale = width / ready.width
       const height = Math.round(ready.height * scale)
       if (canvas.current.width !== width || canvas.current.height !== height) {
@@ -67,20 +87,33 @@ export function DesignPreview({
       else draw()
     })
     const stop = subscribeAssets(draw)
+    let timer = 0
+    const sizes = new ResizeObserver(() => {
+      if (fixed || fresh.current) return
+      clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        const element = canvas.current
+        if (!element || !ready) return
+        if (element.width !== pixelsOf(element, ready, base)) draw()
+      }, 140)
+    })
+    if (canvas.current) sizes.observe(canvas.current)
     return () => {
       current = false
       cancel()
       stop()
+      clearTimeout(timer)
+      sizes.disconnect()
     }
-  }, [design, width, visible])
+  }, [design, base, fixed, visible])
 
   return (
     <canvas
       ref={canvas}
       role="img"
       aria-label={label ?? design.name}
-      width={width}
-      height={Math.round((width * design.height) / design.width)}
+      width={base}
+      height={Math.round((base * design.height) / design.width)}
       className={cn(
         'block h-auto w-full bg-tile transition-[opacity,filter] duration-500 ease-out',
         !painted && 'opacity-0 blur-sm',

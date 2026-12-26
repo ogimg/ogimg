@@ -36,6 +36,7 @@ export function Horizon({ className }: { className?: string }) {
     >
       <DesignPreview
         design={design}
+        fixed
         width={1600}
         label=""
         className="!bg-transparent min-w-[760px] [image-rendering:pixelated]"

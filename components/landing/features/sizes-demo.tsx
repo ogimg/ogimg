@@ -27,8 +27,8 @@ export function SizesDemo() {
   }, [id])
   const ratio = design.width / design.height
   return (
-    <div className="grid gap-2.5">
-      <div className="grid aspect-[640/560] place-items-center rounded-[20px] bg-tile p-5">
+    <div className="flex flex-1 flex-col gap-2.5">
+      <div className="grid aspect-[640/560] flex-1 place-items-center lg:aspect-auto rounded-[20px] bg-tile p-5">
         <div
           className="overflow-hidden rounded-[12px] shadow-float transition-[width] duration-400 ease-out"
           style={{ width: `${Math.min(100, ratio * 84)}%` }}

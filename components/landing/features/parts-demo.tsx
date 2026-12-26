@@ -7,6 +7,7 @@ import { parts, previewPart } from '@/lib/editor/parts'
 import type { Design } from '@/lib/editor/types'
 import { dressed } from '@/lib/editor/wallpapers'
 import { playSound } from '@/lib/sound'
+import { DemoPicture } from './demo-picture'
 
 /** One of each kind, on a backdrop whose colors it takes on. */
 const shelf = [
@@ -36,7 +37,7 @@ export function PartsDemo() {
     let current = true
     const built = shelf.flatMap(({ id, backdrop }) => {
       const part = parts.find((item) => item.id === id)
-      return part ? previewPart(part, homeOf(backdrop)) : []
+      return part ? previewPart(part, homeOf(backdrop), 470) : []
     })
     Promise.all(built).then((next) => current && setDesigns(next))
     return () => {
@@ -46,16 +47,12 @@ export function PartsDemo() {
 
   const design = designs[index]
   return (
-    <div className="grid gap-2.5">
-      <div className="aspect-[4/3] overflow-hidden rounded-[20px] bg-tile shadow-panel">
-        {design && (
-          <DesignPreview
-            design={design}
-            width={960}
-            label={`The ${design.name} component`}
-          />
-        )}
-      </div>
+    <div className="flex flex-1 flex-col gap-2.5">
+      <DemoPicture
+        design={design}
+        label={`The ${design?.name ?? ''} component`}
+        className="aspect-[480/470]"
+      />
       <div className="grid grid-cols-4 gap-2.5">
         {shelf.map(({ id }, at) => (
           <button

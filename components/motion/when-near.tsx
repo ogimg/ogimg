@@ -31,11 +31,10 @@ export function WhenNear({
     return () => observer.disconnect()
   }, [])
   return (
-    <div
-      ref={place}
-      className={cn('grid grid-cols-[minmax(0,1fr)] content-center', className)}
-    >
-      {near && <div>{children}</div>}
+    <div ref={place} className={cn('flex flex-1 flex-col', className)}>
+      {near && (
+        <div className="flex min-w-0 flex-1 flex-col *:w-full">{children}</div>
+      )}
     </div>
   )
 }

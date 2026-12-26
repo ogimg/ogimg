@@ -20,7 +20,7 @@ import type { Design } from '@/lib/editor/types'
 import { prepareDesign } from '@/lib/render'
 import { fieldIds } from '@/lib/render/scenes'
 import { playSound } from '@/lib/sound'
-import { ownCover } from './own'
+import { heroDesign } from './own'
 
 function Controls() {
   const store = useEditorStore()
@@ -105,12 +105,12 @@ function Controls() {
   )
 }
 
-/** The editor's own stage and store, with ogimg's cover on it. */
+/** The editor's own stage and store, ready to play with. */
 export function LiveCanvas() {
   const [design, setDesign] = useState<Design | null>(null)
   useEffect(() => {
     let current = true
-    prepareDesign(ownCover).then((next) => current && setDesign(next))
+    prepareDesign(heroDesign).then((next) => current && setDesign(next))
     return () => {
       current = false
     }

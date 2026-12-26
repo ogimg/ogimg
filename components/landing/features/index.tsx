@@ -15,7 +15,7 @@ export function Features() {
       <Feature
         className="lg:col-span-5"
         title="A border made of glass"
-        text="Set how wide and how solid it is, round the corners, and tilt the whole picture in 3D."
+        text="A see-through rim that lifts any picture off its backdrop. Set its width and strength, then tilt it all in 3D."
       >
         <Demo id="border" />
       </Feature>
@@ -29,7 +29,7 @@ export function Features() {
       <Feature
         className="lg:col-span-5"
         title="Drop in a component"
-        text="Twenty-six of them: code blocks, charts, checklists, buttons, big numbers. Each takes on the colors of your design, and every word stays editable."
+        text="Code, charts, checklists, buttons and 22 more. They take on your colors and stay editable."
       >
         <Demo id="parts" />
       </Feature>
@@ -49,8 +49,8 @@ export function Features() {
       </Feature>
       <Feature
         className="lg:col-span-4"
-        title="Say what matters"
-        text="Arrows, pens, numbered steps, and a blur for what nobody should read."
+        title="Explain a screenshot"
+        text="For changelogs and bug reports. Point, number the steps, or hide what is private."
       >
         <Demo id="annotate" />
       </Feature>
