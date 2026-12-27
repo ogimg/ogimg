@@ -1,158 +1,91 @@
-<!-- # ogimg -->
-
-> _**The OG image generator for everyone. shipped fast.**_
-
 <div align="center">
-  <img src="./public/favicon.png" alt="ogimg logo" height="90" />
-  <br /><br />
-  <p align="left">
-    <strong>Create stunning Open Graph (OG) images for your website.</strong>
-    A free, open-source, modern OG image generator built with Next.js — made to help you design brand-consistent link previews that look great everywhere.
-    <br /><br />
-    <em>Ideal for Next.js/React apps (and any site that needs better social sharing).</em>
-  </p>
+  <a href="https://ogimg.art">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.png" />
+      <img src=".github/readme/banner-light.png" alt="Cooking ogimg" width="100%" />
+    </picture>
+  </a>
   <br />
-  <p align="center">
-    <img src="https://img.shields.io/github/stars/ogimg/ogimg?style=social" alt="GitHub stars" />
-    <img src="https://img.shields.io/github/forks/ogimg/ogimg?style=social" alt="GitHub forks" />
-    <img src="https://img.shields.io/github/license/ogimg/ogimg?style=social" alt="License" />
-  </p>
+  <br />
+
+**Design the picture people see when they share your link.**<br />
+A new open source editor for Open Graph images. No account, no watermark.
+
+<a href="https://github.com/ogimg/ogimg/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ogimg/ogimg?style=flat&logo=github&logoColor=fff&labelColor=0b0b0d&color=3361f5" /></a>
+<a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache_2.0-3361f5?style=flat&labelColor=0b0b0d" /></a>
+<a href="https://x.com/ogimg_art"><img alt="Follow @ogimg_art on X" src="https://img.shields.io/badge/follow-%40ogimg__art-3361f5?style=flat&logo=x&logoColor=fff&labelColor=0b0b0d" /></a>
+
+[**Star ogimg**](https://github.com/ogimg/ogimg) &nbsp;·&nbsp; [Website](https://ogimg.art) &nbsp;·&nbsp; [Run it early](https://github.com/ogimg/ogimg/tree/staging#run-locally) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/megh-bari)
+
 </div>
 
----
+<br />
 
-## Visit: **[ogimg.art](https://ogimg.art)**
+<a href="https://github.com/ogimg/ogimg/tree/staging">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/editor-dark.webp" />
+    <img src=".github/readme/editor-light.webp" alt="The new ogimg editor: templates on the left, the canvas in the middle and backdrops on the right" width="100%" />
+  </picture>
+</a>
 
-![UI Image](./public/snapshots/readme-1.png)
-![UI Image](./public/snapshots/readme-2.png)
-![UI Image](./public/snapshots/readme-3.png)
-![UI Image](./public/snapshots/readme-4.png)
-![UI Image](./public/snapshots/readme-5.png)
-![UI Image](./public/snapshots/readme-6.png)
+> **Still cooking.** The new editor is on the [`staging`](https://github.com/ogimg/ogimg/tree/staging) branch and is not on [ogimg.art](https://ogimg.art) yet. Star the [repository](https://github.com/ogimg/ogimg) to keep it close.
 
-> _**Status:** Landing page is live. The editor route (`/editor`) is linked in the UI, but not implemented yet (cooking)._
+## Made with ogimg
 
-## Features
+Nine of its templates, exported as they are. Every word, color and layer can be changed.
 
-- **Clean, modern landing** - polished UI with dark mode
-- **Developer-centric stack** - Next.js App Router + TypeScript + Tailwind CSS
-- **Design system ready** - Radix UI + shadcn/ui components
+<table>
+  <tr>
+    <td width="33%"><img src=".github/readme/covers/monolith.webp" alt="The Monolith template" /></td>
+    <td width="33%"><img src=".github/readme/covers/changelog.webp" alt="The Changelog template" /></td>
+    <td width="33%"><img src=".github/readme/covers/vermilion.webp" alt="The Vermilion template" /></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src=".github/readme/covers/swatchbook.webp" alt="The Swatchbook template" /></td>
+    <td width="33%"><img src=".github/readme/covers/tidewater.webp" alt="The Tidewater template" /></td>
+    <td width="33%"><img src=".github/readme/covers/fathom.webp" alt="The Fathom template" /></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src=".github/readme/covers/penumbra.webp" alt="The Penumbra template" /></td>
+    <td width="33%"><img src=".github/readme/covers/walkthrough.webp" alt="The Walkthrough template" /></td>
+    <td width="33%"><img src=".github/readme/covers/release.webp" alt="The Release template" /></td>
+  </tr>
+</table>
 
-## Tech Stack
+## What it does
 
-- **Next.js 16** (App Router) + **React 19**
-- **TypeScript**
-- **Tailwind CSS v4**
-- **Radix UI** + **shadcn/ui**
-- **next-themes** (theme switching) + theme switch animation
-- **motion** (UI animations)
-- **Biome** (lint/format)
+- **Starts from your link.** Paste an address and get designs made from the page: its picture, headline, icon and colors.
+- **Works like a real canvas.** Drag, resize, rotate, snap, group and undo. Text, images, shapes, arrows, pens and stickers.
+- **Paints its own backdrops.** 26 wallpapers, seven styles of gradient, and photos printed as dither, scan, halftone or ASCII.
+- **Shows it before you ship it.** See the link as X, LinkedIn, Slack, Discord and Messages show it, in light and dark.
+- **Exports what you see.** PNG, JPEG or WebP at up to 3×, or straight to the clipboard.
 
-## Getting Started
+## Run locally
 
-### Prerequisites
-
-- Node.js **18+** (recommended **20+**)
-- pnpm / npm / yarn / bun
-
-### Installation
+The new editor lives on `staging`. You need Node.js 24.
 
 ```bash
-git clone https://github.com/ogimg/ogimg.git
+git clone -b staging https://github.com/ogimg/ogimg.git
 cd ogimg
-pnpm install
-# or
-npm install
-```
-
-### Run locally
-
-```bash
-pnpm dev
-# or
+npm ci
 npm run dev
 ```
 
-Then open `http://localhost:3000`.
-
-## Scripts
-
-```bash
-# dev server
-pnpm dev
-# or
-npm run dev
-
-# production build + start
-pnpm build
-pnpm start
-# or
-npm run build
-npm run start
-
-# lint/format (Biome)
-pnpm lint
-pnpm lint:fix
-pnpm format
-# or
-npm run lint
-npm run lint:fix
-npm run format
-```
-
-## How to Use
-
-1. Open **[ogimg.art](https://ogimg.art)**.
-2. Click **Start Designing** to open the editor (coming soon).
-3. Choose a template, add your title/branding, and tweak colors/fonts.
-4. Export the result as a PNG and use it as your Open Graph image.
-
-## Project Structure
-
-```
-ogimg/
-├── app/                # Next.js routes, layout, global styles
-├── components/         # UI + landing components
-├── constants/          # site URLs, social links, feature list
-├── lib/                # shared utilities and font config
-├── public/             # static assets (logo, screenshots, etc.)
-└── app/metadata.ts     # SEO/OpenGraph/Twitter metadata
-```
-
-## Deployment
-
-This is a standard Next.js app and deploys cleanly on Vercel.
-
-- Build: `pnpm build` (or `npm run build`)
-- Start: `pnpm start` (or `npm run start`)
+Open [localhost:3000](http://localhost:3000). There are no keys to set up. The `main` branch holds the announcement page you see on [ogimg.art](https://ogimg.art).
 
 ## Contributing
 
-- Open an issue or PR on `https://github.com/ogimg/ogimg`
-- Please read `CONTRIBUTING.md` and follow `CODE_OF_CONDUCT.md`
-- Please run `pnpm lint` (or `npm run lint`) before submitting changes
+Issues and pull requests are welcome. Read the [contribution guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md), and open pull requests against `staging`.
 
-## License
+<a href="https://github.com/ogimg/ogimg/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ogimg/ogimg" alt="People who have contributed to ogimg" />
+</a>
 
-Licensed under the **Apache License 2.0**. See `LICENSE`.
+## Sponsors
 
-## Support
+ogimg is free, and sponsors help keep it that way. Become one on [GitHub Sponsors](https://github.com/sponsors/megh-bari).
 
-For questions, issues, or suggestions:
-
-- Open an issue on GitHub
-- Check existing issues before creating new ones
-- Provide detailed information for bug reports
-
-## Built By
-
-- Twitter(X): [@meghtrix](https://x.com/meghtrix)
-- Alternate Twitter(X): [@ogimg_art](https://x.com/ogimg_art)
-- GitHub: [@megh-bari](https://github.com/megh-bari)
-
-If you like this project, consider giving it a ⭐️ on GitHub and sharing it with others!
-
-## Star History
+## Star history
 
 <a href="https://www.star-history.com/#ogimg/ogimg&type=date&legend=top-left">
  <picture>
@@ -162,4 +95,16 @@ If you like this project, consider giving it a ⭐️ on GitHub and sharing it w
  </picture>
 </a>
 
-> _**Happy coding!**_
+## License
+
+The code is under the [Apache License 2.0](LICENSE). It does not cover the ogimg name and logo.
+
+<div align="center">
+  <br />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/symbol-white.svg" />
+    <img src=".github/readme/symbol-black.svg" alt="" width="24" />
+  </picture>
+  <br /><br />
+  <sub>Built by <a href="https://github.com/megh-bari">Megh Bari</a> · <a href="https://x.com/meghtrix">@meghtrix</a></sub>
+</div>
