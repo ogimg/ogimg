@@ -29,14 +29,14 @@ export function Features() {
       <Feature
         className="lg:col-span-5"
         title="Drop in a component"
-        text="Code, charts, checklists, buttons and 22 more. They take on your colors and stay editable."
+        text="Code, charts, checklists, buttons and 30 more. They take on your colors and stay editable."
       >
         <Demo id="parts" />
       </Feature>
       <Feature
         className="lg:col-span-5"
         title="Fonts that go together"
-        text="Thirty-eight open source typefaces, and thirteen pairs that set the whole design in one press."
+        text="Thirty-nine open source typefaces, and thirteen pairs that set the whole design in one press."
       >
         <Demo id="fonts" />
       </Feature>

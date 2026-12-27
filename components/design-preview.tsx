@@ -13,6 +13,8 @@ type DesignPreviewProps = {
   width?: number
   /** Keeps `width` at any size, for prints that are scaled up on purpose. */
   fixed?: boolean
+  /** More pixels than the screen shows, for a preview that turns in 3D. */
+  detail?: number
   label?: string
   className?: string
 }
@@ -24,12 +26,17 @@ const largest = 2400
  * One pixel drawn for each pixel shown, since scaling a canvas makes it soft.
  * A preview that covers a taller box is cropped, so it is drawn wider.
  */
-function pixelsOf(canvas: HTMLCanvasElement, design: Design, base: number) {
+function pixelsOf(
+  canvas: HTMLCanvasElement,
+  design: Design,
+  base: number,
+  detail: number,
+) {
   const { clientWidth, clientHeight } = canvas
   if (!clientWidth) return base
   const covers = getComputedStyle(canvas).objectFit === 'cover'
   const tall = covers ? (clientHeight * design.width) / design.height : 0
-  const shown = Math.max(clientWidth, tall) * window.devicePixelRatio
+  const shown = Math.max(clientWidth, tall) * window.devicePixelRatio * detail
   return Math.min(largest, Math.ceil(shown))
 }
 
@@ -38,6 +45,7 @@ export function DesignPreview({
   design,
   width: base = 640,
   fixed = false,
+  detail = 1,
   label,
   className,
 }: DesignPreviewProps) {
@@ -69,7 +77,7 @@ export function DesignPreview({
     function draw() {
       const ctx = canvas.current?.getContext('2d')
       if (!current || !ready || !canvas.current || !ctx) return
-      const width = fixed ? base : pixelsOf(canvas.current, ready, base)
+      const width = fixed ? base : pixelsOf(canvas.current, ready, base, detail)
       const scale = width / ready.width
       const height = Math.round(ready.height * scale)
       if (canvas.current.width !== width || canvas.current.height !== height) {
@@ -94,7 +102,7 @@ export function DesignPreview({
       timer = window.setTimeout(() => {
         const element = canvas.current
         if (!element || !ready) return
-        if (element.width !== pixelsOf(element, ready, base)) draw()
+        if (element.width !== pixelsOf(element, ready, base, detail)) draw()
       }, 140)
     })
     if (canvas.current) sizes.observe(canvas.current)
@@ -105,7 +113,7 @@ export function DesignPreview({
       clearTimeout(timer)
       sizes.disconnect()
     }
-  }, [design, base, fixed, visible])
+  }, [design, base, fixed, detail, visible])
 
   return (
     <canvas

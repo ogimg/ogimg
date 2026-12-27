@@ -1,75 +1,82 @@
 'use client'
 
-import { type PointerEvent, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { DesignPreview } from '@/components/design-preview'
 import { SliderField } from '@/components/fields'
+import { useLean } from '@/components/motion/use-lean'
 import { createDesign, createImage, defaultBackdrop } from '@/lib/editor/create'
 import { withFrame } from '@/lib/editor/frames'
+import { tuned } from '@/lib/editor/gradient'
 import { samples } from '@/lib/editor/samples'
 import { dressed, wallpapers } from '@/lib/editor/wallpapers'
 import { DemoPicture } from './demo-picture'
 
+const size = { width: 720, height: 780 }
 const rest = { x: 5, y: -10 }
+const reach = { x: 14, y: 18 }
 
 /** Petals have edges, so the glass has something to show through. */
-const backdrop = {
-  ...defaultBackdrop,
-  kind: 'wallpaper' as const,
-  ...dressed('bloom', wallpapers.bloom.colorways[2]),
-}
+const petals = dressed('bloom', wallpapers.bloom.colorways[2])
+const paper = createDesign({
+  ...size,
+  name: 'Petals in pixels',
+  backdrop: {
+    ...defaultBackdrop,
+    kind: 'wallpaper',
+    ...petals,
+    gradient: tuned(petals.gradient, 'pixels', 30),
+  },
+})
 
-/** The glass border, on a cover that leans toward the pointer. */
+/**
+ * The glass border, on a cover that leans toward the pointer. The backdrop and
+ * the cover are two pictures, so leaning does not paint either of them again.
+ */
 export function BorderDemo() {
   const [edge, setEdge] = useState(26)
   const [solid, setSolid] = useState(38)
-  const [tilt, setTilt] = useState(rest)
-  const pending = useRef(0)
-  const design = useMemo(() => {
+  const { ref, style, events } = useLean<HTMLDivElement>({ rest, reach })
+  const cover = useMemo(() => {
     const picture = createImage({
       ...samples.cover,
       id: 'picture',
       x: 360,
       y: 390,
-      width: 560,
+      width: 580,
       radius: 26,
       shadow: 60,
       frame: 'glass',
       edgeOpacity: solid,
-      tiltX: tilt.x,
-      tiltY: tilt.y,
     })
     return createDesign({
+      ...size,
       name: 'Glass border',
-      width: 720,
-      height: 780,
-      backdrop,
+      backdrop: { ...defaultBackdrop, kind: 'none' },
       layers: [withFrame(picture, { edge })],
     })
-  }, [edge, solid, tilt])
-
-  function lean(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' || pending.current) return
-    const box = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - box.left) / box.width - 0.5
-    const y = (event.clientY - box.top) / box.height - 0.5
-    // One update per frame is all the canvas can show.
-    pending.current = requestAnimationFrame(() => {
-      pending.current = 0
-      setTilt({ x: Math.round(-y * 26), y: Math.round(x * 34) })
-    })
-  }
+  }, [edge, solid])
 
   return (
     <div className="flex flex-1 flex-col gap-2.5">
-      <div
-        onPointerMove={lean}
-        onPointerLeave={() => setTilt(rest)}
-        className="flex flex-1 flex-col"
-      >
+      <div {...events} className="flex flex-1 flex-col">
         <DemoPicture
-          design={design}
-          label="A cover in a glass border, tilted in 3D"
+          design={paper}
+          label="Petals in large orange pixels"
           className="aspect-[6/5]"
-        />
+        >
+          <div
+            ref={ref}
+            style={style}
+            className="absolute inset-0 will-change-transform"
+          >
+            <DesignPreview
+              design={cover}
+              detail={1.5}
+              label="A white cover in a glass border, tilted in 3D"
+              className="size-full bg-transparent object-cover"
+            />
+          </div>
+        </DemoPicture>
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         <SliderField

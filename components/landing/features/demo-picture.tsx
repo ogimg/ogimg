@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import type { Design } from '@/lib/editor/types'
 import { cn } from '@/lib/utils'
@@ -10,10 +11,13 @@ export const DemoPicture = ({
   design,
   label,
   className,
+  children,
 }: {
   design?: Design
   label: string
   className?: string
+  /** Lies on top of the picture. */
+  children?: ReactNode
 }) => (
   <div
     className={cn(
@@ -29,5 +33,6 @@ export const DemoPicture = ({
         className="absolute inset-0 size-full object-cover"
       />
     )}
+    {children}
   </div>
 )

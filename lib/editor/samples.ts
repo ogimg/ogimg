@@ -12,7 +12,7 @@ export const samples = {
   uiExport: { asset: '/samples/ui-export.webp', ratio: 292 / 208 },
   uiDetails: { asset: '/samples/ui-details.webp', ratio: 371 / 327 },
   /** A cover made and exported with ogimg. */
-  cover: { asset: '/samples/cover.webp', ratio: 2000 / 1250 },
+  cover: { asset: '/samples/pixel-cover.webp', ratio: 2400 / 1500 },
   board: { asset: '/samples/board.webp', ratio: 2400 / 1500 },
   chart: { asset: '/samples/chart.webp', ratio: 1600 / 859 },
   goal: { asset: '/samples/goal.webp', ratio: 1100 / 1097 },

@@ -12,9 +12,9 @@ import { cn } from '@/lib/utils'
 
 /** Three at most. The footer has everything else. */
 const links = [
+  { href: '/#features', label: 'Feature' },
   { href: '/#templates', label: 'Templates' },
   { href: '/projects', label: 'Projects' },
-  { href: SOCIAL_LINKS.github, label: 'GitHub' },
 ]
 
 /** The curve that joins the bar to the top edge of the window. */
