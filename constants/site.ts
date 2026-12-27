@@ -29,7 +29,7 @@ export const LICENSE = {
 export const SOCIAL_LINKS = {
   github: 'https://github.com/ogimg/ogimg',
   githubIssues: 'https://github.com/ogimg/ogimg/issues',
-  x: 'https://x.com/ogimg_art',
+  x: 'https://x.com/ogimg_dev',
   author: {
     name: 'Megh Bari',
     url: 'https://github.com/megh-bari',
