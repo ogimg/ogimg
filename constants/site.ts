@@ -6,24 +6,32 @@
 export const SITE_URL = 'https://ogimg.art' as const
 
 export const SITE_INFO = {
-  title: 'ogimg – Open Graph Image Generator',
+  title: 'Cooking ogimg – Open Graph Image Generator',
   description:
-    'Create stunning Open Graph images for your website. Free, open-source, and built with Next.js.',
+    'A new editor for the picture people see when they share your link. Free, open source, and on its way.',
   url: SITE_URL,
   siteName: 'ogimg',
-  openGraphImage: `${SITE_URL}/og-image.png`,
-  twitterImage: `${SITE_URL}/og-image.png`,
+  openGraphImage: `${SITE_URL}/og-cooking.png`,
+  twitterImage: `${SITE_URL}/og-cooking.png`,
   favicon: '/favicon.png',
+  appleIcon: '/apple-icon.png',
   logo: '/logo.svg',
+} as const
+
+export const LICENSE = {
+  name: 'Apache 2.0',
+  url: 'https://github.com/ogimg/ogimg/blob/HEAD/LICENSE',
 } as const
 
 export const SOCIAL_LINKS = {
   github: 'https://github.com/ogimg/ogimg',
   githubIssues: 'https://github.com/ogimg/ogimg/issues',
+  x: 'https://x.com/ogimg_dev',
   twitter: 'https://twitter.com/meghtrix',
   author: {
     name: 'Megh Bari',
     url: 'https://github.com/megh-bari',
+    website: 'https://megh.me',
     twitter: '@meghtrix',
   },
 } as const

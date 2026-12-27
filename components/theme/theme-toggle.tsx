@@ -2,75 +2,65 @@
 
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { useEffect, useRef } from 'react'
-import {
-  ThemeAnimationType,
-  useModeAnimation,
-} from 'react-theme-switch-animation'
-import { Button } from '@/components/ui/button'
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { cn } from '@/lib/utils'
 
-interface ThemeToggleProps {
-  className?: string
-}
+export function ThemeToggle({ className }: { className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme()
+  const sound = useRef<HTMLAudioElement>(null)
 
-export function ThemeToggle({ className }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme()
-  const { ref, toggleSwitchTheme, isDarkMode } = useModeAnimation({
-    animationType: ThemeAnimationType.CIRCLE,
-    isDarkMode: theme === 'dark',
-    onDarkModeChange: (nextIsDark) => setTheme(nextIsDark ? 'dark' : 'light'),
-  })
-
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-
-  // Preload audio on component mount
-  useEffect(() => {
-    audioRef.current = new Audio('/sounds/theme-toggle.mp3')
-    audioRef.current.volume = 0.4
-    audioRef.current.preload = 'auto'
-
-    // Load the audio
-    audioRef.current.load()
-
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current = null
-      }
-    }
-  }, [])
-
-  const playSound = () => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio('/sounds/theme-toggle.mp3')
-    }
-
-    audioRef.current.currentTime = 0
-    audioRef.current.play().catch((error) => {
-      console.warn('Failed to play audio:', error)
-    })
+  function click() {
+    sound.current ??= new Audio('/sounds/theme-toggle.mp3')
+    sound.current.volume = 0.4
+    sound.current.currentTime = 0
+    sound.current.play().catch(() => {})
   }
 
-  const handleToggle = () => {
-    playSound()
-    toggleSwitchTheme()
+  /** Dark comes down from the top. Light comes back up from the bottom. */
+  function toggle() {
+    const next = resolvedTheme === 'dark' ? 'light' : 'dark'
+    click()
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    if (!document.startViewTransition || reduced) {
+      setTheme(next)
+      return
+    }
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(next))
+      // next-themes writes the class in an effect. Set it now for the snapshot.
+      document.documentElement.classList.toggle('dark', next === 'dark')
+    })
+    const from = next === 'dark' ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)'
+    transition.ready
+      .then(() =>
+        document.documentElement.animate(
+          { clipPath: [from, 'inset(0 0 0 0)'] },
+          {
+            duration: 700,
+            easing: 'cubic-bezier(0.76, 0, 0.2, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        ),
+      )
+      .catch(() => {})
   }
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      ref={ref}
+    <button
+      type="button"
+      aria-label="Switch theme"
+      title="Switch theme"
+      onClick={toggle}
       className={cn(
-        'relative rounded-full border border-transparent p-2 text-muted-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground hover:shadow-sm',
+        'pressable grid size-10 place-items-center rounded-[13px] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground [&_svg]:size-[18px]',
         className,
       )}
-      onClick={() => {
-        handleToggle()
-      }}
     >
-      {isDarkMode ? <Moon size={18} /> : <Sun size={18} />}
-    </Button>
+      <Sun className="dark:hidden" />
+      <Moon className="hidden dark:block" />
+    </button>
   )
 }

@@ -48,7 +48,7 @@ export const baseMetaData: Metadata = {
 
   icons: {
     icon: SITE_INFO.favicon,
-    apple: SITE_INFO.favicon,
+    apple: SITE_INFO.appleIcon,
     shortcut: SITE_INFO.favicon,
   },
 
@@ -65,7 +65,7 @@ export const baseMetaData: Metadata = {
         url: SITE_INFO.openGraphImage,
         width: 1200,
         height: 630,
-        alt: `${SITE_INFO.siteName} – Open Graph Image Generator`,
+        alt: 'Cooking ogimg, the open source Open Graph image editor',
       },
     ],
   },

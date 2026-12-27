@@ -1,44 +1,25 @@
-import { ArrowLeft, Home } from 'lucide-react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { Logo } from '@/components/brand/logo'
+import { Rails } from '@/components/layout/hairline'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black relative">
-      <div className="text-center px-4 max-w-2xl">
-        {/* 404 */}
-        <div className="mb-8">
-          <h1 className="text-8xl md:text-9xl font-bold text-black dark:text-white mb-2">
-            404
-          </h1>
-        </div>
-
-        {/* Content */}
-        <div className="space-y-4">
-          <h2 className="text-3xl md:text-4xl font-semibold text-black dark:text-white">
-            Page Not Found
-          </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-            The page you&apos;re looking for doesn&apos;t exist.
-          </p>
-        </div>
-
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
-          <Button asChild size="lg" className="rounded-full">
-            <Link href="/" className="flex items-center gap-2">
-              <Home className="h-4 w-4" />
-              Go Home
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="lg" className="rounded-full">
-            <Link href="/editor" className="flex items-center gap-2">
-              <ArrowLeft className="h-4 w-4" />
-              Back to Editor
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </div>
+    <Rails>
+      <main className="grid min-h-svh content-center justify-items-center gap-6 px-6 text-center">
+        <Logo />
+        <h1 className="font-display font-medium text-[clamp(40px,7vw,76px)] leading-[0.96] tracking-[-0.05em]">
+          Nothing is cooking here
+        </h1>
+        <p className="text-[17px] text-muted-foreground">
+          This page does not exist, or it has moved.
+        </p>
+        <Link
+          href="/"
+          className="pressable lit inline-flex h-12 items-center rounded-2xl px-5.5 font-medium text-[15px]"
+        >
+          Go to the homepage
+        </Link>
+      </main>
+    </Rails>
   )
 }
