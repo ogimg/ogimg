@@ -2,7 +2,7 @@ import { Check, Download, X } from 'lucide-react'
 import type { Metadata } from 'next'
 import { Hairline } from '@/components/layout/hairline'
 import { InkSwatches } from '@/components/site/ink-swatches'
-import { LogoTiles } from '@/components/site/logo-tiles'
+import { AppIconTile, LogoTiles } from '@/components/site/logo-tiles'
 import { SitePage, SiteSection } from '@/components/site/site-page'
 import { Button } from '@/components/ui/button'
 import { LICENSE } from '@/constants/site'
@@ -71,8 +71,8 @@ const RuleList = ({ kind }: { kind: keyof typeof rules }) => {
 export default function BrandPage() {
   return (
     <SitePage
-      title="A ring with a window in it"
-      intro="The symbol is a circle with the shape of a link card cut out of the middle. Here are the files, and how to use them."
+      title="An O, printed in pixels"
+      intro="Twelve pixels wide, with light on one side, printed the same way as our clouds. Here are the files, and how to use them."
       action={
         <Button variant="primary" size="lg" asChild>
           <a href="/brand/ogimg-brand.zip" download>
@@ -97,10 +97,17 @@ export default function BrandPage() {
       </SiteSection>
       <Hairline />
       <SiteSection
-        title="Name"
+        title="Wordmark"
         text="Always lowercase, also at the start of a sentence."
       >
         <LogoTiles file="wordmark" />
+      </SiteSection>
+      <Hairline />
+      <SiteSection
+        title="App icon"
+        text="For places that ask for a filled square: a phone, a store, a profile."
+      >
+        <AppIconTile />
       </SiteSection>
       <Hairline />
       <SiteSection

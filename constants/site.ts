@@ -14,6 +14,7 @@ export const SITE_INFO = {
   openGraphImage: `${SITE_URL}/og-image.png`,
   twitterImage: `${SITE_URL}/og-image.png`,
   favicon: '/favicon.png',
+  appleIcon: '/apple-icon.png',
   logo: '/logo.svg',
 } as const
 

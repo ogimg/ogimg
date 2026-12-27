@@ -4,6 +4,7 @@ import { ArrowUpRight, Github } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
+import { LogoMenu } from '@/components/brand/logo-menu'
 import { SoundMenu } from '@/components/theme/sound-menu'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -76,13 +77,15 @@ export function Navbar() {
             aria-label="Main"
             className="relative flex h-[60px] items-center justify-between gap-2 pr-2.5 pl-4"
           >
-            <Link
-              href="/"
-              aria-label="ogimg home"
-              className="pressable rounded-xl py-1.5 pr-1.5"
-            >
-              <Logo />
-            </Link>
+            <LogoMenu>
+              <Link
+                href="/"
+                aria-label="ogimg home"
+                className="pressable rounded-xl py-1.5 pr-1.5"
+              >
+                <Logo />
+              </Link>
+            </LogoMenu>
             <div className="flex items-center gap-0.5 max-md:hidden">
               {links.map((link) => (
                 <Link

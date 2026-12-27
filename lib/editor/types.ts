@@ -63,6 +63,7 @@ export type Effect = {
 export type FrameKind = 'none' | 'glass' | 'card' | 'stack' | 'fan'
 
 export type MarkId =
+  | 'ogimg'
   | 'ring'
   | 'peak'
   | 'bloom'

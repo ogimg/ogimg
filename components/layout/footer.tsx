@@ -2,6 +2,7 @@ import { Github, Heart } from 'lucide-react'
 import Link from 'next/link'
 import { RiTwitterXLine } from 'react-icons/ri'
 import { Logo } from '@/components/brand/logo'
+import { LogoMenu } from '@/components/brand/logo-menu'
 import { Scramble } from '@/components/motion/scramble'
 import {
   isExternal,
@@ -60,13 +61,15 @@ export function Footer() {
         <Hairline />
         <div className="grid gap-x-8 gap-y-12 px-6 py-14 md:px-10 lg:grid-cols-[1.5fr_2fr]">
           <div className="flex flex-col items-start gap-4">
-            <Link
-              href="/"
-              aria-label="ogimg home"
-              className="pressable rounded-xl"
-            >
-              <Logo />
-            </Link>
+            <LogoMenu>
+              <Link
+                href="/"
+                aria-label="ogimg home"
+                className="pressable rounded-xl"
+              >
+                <Logo />
+              </Link>
+            </LogoMenu>
             <p className="text-[17px] text-muted-foreground leading-relaxed">
               Open-source Open Graph image generator.
               <br />

@@ -26,7 +26,7 @@ typography:
 
 ## Idea
 
-ogimg prints pictures. Its mark is a ring with a rounded square cut out, and its texture is ordered dither. The hero is a bank of clouds printed in dots, low enough to leave the headline on clean paper, drifting behind the live canvas. Everything around the print stays quiet, neutral and rounded.
+ogimg prints pictures. Its mark is an O on a grid of 12 by 12 pixels, with light on one side. It is always one color, and it is used at 12, 24, 36 pixels and so on, where every pixel is whole. Under the pointer the missing pixels fill in. A right click on it, or a long press, opens a menu with its files. On the brand page it stands between guides that touch its edges, never on a sheet. Its texture is ordered dither. The hero is a bank of clouds printed in dots, low enough to leave the headline on clean paper, drifting behind the live canvas. Everything around the print stays quiet, neutral and rounded.
 
 ## Color
 
@@ -62,7 +62,7 @@ Corners are concentric. A card is 24px, and with 12px of padding the fields insi
 
 ## Drafting paper
 
-`sheet` is a 24px grid with a cross at every fourth line. It means "nothing here yet, or work in progress", so it lies under the canvas, on an empty canvas, behind the link preview, on empty states and under the logos on the brand page. One cross is always in the middle. Two sheets with the same middle line up, which is why the grid runs on from the table through an empty canvas.
+`sheet` is a 24px grid with a cross at every fourth line. It means "nothing here yet, or work in progress", so it lies under the canvas, on an empty canvas, behind the link preview, and on empty states. One cross is always in the middle. Two sheets with the same middle line up, which is why the grid runs on from the table through an empty canvas.
 
 ## The editor
 

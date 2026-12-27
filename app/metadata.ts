@@ -48,7 +48,7 @@ export const baseMetaData: Metadata = {
 
   icons: {
     icon: SITE_INFO.favicon,
-    apple: SITE_INFO.favicon,
+    apple: SITE_INFO.appleIcon,
     shortcut: SITE_INFO.favicon,
   },
 

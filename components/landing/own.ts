@@ -36,7 +36,7 @@ const editor = createImage({
 
 const mark = createMark({
   id: 'mark',
-  mark: 'ring',
+  mark: 'ogimg',
   name: 'Logo',
   x: 108,
   y: 108,

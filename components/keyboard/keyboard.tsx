@@ -63,7 +63,7 @@ export function Keyboard({
       className="keyboard-case @container select-none rounded-[clamp(20px,2.6vw,34px)] p-[clamp(10px,1.4vw,18px)]"
     >
       <div className="flex items-center justify-between px-1.5 pb-[clamp(10px,1.4vw,18px)]">
-        <LogoMark className="size-7 text-foreground/25" />
+        <LogoMark className="size-6 text-foreground/25" />
         <div className="keyboard-screen flex h-11 w-[clamp(220px,34%,320px)] items-center justify-between gap-4 rounded-[12px] px-4 font-mono text-[13px]">
           <span className="truncate">{screen.label}</span>
           <span className="shrink-0 opacity-60">{screen.keys}</span>

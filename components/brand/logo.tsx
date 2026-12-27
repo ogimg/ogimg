@@ -1,25 +1,23 @@
+import { mark } from '@/lib/site/mark'
 import { cn } from '@/lib/utils'
 
 /**
- * The ogimg mark: a ring with a rounded square cut out of it. It is drawn in
- * the current text color, so it works on light and dark without an inverted
- * file. The outline matches public/logo.svg.
+ * The ogimg mark, in the current text color, so it works on light and dark
+ * without a second file. The drawing is in lib/site/mark.ts.
  */
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 256 256"
-      aria-hidden="true"
-      className={cn('size-6', className)}
-    >
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M128 0a128 128 0 1 1 0 256a128 128 0 0 1 0-256Zm-16 74.5c-24 0-37.5 13.5-37.5 37.5v32c0 24 13.5 37.5 37.5 37.5h32c24 0 37.5-13.5 37.5-37.5v-32c0-24-13.5-37.5-37.5-37.5Z"
-      />
-    </svg>
-  )
-}
+export const LogoMark = ({ className }: { className?: string }) => (
+  <svg
+    viewBox={`0 0 ${mark.grid} ${mark.grid}`}
+    aria-hidden="true"
+    className={cn('size-6 fill-current', className)}
+  >
+    <path d={mark.shape} />
+    <path
+      d={mark.light}
+      className="opacity-0 transition-opacity duration-300 ease-out group-hover/logo:opacity-100"
+    />
+  </svg>
+)
 
 export const Wordmark = ({ className }: { className?: string }) => (
   <span
@@ -32,10 +30,11 @@ export const Wordmark = ({ className }: { className?: string }) => (
   </span>
 )
 
+/** Under the pointer the last pixels fill in, and the O is finished. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn('flex items-center gap-2.5', className)}>
-      <LogoMark className="size-6.5" />
+    <span className={cn('group/logo flex items-center gap-2.5', className)}>
+      <LogoMark />
       <Wordmark />
     </span>
   )

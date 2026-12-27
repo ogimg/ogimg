@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Logo, LogoMark } from '@/components/brand/logo'
+import { LogoMenu } from '@/components/brand/logo-menu'
 import { Horizon } from '@/components/dither/horizon'
 import { InkProvider } from '@/components/theme/ink'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
@@ -18,7 +19,7 @@ const FourZeroFour = () => (
     className="focus-in flex items-center font-display font-medium text-[clamp(130px,min(27vw,30svh),340px)] leading-[0.78] tracking-[-0.06em]"
   >
     4
-    <LogoMark className="mx-[0.03em] size-[0.7em]" />4
+    <LogoMark className="mx-[0.07em] size-[0.7em]" />4
   </p>
 )
 
@@ -32,13 +33,15 @@ export default function NotFound() {
       <InkProvider>
         <div className="relative flex min-h-dvh flex-col overflow-hidden">
           <header className="flex items-center justify-between px-6 py-5 md:px-8">
-            <a
-              href="/"
-              aria-label="ogimg home"
-              className="pressable rounded-xl"
-            >
-              <Logo />
-            </a>
+            <LogoMenu>
+              <a
+                href="/"
+                aria-label="ogimg home"
+                className="pressable rounded-xl"
+              >
+                <Logo />
+              </a>
+            </LogoMenu>
             <ThemeToggle />
           </header>
           <main className="grid shrink-0 justify-items-center gap-[clamp(20px,4svh,36px)] px-6 pt-[4svh] text-center">

@@ -11,7 +11,7 @@
   "icons": [
     {
       "src": "/favicon.png",
-      "sizes": "750x750",
+      "sizes": "768x768",
       "type": "image/png",
       "purpose": "any"
     },
@@ -40,7 +40,7 @@
       "icons": [
         {
           "src": "/favicon.png",
-          "sizes": "750x750",
+          "sizes": "768x768",
           "type": "image/png"
         }
       ]

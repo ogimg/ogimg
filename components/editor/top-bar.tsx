@@ -3,6 +3,7 @@
 import { Eraser, Eye, PanelLeft, Redo2, Undo2 } from 'lucide-react'
 import Link from 'next/link'
 import { Logo, LogoMark } from '@/components/brand/logo'
+import { LogoMenu } from '@/components/brand/logo-menu'
 import { SoundMenu } from '@/components/theme/sound-menu'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -113,14 +114,16 @@ export function TopBar({
     <header className="flex h-10 items-center gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
       <div className="flex min-w-0 items-center gap-1 md:gap-1.5">
         <Tooltip label="Back to home" side="bottom">
-          <Link
-            href="/"
-            aria-label="ogimg home"
-            className="pressable rounded-xl px-1.5 py-1.5"
-          >
-            <Logo className="max-md:hidden" />
-            <LogoMark className="md:hidden" />
-          </Link>
+          <LogoMenu>
+            <Link
+              href="/"
+              aria-label="ogimg home"
+              className="pressable rounded-xl px-1.5 py-1.5"
+            >
+              <Logo className="max-md:hidden" />
+              <LogoMark className="md:hidden" />
+            </Link>
+          </LogoMenu>
         </Tooltip>
         <Tooltip
           label={leftOpen ? 'Hide left panel' : 'Show left panel'}

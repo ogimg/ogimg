@@ -15,6 +15,7 @@ import {
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
+import { LogoMenu } from '@/components/brand/logo-menu'
 import { BlankBoard } from '@/components/editor/start/blank-board'
 import { Segmented } from '@/components/fields'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
@@ -258,13 +259,15 @@ export function ProjectsPage() {
     <div className="flex min-h-dvh flex-col bg-workbench">
       <header className="sticky top-0 z-30 bg-workbench/85 backdrop-blur-xl">
         <div className="flex h-[68px] items-center gap-2 px-4 md:px-8">
-          <Link
-            href="/"
-            aria-label="ogimg home"
-            className="pressable rounded-xl py-1.5 pr-1.5"
-          >
-            <Logo />
-          </Link>
+          <LogoMenu>
+            <Link
+              href="/"
+              aria-label="ogimg home"
+              className="pressable rounded-xl py-1.5 pr-1.5"
+            >
+              <Logo />
+            </Link>
+          </LogoMenu>
           <span
             aria-hidden
             className="mx-1 h-5 w-px bg-hairline max-md:hidden"

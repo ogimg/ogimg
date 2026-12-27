@@ -41,11 +41,13 @@ export function ContextMenuItem({
   className,
   keys,
   danger,
+  asChild,
   children,
   ...props
 }: ComponentProps<typeof ContextMenuPrimitive.Item> & ItemExtras) {
   return (
     <ContextMenuPrimitive.Item
+      asChild={asChild}
       className={cn(
         item,
         danger && 'text-danger [&_svg]:text-danger',
@@ -53,8 +55,14 @@ export function ContextMenuItem({
       )}
       {...props}
     >
-      {children}
-      <Shortcut keys={keys} />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <Shortcut keys={keys} />
+        </>
+      )}
     </ContextMenuPrimitive.Item>
   )
 }

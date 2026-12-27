@@ -1,59 +1,101 @@
 import { Download } from 'lucide-react'
-import { Logo, LogoMark, Wordmark } from '@/components/brand/logo'
+import type { ReactNode } from 'react'
+import { LogoMark, Wordmark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { CopySvg } from './copy-svg'
+import { Guides } from './guides'
 
 export type LogoFile = 'symbol' | 'lockup' | 'wordmark'
 
-const drawings = {
-  // The disc keeps the paper's lines out of the window in the ring.
-  symbol: <LogoMark className="size-24 rounded-full bg-panel" />,
-  lockup: <Logo className="scale-[2.1] max-sm:scale-[1.6]" />,
-  wordmark: <Wordmark className="scale-[2.6] max-sm:scale-[2]" />,
+const corners = [0, 100]
+
+/** The tops of the small letters, the line they stand on, and the g below it. */
+const letterLines = [35, 85, 108.4]
+
+const drawings: Record<LogoFile, ReactNode> = {
+  symbol: (
+    <span className="relative">
+      <Guides x={corners} y={corners} />
+      <LogoMark className="size-24" />
+    </span>
+  ),
+  lockup: (
+    <span className="relative flex items-center gap-5">
+      <Guides x={corners} y={corners} />
+      <span className="relative">
+        <Guides x={[100]} />
+        <LogoMark className="size-12" />
+      </span>
+      <Wordmark className="text-[42px] leading-none" />
+    </span>
+  ),
+  wordmark: (
+    <span className="relative">
+      <Guides x={corners} y={letterLines} />
+      <Wordmark className="text-[58px] leading-none" />
+    </span>
+  ),
 }
 
-const tones = [
-  { id: 'black', name: 'On light', scheme: 'light' },
-  { id: 'white', name: 'On dark', scheme: 'dark' },
-] as const
+type TileProps = {
+  name: string
+  /** The address of the files, without the ending. */
+  path: string
+  className?: string
+  children: ReactNode
+}
 
-/** One drawing on light and on dark, with its files underneath. */
-export const LogoTiles = ({ file }: { file: LogoFile }) => (
-  <ul className="grid gap-4 sm:grid-cols-2">
-    {tones.map(({ id, name, scheme }) => {
-      const path = `/brand/${file}-${id}`
-      return (
-        <li
-          key={id}
-          className="overflow-hidden rounded-[22px] bg-panel shadow-panel"
-        >
-          <div
-            className={cn(
-              scheme,
-              'sheet relative grid h-60 place-items-center bg-panel text-foreground',
-            )}
+/** A drawing between its guides, with its files underneath. */
+const Tile = ({ name, path, className, children }: TileProps) => (
+  <div className="overflow-hidden rounded-[22px] bg-panel shadow-panel">
+    <div
+      className={cn(
+        'group/logo grid h-60 place-items-center overflow-hidden bg-panel text-foreground',
+        className,
+      )}
+    >
+      {children}
+    </div>
+    <div className="flex items-center gap-1 border-hairline border-t py-2 pr-2 pl-4">
+      <span className="flex-1 text-[13px] text-muted-foreground">{name}</span>
+      <CopySvg path={`${path}.svg`} />
+      {(['svg', 'png'] as const).map((format) => (
+        <Button key={format} variant="ghost" size="sm" asChild>
+          <a
+            href={`${path}.${format}`}
+            download={`ogimg-${path.split('/').pop()}.${format}`}
           >
-            <span className="relative">{drawings[file]}</span>
-          </div>
-          <div className="flex items-center gap-1 border-hairline border-t py-2 pr-2 pl-4">
-            <span className="flex-1 text-[13px] text-muted-foreground">
-              {name}
-            </span>
-            <CopySvg path={`${path}.svg`} />
-            {(['svg', 'png'] as const).map((format) => (
-              <Button key={format} variant="ghost" size="sm" asChild>
-                <a
-                  href={`${path}.${format}`}
-                  download={`ogimg-${file}-${id}.${format}`}
-                >
-                  <Download /> {format.toUpperCase()}
-                </a>
-              </Button>
-            ))}
-          </div>
-        </li>
-      )
-    })}
-  </ul>
+            <Download /> {format.toUpperCase()}
+          </a>
+        </Button>
+      ))}
+    </div>
+  </div>
+)
+
+/** One drawing on light and on dark. */
+export const LogoTiles = ({ file }: { file: LogoFile }) => (
+  <div className="grid gap-4 sm:grid-cols-2">
+    <Tile name="On light" path={`/brand/${file}-black`} className="light">
+      {drawings[file]}
+    </Tile>
+    <Tile name="On dark" path={`/brand/${file}-white`} className="dark">
+      {drawings[file]}
+    </Tile>
+  </div>
+)
+
+export const AppIconTile = () => (
+  <Tile name="On any background" path="/brand/app-icon">
+    <span className="relative">
+      <Guides x={corners} y={corners} wide />
+      {/* biome-ignore lint/performance/noImgElement: a small drawing, nothing to optimize */}
+      <img
+        src="/brand/app-icon.svg"
+        alt=""
+        className="size-28 rounded-[26px] shadow-float"
+      />
+    </span>
+  </Tile>
 )

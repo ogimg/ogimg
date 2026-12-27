@@ -1,10 +1,12 @@
 import type { MarkId } from '../editor/types'
+import { mark } from '../site/mark'
 import type { Context } from './surface'
 
 type Mark = {
   label: string
-  /** Paths on a 24 × 24 grid. */
+  /** Paths on a 24 × 24 grid, unless `grid` says otherwise. */
   paths: string[]
+  grid?: number
   mode: 'fill' | 'stroke' | 'evenodd'
 }
 
@@ -24,6 +26,12 @@ const rings = [-2.7, 0, 2.7].map(
 )
 
 export const marks: Record<MarkId, Mark> = {
+  ogimg: {
+    label: 'ogimg',
+    mode: 'fill',
+    paths: [mark.shape],
+    grid: mark.grid,
+  },
   ring: {
     label: 'Ring',
     mode: 'evenodd',
@@ -190,10 +198,10 @@ export function drawMark(
   height: number,
   color: string,
 ) {
-  const { paths, mode } = marks[id]
+  const { paths, mode, grid = 24 } = marks[id]
   ctx.save()
   ctx.translate(-width / 2, -height / 2)
-  ctx.scale(width / 24, height / 24)
+  ctx.scale(width / grid, height / grid)
   ctx.fillStyle = color
   ctx.strokeStyle = color
   ctx.lineWidth = 2.2
