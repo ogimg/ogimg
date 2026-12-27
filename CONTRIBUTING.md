@@ -35,6 +35,9 @@ everything is and how to add templates, wallpapers, fonts and more.
 
 ## Quality checks
 
+A commit hook (husky and lint-staged) runs Biome on the files you are committing.
+It fixes what it can and stops the commit on errors. `npm ci` sets it up.
+
 CI runs Biome, TypeScript, the tests, and the Next.js production build. Before opening a
 pull request, run the same checks locally.
 
