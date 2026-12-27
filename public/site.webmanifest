@@ -1,26 +1,19 @@
 {
   "name": "ogimg – Open Graph Image Generator",
   "short_name": "ogimg",
-  "description": "Create stunning Open Graph images for your website. Free, open-source, and built with Next.js.",
+  "description": "Design Open Graph images in your browser. Free and open source.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "orientation": "portrait-primary",
+  "background_color": "#fbfbfc",
+  "theme_color": "#0a0a0b",
   "categories": ["productivity", "utilities", "developer tools"],
   "icons": [
     {
       "src": "/favicon.png",
-      "sizes": "192x192",
+      "sizes": "768x768",
       "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/favicon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/logo.svg",
@@ -35,19 +28,19 @@
       "sizes": "1920x1080",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "OG Image Editor Interface"
+      "label": "The ogimg editor"
     }
   ],
   "shortcuts": [
     {
-      "name": "Create OG Image",
-      "short_name": "Create",
-      "description": "Start creating a new Open Graph image",
+      "name": "Open the editor",
+      "short_name": "Editor",
+      "description": "Start a new Open Graph image",
       "url": "/editor",
       "icons": [
         {
           "src": "/favicon.png",
-          "sizes": "192x192",
+          "sizes": "768x768",
           "type": "image/png"
         }
       ]

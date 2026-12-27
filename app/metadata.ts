@@ -48,7 +48,7 @@ export const baseMetaData: Metadata = {
 
   icons: {
     icon: SITE_INFO.favicon,
-    apple: SITE_INFO.favicon,
+    apple: SITE_INFO.appleIcon,
     shortcut: SITE_INFO.favicon,
   },
 
@@ -81,6 +81,7 @@ export const baseMetaData: Metadata = {
 
   alternates: {
     canonical: SITE_URL,
+    types: { 'text/markdown': '/index.md', 'text/plain': '/llms.txt' },
   },
 
   classification: 'Web Development, SEO Tools, Open Graph Images',
@@ -102,7 +103,6 @@ export const baseMetaData: Metadata = {
     'apple-mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'default',
     'apple-mobile-web-app-title': SITE_INFO.siteName,
-    'theme-color': '#000000',
 
     // Optional discovery / sharing hints
     'og:locale': 'en_US',

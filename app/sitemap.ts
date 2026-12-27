@@ -1,13 +1,12 @@
 import type { MetadataRoute } from 'next'
+import { absolute, pagePaths } from '@/constants/pages'
 import { SITE_URL } from '@/constants/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ['', '/editor'].map((route) => ({
-    url: `${SITE_URL}${route}`,
+  return pagePaths.map((path) => ({
+    url: path === '/' ? SITE_URL : absolute(path),
     lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: route === '' ? 1 : 0.8,
+    changeFrequency: path === '/' ? 'weekly' : 'monthly',
+    priority: path === '/' ? 1 : path === '/editor' ? 0.8 : 0.4,
   }))
-
-  return routes
 }
