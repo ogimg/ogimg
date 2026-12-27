@@ -35,7 +35,7 @@ everything is and how to add templates, wallpapers, fonts and more.
 
 ## Quality checks
 
-CI runs Biome, TypeScript, and the Next.js production build. Before opening a
+CI runs Biome, TypeScript, the tests, and the Next.js production build. Before opening a
 pull request, run the same checks locally.
 
 ```bash

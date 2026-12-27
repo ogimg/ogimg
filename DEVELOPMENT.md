@@ -44,7 +44,7 @@ One renderer draws thumbnails, the live canvas and exports, so what you see is w
 
 ## Checks
 
-Run these before you open a pull request. CI runs lint, typecheck and build on Node.js 24:
+Run these before you open a pull request. CI runs lint, typecheck, tests and build on Node.js 24:
 
 ```bash
 npm run lint
