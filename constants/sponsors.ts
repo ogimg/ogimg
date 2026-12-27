@@ -5,7 +5,9 @@ export type Sponsor = {
   logo?: string
   /** What they make, in a few words. */
   note: string
+  /** Gets one of the large places on /sponsors, with the note in it. */
+  main?: boolean
 }
 
-/** Add a line here and it shows on /sponsors. */
+/** Add a line here and it takes the next open slot on /sponsors and on `/`. */
 export const sponsors: Sponsor[] = []

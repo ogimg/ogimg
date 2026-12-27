@@ -4,10 +4,10 @@ import { Horizon } from '@/components/dither/horizon'
 import { Hairline } from '@/components/layout/hairline'
 import { SitePage, SiteSection } from '@/components/site/site-page'
 import { UpiCard } from '@/components/site/upi-card'
+import { SponsorWall } from '@/components/sponsors'
 import { Button } from '@/components/ui/button'
 import { SPONSORS_LINKS } from '@/constants/constant'
 import { SOCIAL_LINKS } from '@/constants/site'
-import { type Sponsor, sponsors } from '@/constants/sponsors'
 
 export const metadata: Metadata = {
   title: 'Sponsors – ogimg',
@@ -15,56 +15,6 @@ export const metadata: Metadata = {
     'ogimg is free and open source. These are the people and companies that keep it going, and the ways to join them.',
   alternates: { canonical: '/sponsors' },
 }
-
-const SponsorCard = ({ name, url, logo, note }: Sponsor) => (
-  <li>
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer sponsored"
-      className="pressable group grid h-44 content-between rounded-[22px] bg-panel p-6 shadow-panel"
-    >
-      <span className="flex items-start justify-between">
-        {logo ? (
-          // biome-ignore lint/performance/noImgElement: a small SVG needs no resizing.
-          <img src={logo} alt="" className="h-9 w-auto max-w-[70%]" />
-        ) : (
-          <span className="font-display font-medium text-2xl tracking-[-0.04em]">
-            {name}
-          </span>
-        )}
-        <ArrowUpRight
-          aria-hidden
-          className="size-4.5 text-faint transition-colors group-hover:text-foreground"
-        />
-      </span>
-      <span className="text-[15px] text-muted-foreground">
-        <span className="font-medium text-foreground">{name}</span>
-        <br />
-        {note}
-      </span>
-    </a>
-  </li>
-)
-
-/** An honest empty space, on the same paper as an empty canvas. */
-const OpenSpot = () => (
-  <div className="sheet relative grid min-h-72 place-items-center overflow-hidden rounded-[22px] bg-panel p-5 shadow-panel">
-    <div className="relative grid max-w-sm justify-items-center gap-3 rounded-[28px] bg-panel p-7 text-center shadow-float">
-      <h3 className="font-display font-medium text-[22px] tracking-[-0.035em]">
-        Nobody yet
-      </h3>
-      <p className="text-[15px] text-muted-foreground leading-relaxed">
-        This space is waiting for the first name and logo.
-      </p>
-      <Button variant="secondary" asChild className="mt-1">
-        <a href={SPONSORS_LINKS.github} target="_blank" rel="noreferrer">
-          <Heart /> Be the first
-        </a>
-      </Button>
-    </div>
-  </div>
-)
 
 const ways = [
   {
@@ -99,15 +49,7 @@ export default function SponsorsPage() {
         title="Sponsors"
         text="People and companies that keep ogimg going."
       >
-        {sponsors.length ? (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {sponsors.map((sponsor) => (
-              <SponsorCard key={sponsor.url} {...sponsor} />
-            ))}
-          </ul>
-        ) : (
-          <OpenSpot />
-        )}
+        <SponsorWall />
       </SiteSection>
       <Hairline />
       <SiteSection title="Ways to give" text="Any amount helps.">

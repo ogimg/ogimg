@@ -9,6 +9,7 @@ import { Footer } from '@/components/layout/footer'
 import { Hairline, PageSection, Rails } from '@/components/layout/hairline'
 import { Navbar } from '@/components/layout/navbar'
 import { BlurIn } from '@/components/motion/blur-in'
+import { SponsorStrip } from '@/components/sponsors'
 import { InkProvider } from '@/components/theme/ink'
 import { templates } from '@/lib/editor/templates'
 
@@ -21,6 +22,7 @@ export default function Home() {
         <Playground />
         <Rails rising>
           <PlaygroundNote />
+          <SponsorStrip />
           <PageSection
             id="covers"
             title="Ten links, ten covers"

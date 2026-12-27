@@ -23,7 +23,7 @@ export const questions = [
   {
     question: 'Can I change the fonts?',
     answer:
-      'Yes. There are 38 open source typefaces, from quiet sans-serifs to handwriting, and pairs that set the whole design in one press. They are part of the app, so nothing loads from another site.',
+      'Yes. There are 39 open source typefaces, from quiet sans-serifs to handwriting, and pairs that set the whole design in one press. They are part of the app, so nothing loads from another site.',
   },
   {
     question: 'What size should I use?',
