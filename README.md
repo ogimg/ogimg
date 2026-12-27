@@ -13,7 +13,7 @@ A new open source editor for Open Graph images. No account, no watermark.
 
 <a href="https://github.com/ogimg/ogimg/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ogimg/ogimg?style=flat&logo=github&logoColor=fff&labelColor=0b0b0d&color=3361f5" /></a>
 <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache_2.0-3361f5?style=flat&labelColor=0b0b0d" /></a>
-<a href="https://x.com/ogimg_art"><img alt="Follow @ogimg_art on X" src="https://img.shields.io/badge/follow-%40ogimg__art-3361f5?style=flat&logo=x&logoColor=fff&labelColor=0b0b0d" /></a>
+<a href="https://x.com/ogimg_dev"><img alt="Follow @ogimg_dev on X" src="https://img.shields.io/badge/follow-%40ogimg__dev-3361f5?style=flat&logo=x&logoColor=fff&labelColor=0b0b0d" /></a>
 
 [**Star ogimg**](https://github.com/ogimg/ogimg) &nbsp;·&nbsp; [Website](https://ogimg.art) &nbsp;·&nbsp; [Run it early](https://github.com/ogimg/ogimg/tree/staging#run-locally) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/megh-bari)
 

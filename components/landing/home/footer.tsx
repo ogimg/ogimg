@@ -15,7 +15,7 @@ const SOCIALS = [
   },
   {
     label: 'Twitter/X',
-    href: 'https://x.com/ogimg_art',
+    href: 'https://x.com/ogimg_dev',
     icon: <RiTwitterXLine size={20} />,
     ariaLabel: 'ogimg on Twitter',
   },
