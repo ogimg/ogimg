@@ -16,6 +16,11 @@ export const productLinks: SiteLink[] = [
       'The canvas. Start from a link, a picture, a template or nothing, and export a PNG, JPEG or WebP.',
   },
   {
+    label: 'Features',
+    href: '/#features',
+    about: 'What the tools do, running live on the landing page.',
+  },
+  {
     label: 'Templates',
     href: '/#templates',
     about: 'Finished designs that open in the editor, every layer editable.',

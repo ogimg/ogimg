@@ -1,22 +1,20 @@
 'use client'
 
-import { ArrowUpRight, Github } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
 import { LogoMenu } from '@/components/brand/logo-menu'
-import { SoundMenu } from '@/components/theme/sound-menu'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
-import { Tooltip } from '@/components/ui/tooltip'
+import { isExternal } from '@/constants/pages'
 import { SOCIAL_LINKS } from '@/constants/site'
 import { cn } from '@/lib/utils'
 
+/** Three at most. The footer has everything else. */
 const links = [
-  { href: '/#features', label: 'Features' },
   { href: '/#templates', label: 'Templates' },
   { href: '/projects', label: 'Projects' },
-  { href: '/#faq', label: 'FAQ' },
+  { href: SOCIAL_LINKS.github, label: 'GitHub' },
 ]
 
 /** The curve that joins the bar to the top edge of the window. */
@@ -57,7 +55,7 @@ export function Navbar() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-6">
         <div
           className={cn(
-            'pointer-events-auto relative w-full max-w-[800px] transition-transform duration-500 ease-out',
+            'pointer-events-auto relative w-full max-w-[680px] transition-transform duration-500 ease-out',
             floating && 'translate-y-2.5',
           )}
         >
@@ -86,44 +84,23 @@ export function Navbar() {
                 <Logo />
               </Link>
             </LogoMenu>
-            <div className="flex items-center gap-0.5 max-md:hidden">
-              {links.map((link) => (
+            <div className="-translate-x-1/2 absolute left-1/2 flex items-center max-md:hidden">
+              {links.map(({ href, label }) => (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-xl px-3.5 py-2 font-medium text-muted-foreground text-sm transition-colors duration-150 hover:bg-foreground/[0.05] hover:text-foreground"
+                  key={href}
+                  href={href}
+                  target={isExternal(href) ? '_blank' : undefined}
+                  rel={isExternal(href) ? 'noreferrer' : undefined}
+                  className="rounded-lg px-3.5 py-2 font-medium text-muted-foreground text-sm transition-colors duration-150 hover:text-foreground"
                 >
-                  {link.label}
+                  {label}
                 </Link>
               ))}
             </div>
-            <div className="flex items-center">
-              <Tooltip label="View source" side="bottom">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  asChild
-                  className="max-sm:hidden"
-                >
-                  <a
-                    href={SOCIAL_LINKS.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="ogimg on GitHub"
-                  >
-                    <Github />
-                  </a>
-                </Button>
-              </Tooltip>
-              <span className="contents max-sm:hidden">
-                <SoundMenu />
-              </span>
+            <div className="flex items-center gap-1.5">
               <ThemeToggle />
-              <Button variant="primary" asChild className="group ml-1.5">
-                <Link href="/editor">
-                  Open editor
-                  <ArrowUpRight className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
+              <Button variant="primary" asChild>
+                <Link href="/editor">Open editor</Link>
               </Button>
             </div>
           </nav>
