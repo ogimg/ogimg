@@ -13,7 +13,7 @@
 
 ### After merging
 
-- [ ] ogimg.art shows the new version
+- [ ] ogimg.dev shows the new version
 - [ ] A shared link shows the right picture
 
 Use **Create a merge commit**, so the list of pull requests stays correct.

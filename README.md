@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://ogimg.art">
+  <a href="https://ogimg.dev">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.png" />
       <img src=".github/readme/banner-light.png" alt="ogimg: Open Graph images worth clicking" width="100%" />
@@ -16,13 +16,13 @@ Free, open source, and right in your browser. No account, no watermark.
 <a href="https://nextjs.org"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-3361f5?style=flat&logo=nextdotjs&logoColor=fff&labelColor=0b0b0d" /></a>
 <a href="https://x.com/ogimg_dev"><img alt="Follow @ogimg_dev on X" src="https://img.shields.io/badge/follow-%40ogimg__dev-3361f5?style=flat&logo=x&logoColor=fff&labelColor=0b0b0d" /></a>
 
-[**Open the editor**](https://ogimg.art/editor) &nbsp;·&nbsp; [Templates](https://ogimg.art/#templates) &nbsp;·&nbsp; [Brand](https://ogimg.art/brand) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/megh-bari)
+[**Open the editor**](https://ogimg.dev/editor) &nbsp;·&nbsp; [Templates](https://ogimg.dev/#templates) &nbsp;·&nbsp; [Brand](https://ogimg.dev/brand) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/megh-bari)
 
 </div>
 
 <br />
 
-<a href="https://ogimg.art/editor">
+<a href="https://ogimg.dev/editor">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/editor-dark.webp" />
     <img src=".github/readme/editor-light.webp" alt="The ogimg editor: templates on the left, the canvas in the middle and backdrops on the right" width="100%" />
@@ -35,19 +35,19 @@ Nine of the 34 templates, exported as they are. Press one to open it. Every word
 
 <table>
   <tr>
-    <td width="33%"><a href="https://ogimg.art/editor?template=monolith"><img src=".github/readme/covers/monolith.webp" alt="The Monolith template" /></a></td>
-    <td width="33%"><a href="https://ogimg.art/editor?template=changelog"><img src=".github/readme/covers/changelog.webp" alt="The Changelog template" /></a></td>
-    <td width="33%"><a href="https://ogimg.art/editor?template=vermilion"><img src=".github/readme/covers/vermilion.webp" alt="The Vermilion template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=monolith"><img src=".github/readme/covers/monolith.webp" alt="The Monolith template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=changelog"><img src=".github/readme/covers/changelog.webp" alt="The Changelog template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=vermilion"><img src=".github/readme/covers/vermilion.webp" alt="The Vermilion template" /></a></td>
   </tr>
   <tr>
-    <td width="33%"><a href="https://ogimg.art/editor?template=swatchbook"><img src=".github/readme/covers/swatchbook.webp" alt="The Swatchbook template" /></a></td>
-    <td width="33%"><a href="https://ogimg.art/editor?template=tidewater"><img src=".github/readme/covers/tidewater.webp" alt="The Tidewater template" /></a></td>
-    <td width="33%"><a href="https://ogimg.art/editor?template=fathom"><img src=".github/readme/covers/fathom.webp" alt="The Fathom template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=swatchbook"><img src=".github/readme/covers/swatchbook.webp" alt="The Swatchbook template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=tidewater"><img src=".github/readme/covers/tidewater.webp" alt="The Tidewater template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=fathom"><img src=".github/readme/covers/fathom.webp" alt="The Fathom template" /></a></td>
   </tr>
   <tr>
-    <td width="33%"><a href="https://ogimg.art/editor?template=penumbra"><img src=".github/readme/covers/penumbra.webp" alt="The Penumbra template" /></a></td>
-    <td width="33%"><a href="https://ogimg.art/editor?template=walkthrough"><img src=".github/readme/covers/walkthrough.webp" alt="The Walkthrough template" /></a></td>
-    <td width="33%"><a href="https://ogimg.art/editor?template=release"><img src=".github/readme/covers/release.webp" alt="The Release template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=penumbra"><img src=".github/readme/covers/penumbra.webp" alt="The Penumbra template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=walkthrough"><img src=".github/readme/covers/walkthrough.webp" alt="The Walkthrough template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=release"><img src=".github/readme/covers/release.webp" alt="The Release template" /></a></td>
   </tr>
 </table>
 
@@ -159,7 +159,7 @@ Issues and pull requests are welcome. Read the [contribution guide](CONTRIBUTING
 
 ## Sponsors
 
-ogimg is free, and sponsors help keep it that way. Their logos are on the homepage and on the sponsors page. Become one on [GitHub Sponsors](https://github.com/sponsors/megh-bari), or see [ogimg.art/sponsors](https://ogimg.art/sponsors).
+ogimg is free, and sponsors help keep it that way. Their logos are on the homepage and on the sponsors page. Become one on [GitHub Sponsors](https://github.com/sponsors/megh-bari), or see [ogimg.dev/sponsors](https://ogimg.dev/sponsors).
 
 ## Star history
 
@@ -173,7 +173,7 @@ ogimg is free, and sponsors help keep it that way. Their logos are on the homepa
 
 ## License and credits
 
-The code is under the [Apache License 2.0](LICENSE). It does not cover the ogimg name and logo. The [brand page](https://ogimg.art/brand) has the files and says how to use them. What you make with ogimg is yours, for personal or paid work, with no credit needed.
+The code is under the [Apache License 2.0](LICENSE). It does not cover the ogimg name and logo. The [brand page](https://ogimg.dev/brand) has the files and says how to use them. What you make with ogimg is yours, for personal or paid work, with no credit needed.
 
 Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). The gradient shaders are adapted from [gradii](https://github.com/keshav-exe/gradii) by Keshav Bagaade, under the MIT License. The handwritten notes are inspired by [chanhdai.com](https://github.com/ncdai/chanhdai.com) by Nguyen Chanh Dai, who also made their font and first arrow. See [third-party notices](THIRD_PARTY_NOTICES.md).
 

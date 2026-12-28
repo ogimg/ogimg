@@ -13,7 +13,7 @@ import { dressed } from '@/lib/editor/wallpapers'
 
 /** The page explains ogimg with ogimg: its own link, words and pictures. */
 export const own = {
-  domain: 'ogimg.art',
+  domain: 'ogimg.dev',
   title: 'Open Graph images worth clicking',
   description:
     'Paste a link and get a preview made from your own site. Free and open source.',
