@@ -93,7 +93,7 @@ function Footer() {
               <span>
                 © {new Date().getFullYear()}{' '}
                 <a
-                  href="https://ogimg.art"
+                  href="https://ogimg.dev"
                   className="text-text-main transition-colors hover:text-foreground underline underline-offset-4"
                 >
                   OG Img

@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://ogimg.art">
+  <a href="https://ogimg.dev">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.png" />
       <img src=".github/readme/banner-light.png" alt="Cooking ogimg" width="100%" />
@@ -15,7 +15,7 @@ A new open source editor for Open Graph images. No account, no watermark.
 <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache_2.0-3361f5?style=flat&labelColor=0b0b0d" /></a>
 <a href="https://x.com/ogimg_dev"><img alt="Follow @ogimg_dev on X" src="https://img.shields.io/badge/follow-%40ogimg__dev-3361f5?style=flat&logo=x&logoColor=fff&labelColor=0b0b0d" /></a>
 
-[**Star ogimg**](https://github.com/ogimg/ogimg) &nbsp;·&nbsp; [Website](https://ogimg.art) &nbsp;·&nbsp; [Run it early](https://github.com/ogimg/ogimg/tree/staging#run-locally) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/megh-bari)
+[**Star ogimg**](https://github.com/ogimg/ogimg) &nbsp;·&nbsp; [Website](https://ogimg.dev) &nbsp;·&nbsp; [Run it early](https://github.com/ogimg/ogimg/tree/staging#run-locally) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/megh-bari)
 
 </div>
 
@@ -28,7 +28,7 @@ A new open source editor for Open Graph images. No account, no watermark.
   </picture>
 </a>
 
-> **Still cooking.** The new editor is on the [`staging`](https://github.com/ogimg/ogimg/tree/staging) branch and is not on [ogimg.art](https://ogimg.art) yet. Star the [repository](https://github.com/ogimg/ogimg) to keep it close.
+> **Still cooking.** The new editor is on the [`staging`](https://github.com/ogimg/ogimg/tree/staging) branch and is not on [ogimg.dev](https://ogimg.dev) yet. Star the [repository](https://github.com/ogimg/ogimg) to keep it close.
 
 ## Made with ogimg
 
@@ -71,7 +71,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). There are no keys to set up. The `main` branch holds the announcement page you see on [ogimg.art](https://ogimg.art).
+Open [localhost:3000](http://localhost:3000). There are no keys to set up. The `main` branch holds the announcement page you see on [ogimg.dev](https://ogimg.dev).
 
 ## Contributing
 

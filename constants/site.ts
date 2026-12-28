@@ -3,7 +3,7 @@
  * Central configuration for site metadata, URLs, and external integrations
  */
 
-export const SITE_URL = 'https://ogimg.art' as const
+export const SITE_URL = 'https://ogimg.dev' as const
 
 export const SITE_INFO = {
   title: 'Cooking ogimg – Open Graph Image Generator',
