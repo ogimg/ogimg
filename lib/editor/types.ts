@@ -209,6 +209,8 @@ export type DrawLayer = LayerBase & {
 export type MarkLayer = LayerBase & {
   type: 'mark'
   mark: MarkId
+  /** Lines to draw instead of the mark, for an icon from Lucide. */
+  paths?: string[]
   color: string
 }
 

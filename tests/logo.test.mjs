@@ -50,7 +50,7 @@ test('icons that are not a brand stay, unless they were picked', () => {
 test('logos of brands line up around the middle, and can be swapped', () => {
   let design = createDesign()
   let beside
-  for (const id of ['react', 'nextjs', 'github']) {
+  for (const id of ['react', 'nextdotjs', 'github']) {
     const placed = withBrand(design, getBrand(id), { beside })
     design = placed.design
     beside = placed.layer.id
@@ -60,9 +60,9 @@ test('logos of brands line up around the middle, and can be swapped', () => {
   assert.equal(second.x - first.x, third.x - second.x)
   assert.ok(design.layers.every(({ y }) => y === design.height / 2))
 
-  const swapped = withBrand(design, getBrand('vue'), { swap: second.id })
+  const swapped = withBrand(design, getBrand('vuedotjs'), { swap: second.id })
   assert.equal(swapped.design.layers.length, 3)
   assert.equal(swapped.layer.id, second.id)
   assert.equal(swapped.layer.x, second.x)
-  assert.equal(swapped.layer.asset, brandAsset(getBrand('vue')))
+  assert.equal(swapped.layer.asset, brandAsset(getBrand('vuedotjs')))
 })

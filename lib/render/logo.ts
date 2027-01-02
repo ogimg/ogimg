@@ -47,7 +47,7 @@ export function matchBrands(design: Design): Design {
   const layers = design.layers.map((layer, index) => {
     if (layer.type !== 'image' || layer.hidden) return layer
     const brand = brandOf(layer.asset)
-    if (!brand?.dark) return layer
+    if (!brand) return layer
     const below = { ...design, layers: design.layers.slice(0, index) }
     const asset = brandAsset(brand, luminance(inkUnder(below, layer)) > 0.5)
     if (asset === layer.asset) return layer

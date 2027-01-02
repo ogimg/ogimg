@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
+import { brandOf } from '../lib/editor/brands.ts'
 import {
   createDesign,
   createImage,
@@ -102,7 +103,9 @@ test('templates have unique ids and only use files that ship', () => {
     )
     const asset = backdropAsset(design.backdrop)
     if (asset) files.push(asset)
-    for (const file of files) assert.ok(existsSync(`public${file}`), file)
+    // Logos are made from theSVG, and tests/library.test.mjs checks those.
+    for (const file of files)
+      assert.ok(brandOf(file) || existsSync(`public${file}`), file)
   }
 })
 

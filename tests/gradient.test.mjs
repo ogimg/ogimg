@@ -19,8 +19,14 @@ import {
   tuned,
   turnTo,
 } from '../lib/editor/gradient.ts'
-import { hexToOklch, oklchToHex } from '../lib/editor/oklab.ts'
+import {
+  hexToOklab,
+  hexToOklch,
+  oklchToHex,
+  strongest,
+} from '../lib/editor/oklab.ts'
 import { gradientPresets } from '../lib/editor/presets.ts'
+import { colorStrip, stripLength } from '../lib/render/strip.ts'
 
 const mesh = {
   type: 'mesh',
@@ -122,5 +128,48 @@ test('a surprise keeps locked colors and stays near the defaults', () => {
       const { min, max } = gradientSettings[key]
       assert.ok(value >= min && value <= max, key)
     }
+  }
+})
+
+test('the color strip goes through every color and never past one', () => {
+  const stops = ['#101020', '#ff5a36', '#ffe9c9', '#2440ff']
+  const strip = colorStrip(stops)
+  const labs = stops.map(hexToOklab)
+  const at = (row, i) => strip.slice((row * stripLength + i) * 4).slice(0, 3)
+  labs.forEach((lab, i) => {
+    const open = at(0, Math.round((i / (labs.length - 1)) * (stripLength - 1)))
+    const closed = at(1, Math.round((i / labs.length) * stripLength))
+    for (const c of [0, 1, 2]) {
+      assert.ok(Math.abs(open[c] - lab[c]) < 0.01)
+      assert.ok(Math.abs(closed[c] - lab[c]) < 0.01)
+    }
+  })
+  for (const c of [0, 1, 2]) {
+    const values = labs.map((lab) => lab[c])
+    for (let i = 0; i < stripLength * 2; i++) {
+      const value = strip[i * 4 + c]
+      assert.ok(value > Math.min(...values) - 0.001)
+      assert.ok(value < Math.max(...values) + 0.001)
+    }
+  }
+})
+
+test('the strongest color is one a screen can show, and no stronger is', () => {
+  for (const light of [0.3, 0.6, 0.85])
+    for (let hue = 0; hue < 360; hue += 30) {
+      const limit = strongest(light, hue)
+      const [, shown] = hexToOklch(oklchToHex(light, limit + 0.1, hue))
+      assert.ok(limit > 0.03 && Math.abs(shown - limit) < 0.01, `${hue}`)
+    }
+})
+
+test('colors that are scattered never land on each other', () => {
+  for (let i = 0; i < 40; i++) {
+    const { points } = shuffleLayout(mesh)
+    points.forEach((one, a) => {
+      points.slice(a + 1).forEach((two) => {
+        assert.ok(Math.hypot(one.x - two.x, one.y - two.y) > 0.12)
+      })
+    })
   }
 })

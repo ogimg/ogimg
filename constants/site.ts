@@ -26,6 +26,10 @@ export const LICENSE = {
   url: 'https://github.com/ogimg/ogimg/blob/HEAD/LICENSE',
 } as const
 
+/** Every license of other people's work that ogimg ships, word for word. */
+export const NOTICES_URL =
+  'https://github.com/ogimg/ogimg/blob/HEAD/THIRD_PARTY_NOTICES.md'
+
 export const SOCIAL_LINKS = {
   github: 'https://github.com/ogimg/ogimg',
   githubIssues: 'https://github.com/ogimg/ogimg/issues',

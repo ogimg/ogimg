@@ -55,12 +55,12 @@ const tile = (id: string, x: number, y: number, size: number) => [
 const stack = [
   'typescript',
   'react',
-  'nextjs',
-  'tailwind-css',
-  'nodejs',
+  'nextdotjs',
+  'tailwindcss',
+  'nodedotjs',
   'postgresql',
   'redis',
-  'docker',
+  'docker-legacy',
   'vercel',
   'figma',
 ]
@@ -76,7 +76,7 @@ export const stacks: Template[] = [
   template('this-or-that', 'This or that', 'Code', plain('#ffffff'), [
     logo('bun', 336, 262, 236),
     small('or', 600, 236, '#9a9da8', { align: 'center', size: 44 }),
-    logo('nodejs', 864, 262, 236),
+    logo('nodedotjs', 864, 262, 236),
     say('Bun', 336, 440, 60, '#15161a', { align: 'center' }),
     say('Node.js', 864, 440, 60, '#15161a', { align: 'center' }),
   ]),

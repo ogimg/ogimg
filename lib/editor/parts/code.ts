@@ -263,8 +263,8 @@ export const codeParts: Part[] = [
     build: (theme) => {
       const size = 30
       const rows = [
-        ['typescript', 'react', 'tailwind-css'],
-        ['nodejs', 'postgresql', 'docker'],
+        ['typescript', 'react', 'tailwindcss'],
+        ['nodedotjs', 'postgresql', 'docker-legacy'],
       ]
       return rows.flatMap((ids, line) => {
         let x = 0
@@ -289,10 +289,12 @@ export const codeParts: Part[] = [
     name: 'Logo row',
     group: 'Code',
     build: (theme) =>
-      ['nextjs', 'supabase', 'figma', 'vercel', 'openai'].flatMap((id, i) => [
-        tile(theme, i * 128, 0, 112, 112, 30),
-        logo(id, i * 128 + 56, 56, 62, theme),
-      ]),
+      ['nextdotjs', 'supabase', 'figma', 'vercel', 'openai'].flatMap(
+        (id, i) => [
+          tile(theme, i * 128, 0, 112, 112, 30),
+          logo(id, i * 128 + 56, 56, 62, theme),
+        ],
+      ),
   },
   {
     id: 'versus',
@@ -303,7 +305,7 @@ export const codeParts: Part[] = [
       logo('bun', 88, 88, 104, theme),
       row('or', 238, 88, 40, theme.quiet, { align: 'center' }),
       tile(theme, 300, 0, 176, 176, 48),
-      logo('nodejs', 388, 88, 104, theme),
+      logo('nodedotjs', 388, 88, 104, theme),
     ],
   },
 ]

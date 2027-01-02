@@ -176,7 +176,7 @@ function drawRedact(ctx: Context, layer: RedactLayer, scale: number) {
 function drawOutline(ctx: Context, layer: Layer, scale: number) {
   const color = '#000000'
   if (layer.type === 'mark')
-    drawMark(ctx, layer.mark, layer.width, layer.height, color)
+    drawMark(ctx, layer, layer.width, layer.height, color)
   if (layer.type === 'text') drawText(ctx, { ...layer, color, fill: '' })
   if (layer.type === 'shape')
     drawShape(ctx, { ...layer, fill: color, stroke: '', shadow: 0 }, 1)
@@ -192,7 +192,7 @@ function outlineOf(layer: Layer) {
     case 'shape':
       return [layer.shape, layer.radius]
     case 'mark':
-      return [layer.mark]
+      return [layer.mark, layer.paths]
     case 'text':
       return [
         layer.text,
@@ -257,7 +257,7 @@ function drawLayer(ctx: Context, layer: Layer, scale: number) {
       drawStroke(ctx, layer)
       break
     case 'mark':
-      drawMark(ctx, layer.mark, layer.width, layer.height, layer.color)
+      drawMark(ctx, layer, layer.width, layer.height, layer.color)
       break
     case 'scribble':
       drawScribble(ctx, layer)

@@ -1,8 +1,9 @@
 'use client'
 
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react'
+import { BrandLogo } from '@/components/brand/brand-logo'
 import { DesignPreview } from '@/components/design-preview'
-import { brandAsset, getBrand } from '@/lib/editor/brands'
+import { getBrand } from '@/lib/editor/brands'
 import { createDesign, defaultBackdrop } from '@/lib/editor/create'
 import { fontList } from '@/lib/editor/fonts'
 import { type GalleryId, galleryPath } from '@/lib/editor/gallery'
@@ -58,14 +59,14 @@ const marks = [
   'typescript',
   'figma',
   'python',
-  'nextjs',
-  'docker',
+  'nextdotjs',
+  'docker-legacy',
   'github',
-  'tailwind-css',
+  'tailwindcss',
   'rust',
   'supabase',
   'slack',
-  'vscode',
+  'visual-studio-code',
   'openai',
   'svelte',
   'postgresql',
@@ -141,20 +142,7 @@ const strips = {
     items: () =>
       marks.map((brand) => (
         <span key={brand.id} className="size-12">
-          {/* biome-ignore lint/performance/noImgElement: a small drawing that needs no other sizes. */}
-          <img
-            src={brandAsset(brand)}
-            alt=""
-            className={cn('size-full', brand.dark && 'dark:hidden')}
-          />
-          {brand.dark && (
-            // biome-ignore lint/performance/noImgElement: the same logo, made for dark.
-            <img
-              src={brandAsset(brand, true)}
-              alt=""
-              className="hidden size-full dark:block"
-            />
-          )}
+          <BrandLogo brand={brand} className="size-full" />
         </span>
       )),
   },

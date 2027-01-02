@@ -33,6 +33,7 @@ import {
   wallpaperIds,
   wallpapers,
 } from '../lib/editor/wallpapers.ts'
+import { logoFile } from '../lib/logos/source.ts'
 import { wallpaperShaders } from '../lib/render/wallpaper-shader.ts'
 import { parseChoice, silent } from '../lib/sound/index.ts'
 import { soundPackIds, soundPacks } from '../lib/sound/packs.ts'
@@ -185,18 +186,16 @@ test('a key lands hard, comes back lightly and never clips', () => {
   assert.notDeepEqual(down, strike({ ...key, seed: 8, way: 'down' }))
 })
 
-test('every logo is shipped, known by its file and easy to find', () => {
+test('every logo to browse is there, known by its file and easy to find', async () => {
   assert.equal(new Set(brands.map(({ id }) => id)).size, brands.length)
-  for (const brand of brands) {
+  for (const brand of brands)
     for (const dark of [false, true]) {
-      const asset = brandAsset(brand, dark)
-      const source = readFileSync(`public${asset}`, 'utf8')
-      assert.equal(brandOf(asset), brand, asset)
+      assert.equal(brandOf(brandAsset(brand, dark)), brand)
+      const file = await logoFile(brand.id, dark ? 'dark' : 'light')
       // A picture on a canvas needs a size, and nothing in it may run.
-      assert.match(source, /<svg[^>]*width="1024" height="1024"/, asset)
-      assert.doesNotMatch(source, /<script|\son\w+=/i, asset)
+      assert.match(file ?? '', /<svg[^>]*width="1024" height="1024"/, brand.id)
+      assert.doesNotMatch(file, /<script|\son\w+=/i, brand.id)
     }
-  }
   assert.equal(brandOf('/samples/board.webp'), undefined)
   assert.equal(searchBrands('k8s')[0].name, 'Kubernetes')
   assert.equal(searchBrands('ts')[0].name, 'TypeScript')

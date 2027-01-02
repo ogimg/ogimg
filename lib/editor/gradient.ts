@@ -1,4 +1,4 @@
-import { hexToOklch, oklchToHex } from './oklab'
+import { hexToOklch, oklchToHex, strongest } from './oklab'
 import type { Gradient, GradientSetting, GradientType, Point } from './types'
 
 export const maxColors = 8
@@ -25,23 +25,24 @@ const radians = (degrees: number) => (degrees * Math.PI) / 180
 const same = (value: number) => value
 const bothWays: [number, number, string] = [-100, 100, '%']
 
+/** The shaders know what 0 and 1 mean for each of these. */
 export const gradientSettings: Record<GradientSetting, Setting> = {
-  sharpness: setting('Sharpness', 34, (v) => 1 + v * 0.06),
+  sharpness: setting('Sharpness', 34, share),
   warp: setting('Warp', 0, share),
-  ripple: setting('Ripple', 20, (v) => 0.3 + v * 0.057),
-  swirl: setting('Swirl', 0, (v) => v * 0.04, bothWays),
-  scale: setting('Scale', 7, (v) => 0.2 + v * 0.038),
-  fold: setting('Fold', 34, (v) => v * 0.06),
+  ripple: setting('Ripple', 20, share),
+  swirl: setting('Swirl', 0, share, bothWays),
+  scale: setting('Scale', 7, share),
+  fold: setting('Fold', 34, share),
   detail: setting('Detail', 3, same, [1, 6, '']),
-  contrast: setting('Contrast', 35, (v) => 0.4 + v * 0.026),
-  frequency: setting('Frequency', 25, (v) => 0.2 + v * 0.048),
-  height: setting('Height', 35, (v) => v * 0.02),
-  bands: setting('Bands', 13, (v) => 0.4 + v * 0.046),
-  size: setting('Size', 43, (v) => 0.1 + v * 0.015),
+  contrast: setting('Contrast', 35, share),
+  frequency: setting('Frequency', 25, share),
+  height: setting('Height', 35, share),
+  bands: setting('Bands', 13, share),
+  size: setting('Size', 43, share),
   softness: setting('Softness', 75, share),
   variety: setting('Variety', 45, share),
-  radius: setting('Radius', 60, (v) => 0.1 + v * 0.024),
-  twist: setting('Twist', 0, (v) => v * 0.04, bothWays),
+  radius: setting('Radius', 60, share),
+  twist: setting('Twist', 0, share, bothWays),
   glass: setting('Ribbed glass', 0, share),
   ribs: setting('Ribs', 18, same, [2, 80, '']),
   glassAngle: setting('Glass angle', 0, radians, [0, 180, '°']),
@@ -219,7 +220,7 @@ export function addColor(gradient: Gradient, point?: Point): Gradient {
     Math.max(0.08, chroma),
     (hue + 36) % 360,
   )
-  const at = point ?? randomPoints(1, pointsOf(gradient))[0]
+  const at = point ?? openSpot(pointsOf(gradient))
   return {
     ...gradient,
     stops: [...stops, next],
@@ -255,23 +256,29 @@ export const turnTo = (gradient: Gradient, angle: number): Gradient => ({
   ),
 })
 
-/** How far each hue sits from the first one. */
+/**
+ * Where on the color wheel a palette gathers, and how far it strays from
+ * there, both in degrees. The first place is the hue everything starts from.
+ */
 export const harmonies = {
-  neighbors: [0, 25, -25, 50, -50, 12, -12, 38],
-  opposites: [0, 180, 20, 200, -20, 160, 10, 190],
-  triangle: [0, 120, 240, 20, 140, 260, 0, 120],
-  split: [0, 150, 210, 15, 165, 225, -15, 195],
-  square: [0, 90, 180, 270, 20, 110, 200, 290],
-  single: [0, 4, -4, 8, -8, 2, -2, 6],
+  neighbors: { places: [0], stray: 46 },
+  opposites: { places: [0, 180], stray: 14 },
+  triangle: { places: [0, 120, 240], stray: 10 },
+  split: { places: [0, 156, 204], stray: 12 },
+  square: { places: [0, 90, 180, 270], stray: 10 },
+  single: { places: [0], stray: 5 },
 }
 
-/** The lightness and the chroma a palette may use. */
+/**
+ * How light a palette is, and how strong: 1 is the strongest color a screen
+ * can show at that lightness. So a yellow and a blue feel equally loud.
+ */
 export const moods = {
-  vivid: { light: [0.55, 0.82], chroma: [0.14, 0.24] },
-  pastel: { light: [0.84, 0.95], chroma: [0.04, 0.11] },
-  deep: { light: [0.18, 0.5], chroma: [0.08, 0.18] },
-  dusk: { light: [0.12, 0.78], chroma: [0.06, 0.2] },
-  muted: { light: [0.45, 0.82], chroma: [0.03, 0.09] },
+  vivid: { light: [0.58, 0.84], strength: [0.78, 1] },
+  pastel: { light: [0.86, 0.95], strength: [0.45, 0.85] },
+  deep: { light: [0.2, 0.46], strength: [0.6, 0.95] },
+  dusk: { light: [0.14, 0.8], strength: [0.5, 0.85] },
+  muted: { light: [0.48, 0.84], strength: [0.16, 0.38] },
 }
 
 export type Harmony = keyof typeof harmonies
@@ -306,6 +313,18 @@ const often: Mood[] = [
   'muted',
 ]
 
+const shuffled = <T>(items: T[]) =>
+  items
+    .map((item) => ({ item, order: Math.random() }))
+    .sort((one, two) => one.order - two.order)
+    .map(({ item }) => item)
+
+/** One number from each equal part of a range, so none of them crowd. */
+const spreadOut = ([from, to]: number[], count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    between([from, to], (i + Math.random()) / count),
+  )
+
 /** New colors that belong together. Locked ones stay and set the hue. */
 export function shuffleColors(
   gradient: Gradient,
@@ -313,63 +332,64 @@ export function shuffleColors(
   mood: Mood = pick(often),
 ): Gradient {
   const { stops, locks } = gradient
-  const kept = stops.find((_, i) => locks?.[i])
-  const base = kept ? hexToOklch(kept)[2] : Math.random() * 360
-  const { light, chroma } = moods[mood]
+  const locked = stops.find((_, i) => locks?.[i])
+  const start = locked ? hexToOklch(locked)[2] : Math.random() * 360
+  const { places, stray } = harmonies[harmony]
+  const { light, strength } = moods[mood]
+  // Dusk runs from night to light. The others mix their light and dark.
+  const inOrder = spreadOut(light, stops.length)
+  const lights = mood === 'dusk' ? inOrder : shuffled(inOrder)
   const next = stops.map((stop, i) => {
     if (locks?.[i]) return stop
-    // Spread the lightness, or the blend reads as one flat color.
-    const step = (i / Math.max(1, stops.length - 1)) * 0.8 + Math.random() * 0.2
-    return oklchToHex(
-      between(light, mood === 'dusk' ? step : step * 0.4 + Math.random() * 0.6),
-      between(chroma, Math.random()),
-      (base + harmonies[harmony][i] + (Math.random() - 0.5) * 14 + 720) % 360,
-    )
+    const place = places[i % places.length]
+    const hue = (start + place + between([-stray, stray], Math.random())) % 360
+    const loud = between(strength, Math.random())
+    return oklchToHex(lights[i], strongest(lights[i], hue) * loud, hue)
   })
-  const [, , hue] = hexToOklch(next[0])
   return {
     ...gradient,
     stops: next,
-    ground:
-      gradient.type === 'orbs'
-        ? mood === 'pastel' || mood === 'muted'
-          ? oklchToHex(0.95, 0.02, hue)
-          : oklchToHex(0.15, 0.04, hue)
-        : gradient.ground,
+    ground: groundFor(gradient, next[0], mood),
   }
 }
 
-/** Points that keep their distance from each other and from `others`. */
-function randomPoints(count: number, others: Point[] = []) {
-  const placed: Point[] = []
-  for (let i = 0; i < count; i++) {
-    let best: Point = { x: 0.5, y: 0.5 }
-    let room = -1
-    for (let attempt = 0; attempt < 14; attempt++) {
-      const point = {
-        x: 0.06 + Math.random() * 0.88,
-        y: 0.06 + Math.random() * 0.88,
-      }
-      const gap = Math.min(
-        2,
-        ...[...others, ...placed].map((other) =>
-          Math.hypot(other.x - point.x, other.y - point.y),
-        ),
-      )
-      if (gap <= room) continue
-      room = gap
-      best = point
-    }
-    placed.push(best)
-  }
-  return placed
+/** Orbs float on a color of their own: paper for soft ones, night for loud. */
+function groundFor({ type, ground }: Gradient, color: string, mood: Mood) {
+  if (type !== 'orbs') return ground
+  const [, , hue] = hexToOklch(color)
+  return mood === 'pastel' || mood === 'muted'
+    ? oklchToHex(0.96, 0.015, hue)
+    : oklchToHex(0.16, 0.035, hue)
+}
+
+/** Where there is the most room, for one more color. */
+function openSpot(others: Point[]): Point {
+  const lines = [0.1, 0.26, 0.42, 0.58, 0.74, 0.9]
+  const room = ({ x, y }: Point) =>
+    Math.min(...others.map((other) => Math.hypot(other.x - x, other.y - y)))
+  return lines
+    .flatMap((x) => lines.map((y) => ({ x, y })))
+    .reduce((best, spot) => (room(spot) > room(best) ? spot : best))
+}
+
+/**
+ * Points that fill a board evenly, however many there are. Each step adds the
+ * same two fractions, made from the plastic number, which never line up.
+ */
+function scattered(count: number): Point[] {
+  const plastic = 1.32471795724
+  const start = { x: Math.random(), y: Math.random() }
+  return Array.from({ length: count }, (_, i) => ({
+    x: 0.06 + 0.88 * ((start.x + i / plastic) % 1),
+    y: 0.06 + 0.88 * ((start.y + i / plastic ** 2) % 1),
+  }))
 }
 
 /** The same colors in a new arrangement. */
 export const shuffleLayout = (gradient: Gradient): Gradient => ({
   ...gradient,
   seed: Math.round(Math.random() * 1000) / 1000,
-  points: randomPoints(gradient.stops.length),
+  points: scattered(gradient.stops.length),
   center: {
     x: 0.2 + Math.random() * 0.6,
     y: 0.15 + Math.random() * 0.75,

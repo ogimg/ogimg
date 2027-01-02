@@ -65,7 +65,17 @@ A component is a function in `lib/editor/parts` that receives the design's color
 
 ## Add a logo
 
-Put a square SVG in `public/logos`, and a second one ending in `-dark` if it is hard to see on black. Then add its name to `lib/editor/brands.ts`. `npm test` checks that every file is there.
+Logos are not kept in this repository. They come from the `@thesvg/icons` package, and `npm update @thesvg/icons` brings the new ones. `lib/logos/source.ts` picks the ones under an open license, and `lib/logos/paint.ts` makes a version for light and one for dark. They are served from `/thesvg/light/<name>.svg` and `/thesvg/dark/<name>.svg`.
+
+`lib/editor/brands.ts` lists the ones that the logo menu opens with, by the name of their file in theSVG. `npm test` checks that every one is there.
+
+## Add an icon
+
+Icons come from Lucide. People can search for all of them. To put one in the list they see first, add it to `lib/render/marks.ts`.
+
+## Add a credit
+
+When you use someone's work, add it to `constants/credits.ts`, which fills the [credits page](https://ogimg.dev/credits), and its license to `THIRD_PARTY_NOTICES.md`. A new font does not compile until it has a credit.
 
 ## Add a look
 

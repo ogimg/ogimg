@@ -31,7 +31,7 @@ export const isLogo = (layer: Layer): layer is ImageLayer =>
   layer.type === 'image' && layer.logo === true
 
 const isStandIn = (layer: Layer): layer is MarkLayer =>
-  layer.type === 'mark' && standIns.includes(layer.mark)
+  layer.type === 'mark' && !layer.paths && standIns.includes(layer.mark)
 
 const area = ({ width, height }: Box) => width * height
 

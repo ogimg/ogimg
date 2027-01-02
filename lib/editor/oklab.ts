@@ -2,7 +2,8 @@ import { hexToRgb, rgbToHex } from './color'
 
 /**
  * OKLab keeps lightness even, so a blend of two strong colors stays strong
- * instead of turning grey halfway.
+ * instead of turning grey halfway. The numbers are those of its maker, Björn
+ * Ottosson, who gave them to everyone: https://bottosson.github.io/posts/oklab
  */
 type Triple = [number, number, number]
 
@@ -42,19 +43,32 @@ export function hexToOklch(hex: string): Triple {
   return [light, Math.hypot(a, b), (hue + 360) % 360]
 }
 
-/** Chroma comes down until a screen can show the color. */
-export function oklchToHex(light: number, chroma: number, hue: number) {
+const polar = (light: number, chroma: number, hue: number): Triple => {
   const turn = (hue * Math.PI) / 180
-  let reach = chroma
-  let linear: Triple = [0, 0, 0]
-  for (let i = 0; i < 24; i++) {
-    linear = oklabToLinear([
-      light,
-      reach * Math.cos(turn),
-      reach * Math.sin(turn),
-    ])
-    if (linear.every((c) => c >= -0.0005 && c <= 1.0005)) break
-    reach *= 0.9
+  return [light, chroma * Math.cos(turn), chroma * Math.sin(turn)]
+}
+
+/** A hair outside is still inside, or white and black would not count. */
+const onScreen = (color: Triple) =>
+  oklabToLinear(color).every((c) => c > -1e-4 && c < 1 + 1e-4)
+
+/** The strongest chroma a screen can show for this lightness and hue. */
+export function strongest(light: number, hue: number) {
+  let low = 0
+  let high = 0.4
+  for (let halving = 0; halving < 16; halving++) {
+    const middle = (low + high) / 2
+    if (onScreen(polar(light, middle, hue))) low = middle
+    else high = middle
   }
+  return low
+}
+
+/** A color no screen can show gives up chroma, and keeps its hue and light. */
+export function oklchToHex(light: number, chroma: number, hue: number) {
+  const shown = onScreen(polar(light, chroma, hue))
+    ? chroma
+    : Math.min(chroma, strongest(light, hue))
+  const linear = oklabToLinear(polar(light, shown, hue))
   return rgbToHex(linear.map((c) => toGamma(Math.max(0, c)) * 255))
 }

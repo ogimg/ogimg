@@ -1,15 +1,15 @@
 import type { LitId } from '../editor/types'
 
 /**
- * One `paint` function for each wallpaper. They share the gradient engine: the
+ * One `paint` function for each wallpaper. They share the kit of the gradients: the
  * colors arrive in OKLab, `ramp` blends through them, and the finish turns the
  * result into screen colors. Add light by raising `x`, which is lightness.
  *
- * `u_set` holds the depth of the light, then the scale.
+ * `u_knobs` holds the depth of the light, then the scale.
  */
 const kit = `
-float depth() { return u_set[0]; }
-vec2 stage(vec2 uv) { return centered(uv) / u_set[1]; }
+float depth() { return u_knobs.x; }
+vec2 stage(vec2 uv) { return centered(uv) / u_knobs.y; }
 float seed(float k) { return u_seed * k; }
 
 /** Light that falls from the top left onto a surface with this slope. */
@@ -28,9 +28,9 @@ vec3 shaded(vec3 lab, float light) {
 }
 
 vec3 grained(vec3 lab, vec2 uv, float amount) {
-  vec2 at = floor(uv * u_size / u_scale * 0.9);
+  vec2 at = floor(uv * u_board * 0.9);
   // A small picture has fewer, larger specks, so they are fainter.
-  lab.x += (hash(at + 3.1) - 0.5) * amount * clamp(u_scale, 0.35, 1.0);
+  lab.x += (hash(at + 3.1) - 0.5) * amount * clamp(u_zoom, 0.35, 1.0);
   return lab;
 }
 `
@@ -38,7 +38,7 @@ vec3 grained(vec3 lab, vec2 uv, float amount) {
 /** Four samples to a pixel, for wallpapers with hard edges. */
 const smoothed = `
 vec3 paint(vec2 uv) {
-  vec2 px = 1.0 / u_size;
+  vec2 px = 1.0 / (u_board * u_zoom);
   return 0.25 * (
     sharp(uv + px * vec2(-0.125, -0.375)) + sharp(uv + px * vec2(0.375, -0.125)) +
     sharp(uv + px * vec2(0.125, 0.375)) + sharp(uv + px * vec2(-0.375, 0.125))
@@ -72,7 +72,7 @@ vec3 paint(vec2 uv) {
   vec2 p = stage(uv);
   float s = seed(5.0);
   vec3 lab = mix(u_colors[0], ramp(0.2), smoothstep(-0.55, 0.6, p.y));
-  float star = hash(floor(uv * u_size / u_scale / 2.0) + 7.0);
+  float star = hash(floor(uv * u_board / 2.0) + 7.0);
   lab.x += smoothstep(0.9982, 1.0, star) * 0.7 * (1.0 - smoothstep(-0.3, 0.35, p.y));
   for (int i = 0; i < 3; i++) {
     float k = float(i);

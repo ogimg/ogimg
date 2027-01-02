@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // build has to be told to ship them with the capture route.
   outputFileTracingIncludes: {
     '/api/capture': ['./node_modules/@sparticuz/chromium/bin/**'],
+    // Logos are read by name, which the build cannot follow either.
+    '/thesvg/**': ['./node_modules/@thesvg/icons/dist/*.js'],
   },
 }
 

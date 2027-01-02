@@ -2,7 +2,6 @@
  * that position before the shared shader converts from OKLab to sRGB. */
 export const studioShader = `
 #define STUDIO
-uniform vec2 boardSize;
 uniform int shape, surface;
 uniform float phase, widthFactor, yShift, textureScale, strength;
 float sat(float x){return clamp(x,0.,1.);}
@@ -11,17 +10,11 @@ float sq(float x){return x*x;}
 
 float gauss(float x){return exp(-sq(x));}
 
-float studioHash(vec2 p){
-  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
-  q+=dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
-}
-
 float studioNoise(vec2 p){
   vec2 k=floor(p),f=fract(p);
   f=f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(studioHash(k),studioHash(k+vec2(1,0)),f.x),
-             mix(studioHash(k+vec2(0,1)),studioHash(k+vec2(1)),f.x),f.y)*2.-1.;
+  return mix(mix(hash(k),hash(k+vec2(1,0)),f.x),
+             mix(hash(k+vec2(0,1)),hash(k+vec2(1)),f.x),f.y)*2.-1.;
 }
 
 float fractal(vec2 p){
@@ -51,7 +44,7 @@ float field(vec2 uv){
   }
   if(shape==1){
     vec2 center=vec2(.95+.15*sin(phase),1.03+.1*cos(phase));
-    vec2 d=(uv-center)*boardSize/min(boardSize.x,boardSize.y);
+    vec2 d=(uv-center)*u_board/min(u_board.x,u_board.y);
     return .86-length(d)/(1.31*widthFactor);
   }
   if(shape==2){
@@ -90,20 +83,20 @@ float fabric(vec2 uv,vec2 p){
 
 // Quantize in artboard coordinates, including across export tiles.
 vec3 paint(vec2 uv){
-  vec2 pixel=uv*boardSize;
-  float unit=min(boardSize.x,boardSize.y);
+  vec2 pixel=uv*u_board;
+  float unit=min(u_board.x,u_board.y);
   vec2 p=pixel/unit;
   vec2 q=p*3./textureScale+vec2(phase*.68,5.1);
   float t=field(uv), light=0., fade=1., silver=0.;
-  float aa=max(boardSize.x/u_size.x,boardSize.y/u_size.y);
+  float aa=1./u_zoom;
   if(surface==1){
     vec2 at=floor(pixel/(1.25*textureScale));
-    float scatter=studioHash(at)+studioHash(at+47.8)-1.;
+    float scatter=hash(at)+hash(at+48.)-1.;
     t+=scatter*.23*strength;
   }else if(surface==2||surface==3){
     float cell=textureScale*(surface==2?4.5:unit/16.);
     vec2 at=floor(pixel/cell);
-    t=sat(field((at+.5)*cell/boardSize));
+    t=sat(field((at+.5)*cell/u_board));
     // Pixel samples the entire ramp. Only Bayer dither snaps to the palette.
     if(surface==2){
       float value=float(u_count)*t;
@@ -113,7 +106,7 @@ vec3 paint(vec2 uv){
     float spacing=15.*textureScale;
     vec2 grid=turn(.5235988)*pixel/spacing;
     vec2 center=floor(grid+.5);
-    float value=float(u_count)*sat(field((turn(-.5235988)*center*spacing)/boardSize));
+    float value=float(u_count)*sat(field((turn(-.5235988)*center*spacing)/u_board));
     float k=fract(value);
     float radius=k<.785398?sqrt(k/3.141593):.5+.2071*(1.-sqrt((1.-k)/.214602));
     float edge=min(.19,.48*aa/spacing);
@@ -125,7 +118,7 @@ vec3 paint(vec2 uv){
     float along=fract(pixel.x/rib);
     float u=along-.5;
     vec2 delta=vec2((u*1.5+u*u*u*1.8)*rib,.20*unit*u);
-    t=field(uv+strength*delta/boardSize);
+    t=field(uv+strength*delta/u_board);
     float amount=smoothstep(0.,.17,t)*(1.-smoothstep(.82,1.,t));
     light=strength*amount*(.113*gauss((along-.046)/.023)-.125*gauss((along-.93)/.17)+.032*(.55-along));
   }else if(surface==6){
@@ -158,7 +151,7 @@ vec3 paint(vec2 uv){
   }else if(surface==9){
     vec2 cloth=q*.54;
     float h=fabric(uv,cloth);
-    float hUp=fabric(uv-vec2(0.,.005),cloth-vec2(0.,.0081*boardSize.y/(unit*textureScale)));
+    float hUp=fabric(uv-vec2(0.,.005),cloth-vec2(0.,.0081*u_board.y/(unit*textureScale)));
     float slope=clamp((h-hUp)*10.,-1.,1.);
     t+=strength*(.078*h+.092*fractal(cloth*.72));
     float shine=pow(max(0.,slope),3.);

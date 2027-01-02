@@ -13,100 +13,152 @@ import { isStudio, shapes, studio, surfaces } from '../editor/studio'
 import type { Backdrop, Gradient, GradientSetting } from '../editor/types'
 import { drawCraft, isCraft } from './craft'
 import { fragmentShader, type ShaderId, vertexShader } from './gradient-shader'
+import { colorStrip, stripLength } from './strip'
 import { type Context, createSurface } from './surface'
 
-type Uniforms = Record<string, number[]>
-type Program = {
-  program: WebGLProgram
-  set: (name: string, value: number[]) => void
+/** What a shader reads, by name. Lists are as long as they are in the shader. */
+type Values = Record<string, number[]>
+
+/** How many numbers each one takes at a time. Anything else takes one. */
+const widths: Record<string, 2 | 3 | 4> = {
+  u_tile: 4,
+  u_board: 2,
+  u_aspect: 2,
+  u_colors: 3,
+  u_spots: 2,
+  u_ground: 3,
+  u_center: 2,
+  u_knobs: 4,
+  u_ribs: 3,
+  u_grade: 4,
 }
-type Painter = {
+const wholeNumbers = new Set(['u_count', 'shape', 'surface'])
+
+type Engine = {
   gl: WebGL2RenderingContext
-  programs: Map<ShaderId, Program>
+  use: (id: ShaderId, stops: string[]) => (values: Values) => void
 }
 
 /** Large exports are painted in tiles, because GPUs limit the canvas size. */
-const tile = 4096
+const largestTile = 4096
 
-let painter: Painter | null | undefined
-
-/** One hidden canvas paints every gradient. Null where WebGL is off. */
-function getPainter(): Painter | null {
-  if (painter && !painter.gl.isContextLost()) return painter
-  if (painter === null) return null
-  const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl2', {
-    alpha: false,
-    antialias: false,
-    depth: false,
-  })
-  painter = gl && { gl, programs: new Map() }
-  return painter
-}
-
-function getProgram({ gl, programs }: Painter, id: ShaderId) {
-  const hit = programs.get(id)
-  if (hit) return hit
+function buildProgram(gl: WebGL2RenderingContext, id: ShaderId) {
   const program = gl.createProgram()
-  for (const [kind, source] of [
-    [gl.VERTEX_SHADER, vertexShader],
-    [gl.FRAGMENT_SHADER, fragmentShader(id)],
-  ] as const) {
+  const add = (kind: number, source: string) => {
     const shader = gl.createShader(kind)
     if (!shader) throw new Error('No shader could be created.')
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
     gl.attachShader(program, shader)
+    return shader
   }
+  const parts = [
+    add(gl.VERTEX_SHADER, vertexShader),
+    add(gl.FRAGMENT_SHADER, fragmentShader(id)),
+  ]
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(program) ?? 'The shader failed.')
-
-  const setters = new Map<string, (value: number[]) => void>()
-  const count: number = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
-  for (let i = 0; i < count; i++) {
-    const info = gl.getActiveUniform(program, i)
-    if (!info) continue
-    const at = gl.getUniformLocation(program, info.name)
-    setters.set(info.name.replace('[0]', ''), (value) => {
-      if (info.type === gl.INT) gl.uniform1i(at, value[0])
-      else if (info.type === gl.FLOAT) gl.uniform1fv(at, value)
-      else if (info.type === gl.FLOAT_VEC2) gl.uniform2fv(at, value)
-      else if (info.type === gl.FLOAT_VEC3) gl.uniform3fv(at, value)
-      else gl.uniform4fv(at, value)
-    })
-  }
-  const made: Program = {
-    program,
-    set: (name, value) => setters.get(name)?.(value),
-  }
-  programs.set(id, made)
-  return made
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program
+  const reasons = parts.map((part) => gl.getShaderInfoLog(part))
+  throw new Error(reasons.filter(Boolean).join('\n') || 'The shader failed.')
 }
 
-/** Pads a list to the fixed length a shader array has. */
-const filled = (values: number[], length: number) =>
-  Array.from({ length }, (_, i) => values[i] ?? 0)
+/** The colors as a picture with two rows, which shaders read like a strip. */
+function createStrip(gl: WebGL2RenderingContext) {
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  for (const [name, value] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, name, value)
+  let shown = ''
+  return (stops: string[]) => {
+    const key = stops.join()
+    if (key === shown) return
+    shown = key
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA16F,
+      stripLength,
+      2,
+      0,
+      gl.RGBA,
+      gl.FLOAT,
+      colorStrip(stops),
+    )
+  }
+}
 
-function uniformsOf(gradient: Gradient): Uniforms {
+/** Builds a shader, and answers with the way to hand it its values. */
+function prepare(gl: WebGL2RenderingContext, id: ShaderId) {
+  const program = buildProgram(gl, id)
+  const places = new Map<string, WebGLUniformLocation | null>()
+  const placeOf = (name: string) => {
+    if (!places.has(name))
+      places.set(name, gl.getUniformLocation(program, name))
+    return places.get(name) ?? null
+  }
+  return (values: Values) => {
+    gl.useProgram(program)
+    for (const [name, value] of Object.entries(values)) {
+      const place = placeOf(name)
+      if (wholeNumbers.has(name)) gl.uniform1i(place, value[0])
+      else if (widths[name] === 2) gl.uniform2fv(place, value)
+      else if (widths[name] === 3) gl.uniform3fv(place, value)
+      else if (widths[name] === 4) gl.uniform4fv(place, value)
+      else gl.uniform1f(place, value[0])
+    }
+  }
+}
+
+function createEngine(): Engine | null {
+  const gl = document
+    .createElement('canvas')
+    .getContext('webgl2', { alpha: false, antialias: false, depth: false })
+  if (!gl) return null
+  const showColors = createStrip(gl)
+  const ready = new Map<ShaderId, (values: Values) => void>()
+  return {
+    gl,
+    use(id, stops) {
+      const give = ready.get(id) ?? prepare(gl, id)
+      ready.set(id, give)
+      showColors(stops)
+      return give
+    },
+  }
+}
+
+let engine: Engine | null | undefined
+
+/** One hidden canvas paints every gradient. Null where WebGL is off. */
+function getEngine() {
+  if (engine === undefined || engine?.gl.isContextLost())
+    engine = createEngine()
+  return engine
+}
+
+const angleOf = ({ angle }: Gradient) => ((angle - 90) * Math.PI) / 180
+
+function valuesOf(gradient: Gradient): Values {
   const read = (key: GradientSetting) =>
     gradientSettings[key].uniform(settingOf(gradient, key))
   const center = centerOf(gradient)
+  const knobs = gradientStyles[gradient.type].settings.map(read)
   return {
-    u_colors: filled(gradient.stops.flatMap(hexToOklab), 24),
-    u_points: filled(
-      pointsOf(gradient).flatMap(({ x, y }) => [x, y]),
-      16,
-    ),
+    u_colors: gradient.stops.flatMap(hexToOklab),
+    u_spots: pointsOf(gradient).flatMap(({ x, y }) => [x, y]),
     u_count: [gradient.stops.length],
     u_ground: hexToOklab(groundOf(gradient)),
     u_center: [center.x, center.y],
-    u_angle: [((gradient.angle - 90) * Math.PI) / 180],
+    u_angle: [angleOf(gradient)],
     u_seed: [gradient.seed ?? 0],
-    u_set: filled(gradientStyles[gradient.type].settings.map(read), 4),
-    u_glass: [read('glass'), read('ribs'), read('glassAngle')],
-    u_pixels: [read('pixels')],
-    u_adjust: [
+    u_knobs: [0, 1, 2, 3].map((i) => knobs[i] ?? 0),
+    u_ribs: [read('glass'), read('ribs'), read('glassAngle')],
+    u_cell: [read('pixels')],
+    u_grade: [
       read('brightness'),
       read('tone'),
       read('saturation'),
@@ -131,7 +183,7 @@ function drawSimple(
   const spread = gradientStyles[gradient.type].moves === 'colors'
   const points = pointsOf(gradient)
   const center = centerOf(gradient)
-  const turn = ((gradient.angle - 90) * Math.PI) / 180
+  const turn = angleOf(gradient)
   const last = colors.length - 1
   for (let i = 0; i < cols * rows; i++) {
     const x = (i % cols) / (cols - 1)
@@ -159,40 +211,47 @@ function drawSimple(
   ctx.drawImage(canvas, 1, 1, cols - 2, rows - 2, 0, 0, width, height)
 }
 
-/** Runs one shader over the whole artboard. */
-function run(
-  { gl, ...rest }: Painter,
-  id: ShaderId,
-  uniforms: Uniforms,
-  ctx: Context,
-  width: number,
-  height: number,
-  scale: number,
-) {
-  const { program, set } = getProgram({ gl, ...rest }, id)
-  const w = Math.max(1, Math.round(width * scale))
-  const h = Math.max(1, Math.round(height * scale))
-  // biome-ignore lint/correctness/useHookAtTopLevel: a WebGL call, not a React hook.
-  gl.useProgram(program)
-  for (const [name, value] of Object.entries(uniforms)) set(name, value)
-  set('u_size', [w, h])
-  set('u_scale', [w / width])
+/** The starts and sizes of the tiles along one side. */
+const tilesAlong = (length: number) =>
+  Array.from({ length: Math.ceil(length / largestTile) }, (_, i) => ({
+    from: i * largestTile,
+    size: Math.min(largestTile, length - i * largestTile),
+  }))
 
+type Board = { ctx: Context; width: number; height: number; scale: number }
+
+/** Paints the whole artboard with one shader. */
+function paint(
+  { gl, use }: Engine,
+  id: ShaderId,
+  stops: string[],
+  values: Values,
+  { ctx, width, height, scale }: Board,
+) {
+  const columns = tilesAlong(Math.max(1, Math.round(width * scale)))
+  const rows = tilesAlong(Math.max(1, Math.round(height * scale)))
+  const short = Math.min(width, height)
+  const give = use(id, stops)
+  give({
+    ...values,
+    u_board: [width, height],
+    u_aspect: [width / short, height / short],
+    u_zoom: [scale],
+  })
   ctx.save()
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
-  for (let top = 0; top < h; top += tile) {
-    for (let left = 0; left < w; left += tile) {
-      const tw = Math.min(tile, w - left)
-      const th = Math.min(tile, h - top)
-      if (gl.canvas.width !== tw) gl.canvas.width = tw
-      if (gl.canvas.height !== th) gl.canvas.height = th
-      gl.viewport(0, 0, tw, th)
-      // WebGL counts rows from the bottom.
-      set('u_offset', [left, h - top - th])
+  ctx.resetTransform()
+  for (const row of rows)
+    for (const column of columns) {
+      const sheet = gl.canvas as HTMLCanvasElement
+      // Setting a size clears the canvas, even when it is the same one.
+      if (sheet.width !== column.size) sheet.width = column.size
+      if (sheet.height !== row.size) sheet.height = row.size
+      gl.viewport(0, 0, column.size, row.size)
+      const inBoard = [column.from, row.from, column.size, row.size]
+      give({ u_tile: inBoard.map((length) => length / scale) })
       gl.drawArrays(gl.TRIANGLES, 0, 3)
-      ctx.drawImage(gl.canvas as HTMLCanvasElement, left, top)
+      ctx.drawImage(sheet, column.from, row.from)
     }
-  }
   ctx.restore()
 }
 
@@ -204,10 +263,10 @@ export function drawGradient(
   height: number,
   scale: number,
 ) {
-  const active = getPainter()
+  const active = getEngine()
   if (!active) return drawSimple(ctx, gradient, width, height)
-  const uniforms = uniformsOf(gradient)
-  run(active, gradient.type, uniforms, ctx, width, height, scale)
+  const board = { ctx, width, height, scale }
+  paint(active, gradient.type, gradient.stops, valuesOf(gradient), board)
 }
 
 /** A wallpaper takes its colors and its finish from the gradient. */
@@ -222,35 +281,27 @@ export function drawWallpaper(
   if (isGallery(wallpaper)) return
   if (isCraft(wallpaper))
     return drawCraft(ctx, wallpaper, backdrop, width, height)
-  const active = getPainter()
+  const active = getEngine()
   if (!active)
     return drawSimple(ctx, { ...gradient, type: 'linear' }, width, height)
-  const uniforms = {
-    ...uniformsOf(gradient),
+  const board = { ctx, width, height, scale }
+  const values = {
+    ...valuesOf(gradient),
     u_seed: [seed],
-    u_set: [depth / 60, zoom / 100, 0, 0],
+    u_knobs: [depth / 60, zoom / 100, 0, 0],
   }
-  if (isStudio(wallpaper)) {
-    const settings = backdrop.studio ?? studio[wallpaper].settings
-    return run(
-      active,
-      'studio',
-      {
-        ...uniforms,
-        boardSize: [width, height],
-        shape: [shapes.indexOf(settings.shape)],
-        surface: [surfaces.indexOf(settings.surface)],
-        phase: [((seed - 10) * Math.PI) / 10],
-        widthFactor: [settings.spread / 100],
-        yShift: [settings.shift / 100],
-        textureScale: [settings.size / 100],
-        strength: [settings.strength / 100],
-      },
-      ctx,
-      width,
-      height,
-      scale,
-    )
+  if (!isStudio(wallpaper))
+    return paint(active, wallpaper, gradient.stops, values, board)
+  const settings = backdrop.studio ?? studio[wallpaper].settings
+  const studioValues = {
+    ...values,
+    shape: [shapes.indexOf(settings.shape)],
+    surface: [surfaces.indexOf(settings.surface)],
+    phase: [((seed - 10) * Math.PI) / 10],
+    widthFactor: [settings.spread / 100],
+    yShift: [settings.shift / 100],
+    textureScale: [settings.size / 100],
+    strength: [settings.strength / 100],
   }
-  run(active, wallpaper, uniforms, ctx, width, height, scale)
+  paint(active, 'studio', gradient.stops, studioValues, board)
 }

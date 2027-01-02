@@ -4,16 +4,16 @@ import { RollingNumber } from '@/components/motion/rolling-number'
 import { WhenNear } from '@/components/motion/when-near'
 import { Button } from '@/components/ui/button'
 import { SOCIAL_LINKS } from '@/constants/site'
-import { brands } from '@/lib/editor/brands'
 import { fontIds } from '@/lib/editor/fonts'
 import { galleryIds } from '@/lib/editor/gallery'
+import { logoCount } from '@/lib/editor/more-logos'
 import { parts } from '@/lib/editor/parts'
 import { templates } from '@/lib/editor/templates'
 import { wallpaperIds } from '@/lib/editor/wallpapers'
 import { Strip, type StripId } from './strips'
 
 /** Counted from the lists the editor uses, so they are always true. */
-const shelves: { id: StripId; count: number; name: string }[] = [
+const shelves: { id: StripId; count: number; more?: true; name: string }[] = [
   { id: 'templates', count: templates.length, name: 'Templates' },
   { id: 'components', count: parts.length, name: 'Components' },
   {
@@ -21,7 +21,7 @@ const shelves: { id: StripId; count: number; name: string }[] = [
     count: wallpaperIds.length + galleryIds.length,
     name: 'Wallpapers',
   },
-  { id: 'logos', count: brands.length, name: 'Logos' },
+  { id: 'logos', count: logoCount, more: true, name: 'Logos' },
   { id: 'fonts', count: fontIds.length, name: 'Fonts' },
 ]
 
@@ -33,7 +33,7 @@ function Shelf({
   children: ReactNode
 }) {
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)] items-center border-hairline border-t max-md:gap-6 max-md:py-8 md:h-[168px] md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)]">
+    <li className="grid grid-cols-[minmax(0,1fr)] items-center border-hairline border-t max-md:gap-6 max-md:py-8 md:h-[168px] md:grid-cols-[330px_minmax(0,1fr)] lg:grid-cols-[392px_minmax(0,1fr)]">
       <div className="flex items-baseline gap-3.5 px-6 md:px-10">{figure}</div>
       {children}
     </li>
@@ -44,14 +44,14 @@ function Shelf({
 export function Stock() {
   return (
     <ul>
-      {shelves.map(({ id, count, name }, index) => (
+      {shelves.map(({ id, count, more, name }, index) => (
         <Shelf
           key={id}
           figure={
             <>
-              <span className="sr-only">{`${count} ${name.toLowerCase()}`}</span>
+              <span className="sr-only">{`${more ? 'More than ' : ''}${count.toLocaleString('en')} ${name.toLowerCase()}`}</span>
               <RollingNumber
-                value={String(count)}
+                value={`${count.toLocaleString('en')}${more ? '+' : ''}`}
                 className="font-medium text-[64px] leading-[1.2] tracking-[-0.06em] lg:text-[80px]"
               />
               <span aria-hidden className="text-[17px] text-muted-foreground">

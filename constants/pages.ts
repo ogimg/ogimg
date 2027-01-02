@@ -59,6 +59,11 @@ export const projectLinks: SiteLink[] = [
     about: 'The logo, colors and type, with files to download.',
   },
   {
+    label: 'Credits',
+    href: '/credits',
+    about: 'The people and projects ogimg is built on, with their licenses.',
+  },
+  {
     label: `${LICENSE.name} license`,
     href: LICENSE.url,
     about: 'What you may do with the code.',
@@ -112,7 +117,7 @@ export const supportLinks: SiteLink[] = [
 ]
 
 /** Pages with their own address. The sitemap and the index both use them. */
-export const pagePaths = ['/', '/editor', '/sponsors', '/brand']
+export const pagePaths = ['/', '/editor', '/sponsors', '/brand', '/credits']
 
 export const absolute = (href: string) =>
   href.startsWith('/') ? `${SITE_URL}${href}` : href

@@ -60,10 +60,9 @@ import type {
   StepLayer,
   TextLayer,
 } from '@/lib/editor/types'
-import { markIds, marks } from '@/lib/render/marks'
 import { cn } from '@/lib/utils'
 import { useEditor } from '../context'
-import { MarkPicture } from '../dock/sticker-menu'
+import { IconPicker } from '../icon-picker'
 import { pickFile } from '../pick-file'
 import { ScribbleGrid } from '../scribble-grid'
 import { useCommands } from '../use-commands'
@@ -521,21 +520,11 @@ export function MarkCards({ layer }: { layer: MarkLayer }) {
   const patch = usePatch(layer.id)
   return (
     <Card id="mark" title="Icon" icon={Smile}>
-      <div className="grid grid-cols-6 gap-1">
-        {markIds.map((id) => (
-          <button
-            key={id}
-            type="button"
-            title={marks[id].label}
-            aria-label={marks[id].label}
-            aria-pressed={layer.mark === id}
-            onClick={() => patch({ mark: id, name: marks[id].label })}
-            className="pressable grid aspect-square place-items-center rounded-xl hover:bg-tile aria-pressed:bg-tile-strong"
-          >
-            <MarkPicture id={id} className="size-5" />
-          </button>
-        ))}
-      </div>
+      <IconPicker
+        className="h-[228px]"
+        value={layer}
+        onPick={(look, name) => patch({ ...look, name })}
+      />
       <ColorField
         label="Color"
         value={layer.color}

@@ -55,10 +55,10 @@ Nine of the 191 templates, exported as they are. Press one to open it. Every wor
 
 - **Starts from your link.** Paste an address and get designs made from the page: its picture, headline, icon and colors.
 - **Gets the image a site already has.** Put its current OG image on the canvas, download the original or copy it.
-- **Works like a real canvas.** Drag, resize, rotate, snap, group and undo. Text, images, shapes, arrows, pens and stickers.
+- **Works like a real canvas.** Drag, resize, rotate, snap, group and undo. Text, images, shapes, arrows, pens, stickers and 1,700 icons.
 - **Paints its own backdrops.** 26 editable wallpapers, 49 gallery images, eight styles of gradient, and any photo or wallpaper printed as dither, scan, halftone or ASCII, in its own colors or in yours.
 - **Comes with parts.** 89 ready components, 44 open source fonts, and handwritten notes with hand-drawn arrows.
-- **Brings the logos.** 162 languages, tools and apps, in full color and in a version for dark covers. Search, press, and a few in a row make your stack.
+- **Brings the logos.** More than 5,800 languages, tools, apps and companies, in full color and in a version for dark covers. Search, press, and a few in a row make your stack.
 - **Knows your logo.** Upload it once. It takes the place of a template's icon, turns white on a dark cover and waits for the next design.
 - **Remove a background.** One press cuts a person, a product or a logo out of its picture, and another brings it back. It all happens in your browser, and the picture is not sent anywhere.
 - **Liquid glass.** Turn any shape, icon, word or component into glass that bends the picture behind it.
@@ -179,7 +179,7 @@ ogimg is free, and sponsors help keep it that way. Their logos are on the homepa
 
 The code is under the [Apache License 2.0](LICENSE). It does not cover the ogimg name and logo. The [brand page](https://ogimg.dev/brand) has the files and says how to use them. What you make with ogimg is yours, for personal or paid work, with no credit needed.
 
-Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). The gradient shaders are adapted from [gradii](https://github.com/keshav-exe/gradii) by Keshav Bagaade, under the MIT License. The handwritten notes are inspired by [chanhdai.com](https://github.com/ncdai/chanhdai.com) by Nguyen Chanh Dai, who also made their font and first arrow. See [third-party notices](THIRD_PARTY_NOTICES.md).
+Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). Logos come from [theSVG](https://github.com/glincker/thesvg), and icons from [Lucide](https://lucide.dev). The handwritten notes are inspired by [chanhdai.com](https://github.com/ncdai/chanhdai.com) by Nguyen Chanh Dai, who also made their font and first arrow. There is a [credits page](https://ogimg.dev/credits), and the [third-party notices](THIRD_PARTY_NOTICES.md) name everyone, with the license texts.
 
 <div align="center">
   <br />

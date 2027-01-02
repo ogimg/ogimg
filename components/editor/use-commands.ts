@@ -58,7 +58,6 @@ import type {
   ImageLayer,
   Layer,
   LayerPatch,
-  MarkId,
   Point,
   ScribbleId,
   Size,
@@ -70,6 +69,7 @@ import { randomWallpaper } from '@/lib/editor/wallpapers'
 import { prepareDesign } from '@/lib/render'
 import { downloadBlob, fileName } from '@/lib/render/export'
 import { logoInk, matchBrands } from '@/lib/render/logo'
+import type { MarkLook } from '@/lib/render/marks'
 import { centerInk, keepReadable } from '@/lib/render/readable'
 import { loadFont, refitText } from '@/lib/render/text'
 import { playSound } from '@/lib/sound'
@@ -770,12 +770,12 @@ function createCommands(store: EditorStore) {
       playSound('toggle')
     },
 
-    addMark(mark: MarkId, name: string) {
+    addMark(look: MarkLook, name: string) {
       const { design, addLayers } = get()
       const size = design.width * 0.09
       addLayers([
         createMark({
-          mark,
+          ...look,
           name,
           width: size,
           height: size,
