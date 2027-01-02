@@ -1,64 +1,85 @@
-import { Covers, Points } from '@/components/announcement/first-taste'
-import { EditorPicture, Hero } from '@/components/announcement/hero'
-import { Navbar } from '@/components/announcement/navbar'
-import { Hairline, Rails } from '@/components/layout/hairline'
-import { LICENSE, SOCIAL_LINKS } from '@/constants/site'
-
-const link =
-  'font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors duration-150 hover:decoration-foreground'
-const outside = { target: '_blank', rel: 'noreferrer' }
+import { Closing } from '@/components/landing/closing'
+import { Compare } from '@/components/landing/compare'
+import { Faq } from '@/components/landing/faq'
+import { Features } from '@/components/landing/features'
+import { Hero } from '@/components/landing/hero'
+import { Playground } from '@/components/landing/playground'
+import { Section } from '@/components/landing/sections'
+import { Stock } from '@/components/landing/stock'
+import { Footer } from '@/components/layout/footer'
+import { Hairline, PageSection, Rails } from '@/components/layout/hairline'
+import { Navbar } from '@/components/layout/navbar'
+import { BlurIn } from '@/components/motion/blur-in'
+import { StarButton } from '@/components/site/star-button'
+import { SponsorStrip } from '@/components/sponsors'
+import { InkProvider } from '@/components/theme/ink'
+import { templates } from '@/lib/editor/templates'
 
 export default function Home() {
   return (
-    <>
+    <InkProvider>
       <Navbar />
       <main>
-        <Hero />
-        <EditorPicture />
+        <Hero star={<StarButton quiet />} />
+        <Playground />
         <Rails rising>
+          <SponsorStrip />
+          <PageSection
+            id="covers"
+            title="Twenty links, twenty covers"
+            intro="All made in ogimg, from nothing but type, shapes, light and glass. Press the front one to open it and make it yours."
+          >
+            <Section id="covers" />
+          </PageSection>
+          <PageSection
+            title="Which one would you open?"
+            intro="Same message, same link. Only the cover is different."
+          >
+            <BlurIn>
+              <Compare />
+            </BlurIn>
+          </PageSection>
+          <PageSection
+            title="See it where it lands"
+            intro="Check the crop and the title in seven apps before you publish."
+          >
+            <BlurIn>
+              <Section id="places" />
+            </BlurIn>
+          </PageSection>
+          <PageSection
+            id="features"
+            className="pb-0 md:pb-0"
+            title="A small studio in a tab"
+            intro="These are the real tools, running live. Try them here."
+          >
+            <Features />
+          </PageSection>
+          <PageSection
+            id="templates"
+            title="Start from something good"
+            intro={`${templates.length} editable designs. Every word, shape and dot can change.`}
+          >
+            <BlurIn>
+              <Section id="templates" />
+            </BlurIn>
+          </PageSection>
+          <PageSection
+            id="stock"
+            className="pb-0 md:pb-0"
+            title="There is plenty to work with"
+            intro="All of it is free, and every piece opens in the editor."
+          >
+            <Stock />
+          </PageSection>
+          <PageSection id="faq" title="Good to know">
+            <Faq />
+          </PageSection>
           <Hairline />
-          <section aria-labelledby="taste">
-            <header className="grid justify-items-center gap-4 px-6 py-16 text-center md:py-20">
-              <h2
-                id="taste"
-                className="font-display font-medium text-[clamp(32px,4.6vw,52px)] leading-[1.02] tracking-[-0.045em]"
-              >
-                A first taste
-              </h2>
-              <p className="text-[17px] text-muted-foreground">
-                Six covers made in the new ogimg.
-              </p>
-            </header>
-            <Hairline />
-            <Covers />
-            <Hairline />
-            <Points />
-          </section>
-          <Hairline />
+          <Closing />
         </Rails>
       </main>
-      <footer>
-        <Rails>
-          <div className="flex flex-col gap-2 px-6 py-7 text-[13px] text-muted-foreground sm:flex-row sm:justify-between md:px-8">
-            <p>
-              © {new Date().getFullYear()} ogimg. Open source under{' '}
-              <a href={LICENSE.url} {...outside} className={link}>
-                {LICENSE.name}
-              </a>
-            </p>
-            <p>
-              Built by{' '}
-              <a
-                href={SOCIAL_LINKS.author.website}
-                {...outside}
-                className={link}
-              >
-                Megh
-              </a>
-            </p>
-          </div>
-        </Rails>
-      </footer>
-    </>
+      <Footer />
+    </InkProvider>
   )
 }

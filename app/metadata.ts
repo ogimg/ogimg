@@ -65,7 +65,7 @@ export const baseMetaData: Metadata = {
         url: SITE_INFO.openGraphImage,
         width: 1200,
         height: 630,
-        alt: 'Cooking ogimg, the open source Open Graph image editor',
+        alt: `${SITE_INFO.siteName} – Open Graph Image Generator`,
       },
     ],
   },
@@ -81,6 +81,7 @@ export const baseMetaData: Metadata = {
 
   alternates: {
     canonical: SITE_URL,
+    types: { 'text/markdown': '/index.md', 'text/plain': '/llms.txt' },
   },
 
   classification: 'Web Development, SEO Tools, Open Graph Images',
@@ -102,7 +103,6 @@ export const baseMetaData: Metadata = {
     'apple-mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'default',
     'apple-mobile-web-app-title': SITE_INFO.siteName,
-    'theme-color': '#000000',
 
     // Optional discovery / sharing hints
     'og:locale': 'en_US',

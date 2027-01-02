@@ -15,13 +15,13 @@ see `CODE_OF_CONDUCT.md`.
 
 ### Prerequisites
 
-- Node.js 20+ recommended
+- Node.js 24, the version CI uses
 - npm (this repo includes `package-lock.json`)
 
 ### Install
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Run locally
@@ -30,16 +30,21 @@ npm install
 npm run dev
 ```
 
-Then open `http://localhost:3000`.
+Then open `http://localhost:3000`. [DEVELOPMENT.md](DEVELOPMENT.md) shows where
+everything is and how to add templates, wallpapers, fonts and more.
 
 ## Quality checks
 
-CI runs Biome, TypeScript, and the Next.js production build. Before opening a
+A commit hook (husky and lint-staged) runs Biome on the files you are committing.
+It fixes what it can and stops the commit on errors. `npm ci` sets it up.
+
+CI runs Biome, TypeScript, the tests, and the Next.js production build. Before opening a
 pull request, run the same checks locally.
 
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 
 # lint + auto-fix

@@ -1,45 +1,27 @@
-name: 🧹 Lint, Typecheck, and Build
+name: 🧹 Lint and Build
 
 on:
-  pull_request:
-    branches: [staging, main]
-    types: [opened, reopened, synchronize, edited]
   push:
-    branches: [staging, main]
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  quality:
-    name: ${{ matrix.check.name }}
+  lint-and-build:
+    name: Lint and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        check:
-          - { name: Lint, script: lint }
-          - { name: Typecheck, script: typecheck }
-          - { name: Build, script: build }
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run "${{ matrix.check.script }}"
-
-  promotion:
-    name: Promotion source
-    if: github.event_name == 'pull_request' && github.base_ref == 'main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Require a PR from this repository's staging branch
+      - name: 🔀 Only staging can merge into main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
           HEAD_BRANCH: ${{ github.head_ref }}
           HEAD_REPOSITORY_ID: ${{ github.event.pull_request.head.repo.id }}
@@ -48,3 +30,29 @@ jobs:
             echo "::error::PRs into main must come from this repository's staging branch."
             exit 1
           fi
+
+      - name: 📥 Checkout code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: 🛠️ Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 🔍 Run Biome
+        run: npm run lint
+
+      - name: 📘 Run TypeScript
+        run: npm run typecheck
+
+      - name: 🧪 Run tests
+        run: npm test
+
+      - name: 🏗️ Build
+        run: npm run build

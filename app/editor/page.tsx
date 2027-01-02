@@ -1,6 +1,13 @@
-import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
+import { Editor } from '@/components/editor/editor'
 
-/** The editor is still cooking. Until it is served, its links open the news. */
+export const metadata: Metadata = {
+  title: 'Editor – ogimg',
+  description:
+    'Design an Open Graph image with text, screenshots, shapes and dithered backdrops, then export it as PNG, JPEG or WebP.',
+  alternates: { canonical: '/editor' },
+}
+
 export default function EditorPage() {
-  redirect('/')
+  return <Editor />
 }

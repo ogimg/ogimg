@@ -1,19 +1,27 @@
-import { Analytics } from '@vercel/analytics/next'
+import type { ReactNode } from 'react'
 import { baseMetaData } from '@/app/metadata'
-import { ThemeProvider } from '@/components/provider/theme-provider'
-import { interfaceFonts } from '@/lib/interface-fonts'
+import { AppProvider } from '@/components/provider/app-provider'
+import { interfaceFonts } from '@/lib/fonts'
 
 import './globals.css'
 
 export const metadata = baseMetaData
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export const viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbfbfc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0b' },
+  ],
+}
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={interfaceFonts} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={interfaceFonts}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <meta
           name="google-site-verification"
@@ -21,15 +29,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-          <Analytics />
-        </ThemeProvider>
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   )

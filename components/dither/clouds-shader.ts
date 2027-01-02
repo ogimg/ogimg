@@ -1,6 +1,3 @@
-/** How many presses can be on their way through the print at once. */
-export const rippleCount = 4
-
 export const vertexShader = `
 attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`
@@ -8,8 +5,11 @@ void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`
 /**
  * Three banks of cloud under a clear sky, printed through an 8 × 8 Bayer
  * matrix. Distances are in hero heights from the middle of the hero, with y
- * pointing up. The banks stay low in the center, where the headline sits, and
- * climb toward the sides.
+ * pointing up. The banks lie along the bottom of the hero and rise a little
+ * toward the sides, by the same amount on any width.
+ *
+ * The pointer moves the clouds and never the dots. Those stay on their grid, so
+ * the print is as clean while it moves as when it rests.
  *
  * Each fragment is one printed dot, so the canvas is small and the browser
  * scales it up.
@@ -23,8 +23,11 @@ uniform float u_reveal;
 uniform float u_dark;
 uniform vec3 u_ink;
 uniform vec2 u_light;
-uniform vec3 u_ripples[${rippleCount}];
 uniform float u_fade;
+// What the wind has moved, in dots, and the points it is known at.
+uniform sampler2D u_wind;
+uniform vec2 u_points;
+uniform float u_gap;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 345.45));
@@ -61,9 +64,10 @@ float billow(vec2 p) {
   return sum + 0.1 * puffs(p);
 }
 float skyline(float x, float bank) {
-  float side = smoothstep(0.2, 1.0, abs(x));
+  float reach = u_size.x / u_hero * 0.5;
+  float side = smoothstep(0.3, 1.0, abs(x) / reach) * smoothstep(0.2, 0.8, reach);
   float roll = noise(vec2(x * 2.1 + bank * 5.0 + u_time * 0.02, bank * 2.0 + 0.5)) - 0.5;
-  return -0.475 + bank * 0.075 + side * (0.27 + bank * 0.07) + 0.1 * roll * (0.35 + side);
+  return -0.51 + bank * 0.065 + side * (0.08 + bank * 0.05) + 0.11 * roll * (0.4 + side);
 }
 // Positive inside a bank, and larger the deeper the point is.
 float depthIn(vec2 p, float bank) {
@@ -76,7 +80,7 @@ float clouds(vec2 p) {
   float tone = 0.0, open = 1.0;
   for (int i = 0; i < 3; i++) {
     float bank = float(i);
-    if (p.y > skyline(p.x, bank) + 0.1) continue;
+    if (p.y > skyline(p.x, bank) + 0.2) continue;
     float depth = depthIn(p, bank);
     float cover = smoothstep(0.0, 0.045, depth);
     if (cover <= 0.0) continue;
@@ -98,33 +102,28 @@ float bayer8(vec2 a) {
   return bayer2(0.25 * a) * 0.0625 + bayer2(0.5 * a) * 0.25 + bayer2(a);
 }
 
+vec2 wind(vec2 cell) {
+  vec2 at = vec2(cell.x, u_size.y - cell.y) / u_gap + 0.5;
+  return texture2D(u_wind, at / u_points).xy * vec2(1.0, -1.0);
+}
+
 void main() {
   vec2 cell = gl_FragCoord.xy;
   vec2 p = vec2(cell.x - u_size.x * 0.5, cell.y - u_size.y + u_hero * 0.5) / u_hero;
   float floorY = 0.5 - u_size.y / u_hero;
 
-  // A press sends a ring through the print, with a fainter one behind it.
-  float wave = 0.0;
-  vec2 push = vec2(0.0);
-  for (int i = 0; i < ${rippleCount}; i++) {
-    float age = u_ripples[i].z;
-    if (age > 3.0) continue;
-    vec2 from = p - u_ripples[i].xy;
-    float front = length(from) - 0.03 - age * 0.52;
-    float ring = exp(-front * front * 420.0);
-    ring += 0.45 * exp(-(front + 0.1) * (front + 0.1) * 600.0) * smoothstep(0.1, 0.3, age);
-    ring *= smoothstep(0.0, 0.08, age) * exp(-age * 1.7);
-    wave += ring;
-    push += normalize(from + 1e-4) * ring;
-  }
-
   // The banks roll up from below when the page opens.
-  vec2 q = p + push * 0.04;
+  vec2 blown = wind(cell);
+  vec2 q = p - blown / u_hero;
   q.y += (1.0 - u_reveal) * 0.42;
   float tone = q.y > 0.3 ? 0.0 : clouds(q);
   tone *= u_dark > 0.5 ? 1.0 : 0.88;
   tone *= u_reveal;
-  tone += wave * 0.5;
+  // Mist that is drawn apart gets thin, and where it gathers it gets thick.
+  float side = u_gap * 0.5;
+  float apart = (wind(cell + vec2(side, 0.0)).x - wind(cell - vec2(side, 0.0)).x
+    + wind(cell + vec2(0.0, side)).y - wind(cell - vec2(0.0, side)).y) / u_gap;
+  tone *= apart > 0.0 ? 1.0 - 0.96 * smoothstep(0.0, 1.5, apart) : 1.0 - 0.7 * apart;
 
   // Below the headline the print thins out, and the last dots turn pale, so
   // the sky ends in the paper and not on a line.

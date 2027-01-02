@@ -45,6 +45,7 @@ function trace(kind: string) {
 /** Sharpest at 12, 24, 36 and so on, where every pixel is a whole one. */
 export const mark = {
   grid: pixels.length,
+  pixels,
   shape: trace('#'),
   light: trace('o'),
 }

@@ -1,0 +1,105 @@
+name: Promote PR defaults
+
+# Fills the description of a staging to main pull request.
+# The title and the release label come from pr-labels.yml.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  set-defaults:
+    if: >-
+      github.head_ref == 'staging' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: promote-pr-defaults-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: List the included pull requests
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('node:fs/promises')
+            const { number, base, head } = context.payload.pull_request
+            const params = { ...context.repo, pull_number: number }
+            const startMarker = '<!-- included-prs:start -->'
+            const endMarker = '<!-- included-prs:end -->'
+            const placeholder = '<!-- included-prs -->'
+            const managed =
+              /^<!-- included-prs:start -->\r?\n[\s\S]*?^<!-- included-prs:end -->(?=\r?$)/m
+            const canFill = (body) =>
+              !body?.trim() || body.includes(placeholder) || managed.test(body)
+
+            const { data: pull } = await github.rest.pulls.get(params)
+            if (pull.state !== 'open' || pull.head.sha !== head.sha) return
+            if (!canFill(pull.body)) {
+              core.info('The description was written by hand, so it stays as it is.')
+              return
+            }
+
+            const { stdout } = await exec.getExecOutput('git', [
+              'log',
+              `${base.sha}..${head.sha}`,
+              '--pretty=%s',
+            ])
+            const numbers = new Set()
+            for (const subject of stdout.split(/\r?\n/)) {
+              const merge = subject.match(/^Merge pull request #(\d+)/)
+              if (merge) numbers.add(Number(merge[1]))
+              for (const match of subject.matchAll(/\(#(\d+)\)/g)) {
+                numbers.add(Number(match[1]))
+              }
+            }
+
+            const changes = []
+            for (const included of [...numbers].sort((a, b) => a - b)) {
+              let title = `PR #${included}`
+              try {
+                const { data } = await github.rest.pulls.get({
+                  ...context.repo,
+                  pull_number: included,
+                })
+                title = data.title
+              } catch (error) {
+                core.warning(`Could not read PR #${included}: ${error.message}`)
+              }
+              changes.push(`- #${included}: ${title}`)
+            }
+            if (!changes.length) {
+              changes.push('- No merged pull requests found. Summarize by hand.')
+            }
+
+            // Read the description again, in case it was edited meanwhile.
+            const { data: latest } = await github.rest.pulls.get(params)
+            if (latest.state !== 'open' || latest.head.sha !== head.sha) return
+            if (!canFill(latest.body)) return
+
+            const current = latest.body?.trim()
+              ? latest.body
+              : await fs.readFile(
+                  '.github/PULL_REQUEST_TEMPLATE/release-staging-to-production.md',
+                  'utf8',
+                )
+            const section = [startMarker, ...changes, endMarker].join('\n')
+            const body = current.replace(
+              managed.test(current) ? managed : placeholder,
+              () => section,
+            )
+            if (body !== latest.body) {
+              await github.rest.pulls.update({ ...params, body })
+            }
