@@ -6,6 +6,7 @@ import { LogoMenu } from '@/components/brand/logo-menu'
 import { Scramble } from '@/components/motion/scramble'
 import {
   isExternal,
+  legalLinks,
   machineLinks,
   productLinks,
   projectLinks,
@@ -131,17 +132,28 @@ export function Footer() {
             </a>
             .
           </p>
-          <p>
-            Built by{' '}
-            <a
-              href={SOCIAL_LINKS.author.x}
-              target="_blank"
-              rel="noreferrer"
-              className={underlined}
-            >
-              <Scramble>Megh</Scramble>
-            </a>
-          </p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {legalLinks.map(({ label, href }) => (
+              <Link
+                key={href}
+                href={href}
+                className="rounded-md transition-colors duration-150 hover:text-foreground"
+              >
+                {label}
+              </Link>
+            ))}
+            <p>
+              Built by{' '}
+              <a
+                href={SOCIAL_LINKS.author.x}
+                target="_blank"
+                rel="noreferrer"
+                className={underlined}
+              >
+                <Scramble>Megh</Scramble>
+              </a>
+            </p>
+          </div>
         </div>
       </Rails>
     </footer>

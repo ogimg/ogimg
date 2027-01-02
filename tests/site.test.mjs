@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { crc32 } from 'node:zlib'
 import { keyboardRows, legendOf } from '../components/keyboard/layout.ts'
+import { badgeTones, neutrals } from '../constants/brand.ts'
 import { UPI_ID } from '../constants/constant.ts'
 import { linkChecks } from '../lib/editor/link-meta.ts'
 import { pageParts, samples } from '../lib/editor/samples.ts'
 import { findShortcut, mixKeys, shortcuts } from '../lib/editor/shortcuts.ts'
 import { htmlTags, nextMetadata } from '../lib/editor/snippets.ts'
+import { dots, shades } from '../lib/site/dots.ts'
 import { indexMarkdown, llmsText } from '../lib/site/markdown.ts'
 import { pixelPath } from '../lib/site/pixels.ts'
 import { upiCode } from '../lib/site/upi-code.ts'
+import { zip } from '../lib/site/zip.ts'
 
 const meta = {
   title: 'A short title',
@@ -82,6 +86,8 @@ test('every picture the pages use is in the project', () => {
     for (const tone of ['black', 'white'])
       for (const type of ['svg', 'png'])
         assert.ok(existsSync(`public/brand/${file}-${tone}.${type}`), file)
+  for (const tone of badgeTones)
+    assert.ok(existsSync(`public/brand/badge-${tone}.svg`), tone)
 })
 
 test('the payment code belongs to the address that is shown', () => {
@@ -91,4 +97,34 @@ test('the payment code belongs to the address that is shown', () => {
 
 test('rows of pixels become one path', () => {
   assert.equal(pixelPath(['.##', '#..']), 'M1 0h2v1h-2zM0 1h1v1h-1z')
+})
+
+test('more shade prints more dots, up to all of them', () => {
+  const printed = (shade) =>
+    [...dots(shade).matchAll(/h(\d)v/g)].reduce((sum, [, n]) => sum + +n, 0)
+  for (let shade = 0; shade <= shades; shade++)
+    assert.equal(printed(shade), shade)
+})
+
+test('the brand page names the colors that the interface uses', () => {
+  const styles = readFileSync('app/globals.css', 'utf8')
+  for (const { name, value } of neutrals)
+    assert.ok(styles.includes(`: ${value};`), name)
+})
+
+test('a zip holds its files as they were', () => {
+  const bytes = Buffer.from('a picture, or something like it')
+  const made = zip([
+    { name: 'a.txt', bytes: Buffer.from('a') },
+    { name: 'ogimg/b.png', bytes },
+  ])
+  const at = made.readUInt32LE(made.length - 6)
+  const second = at + 46 + 'a.txt'.length
+  assert.equal(made.readUInt16LE(made.length - 12), 2)
+  assert.equal(made.readUInt32LE(second), 0x02014b50)
+  assert.equal(made.readUInt32LE(second + 16), crc32(bytes))
+  const start = made.readUInt32LE(second + 42)
+  assert.equal(made.readUInt32LE(start), 0x04034b50)
+  const from = start + 30 + 'ogimg/b.png'.length
+  assert.deepEqual(made.subarray(from, from + bytes.length), bytes)
 })

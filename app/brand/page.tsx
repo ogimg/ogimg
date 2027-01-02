@@ -1,71 +1,22 @@
-import { Check, Download, X } from 'lucide-react'
+import { Download } from 'lucide-react'
 import type { Metadata } from 'next'
+import { Inks, Neutrals } from '@/components/brand-guide/colors'
+import { Drawing, RoomAndSizes } from '@/components/brand-guide/drawing'
+import { LogoViewer } from '@/components/brand-guide/logo-viewer'
+import { Badges, LinkCard, Words } from '@/components/brand-guide/ready-made'
+import { Rules } from '@/components/brand-guide/rules'
+import { Typefaces } from '@/components/brand-guide/typefaces'
 import { Hairline } from '@/components/layout/hairline'
-import { InkSwatches } from '@/components/site/ink-swatches'
-import { AppIconTile, LogoTiles } from '@/components/site/logo-tiles'
 import { SitePage, SiteSection } from '@/components/site/site-page'
 import { Button } from '@/components/ui/button'
+import { BRAND_KIT } from '@/constants/brand'
 import { LICENSE } from '@/constants/site'
-import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
   title: 'Brand – ogimg',
-  description: 'The ogimg logo, colors and type, with files to download.',
+  description:
+    'The ogimg logo, colors, type, link card and badge, with files to download and how to use them.',
   alternates: { canonical: '/brand' },
-}
-
-const faces = [
-  {
-    name: 'Host Grotesk',
-    use: 'Headlines and the wordmark',
-    className: 'font-display font-medium tracking-[-0.05em]',
-  },
-  {
-    name: 'Geist',
-    use: 'Everything you read and press',
-    className: 'font-sans font-medium tracking-[-0.045em]',
-  },
-  {
-    name: 'Geist Mono',
-    use: 'Code, sizes and addresses',
-    className: 'font-mono tracking-[-0.06em]',
-  },
-]
-
-const rules = {
-  yes: [
-    'Use the logo to link to ogimg or to write about it.',
-    'Leave space around it, at least half the width of the symbol.',
-    'Pick the version that stands out from what is behind it.',
-  ],
-  no: [
-    'Redraw, stretch, rotate or recolor it.',
-    'Set it on a busy picture where it is hard to read.',
-    'Use it as your own logo, or suggest that ogimg stands behind your product.',
-  ],
-}
-
-const RuleList = ({ kind }: { kind: keyof typeof rules }) => {
-  const Icon = kind === 'yes' ? Check : X
-  return (
-    <ul className="grid content-start gap-3 rounded-[22px] bg-panel p-6 shadow-panel">
-      {rules[kind].map((rule) => (
-        <li key={rule} className="flex gap-3 text-[15px] leading-relaxed">
-          <span
-            className={cn(
-              'mt-1 grid size-4.5 shrink-0 place-items-center rounded-full',
-              kind === 'yes'
-                ? 'bg-foreground text-background'
-                : 'bg-tile-strong text-muted-foreground',
-            )}
-          >
-            <Icon aria-hidden className="size-2.5" strokeWidth={3.5} />
-          </span>
-          {rule}
-        </li>
-      ))}
-    </ul>
-  )
 }
 
 export default function BrandPage() {
@@ -75,77 +26,75 @@ export default function BrandPage() {
       intro="Twelve pixels wide, with light on one side, printed the same way as our clouds. Here are the files, and how to use them."
       action={
         <Button variant="primary" size="lg" asChild>
-          <a href="/brand/ogimg-brand.zip" download>
+          <a href={BRAND_KIT} download>
             <Download /> Download everything
           </a>
         </Button>
       }
     >
+      <section aria-label="Logo" className="px-5 pb-14 md:px-10 md:pb-20">
+        <LogoViewer />
+      </section>
       <Hairline />
       <SiteSection
-        title="Symbol"
-        text="For small places: an avatar, a favicon, a button."
+        wide
+        title="How it is drawn"
+        text="ogimg prints pictures, so its logo is a print too. Move over the logo anywhere on this site, and the missing squares fill in."
       >
-        <LogoTiles file="symbol" />
+        <Drawing />
       </SiteSection>
       <Hairline />
       <SiteSection
-        title="Logo"
-        text="Symbol and name together. Use this one when there is room."
+        wide
+        title="Space and size"
+        text="Give it room, and keep its squares whole."
       >
-        <LogoTiles file="lockup" />
+        <RoomAndSizes />
       </SiteSection>
       <Hairline />
       <SiteSection
-        title="Wordmark"
-        text="Always lowercase, also at the start of a sentence."
+        wide
+        title="Color"
+        text="One ink at a time, for what is printed and what is selected, on black, white and grey. The first value is for light paper, the second for dark. Press an ink, and this page is printed again."
       >
-        <LogoTiles file="wordmark" />
-      </SiteSection>
-      <Hairline />
-      <SiteSection
-        title="App icon"
-        text="For places that ask for a filled square: a phone, a store, a profile."
-      >
-        <AppIconTile />
-      </SiteSection>
-      <Hairline />
-      <SiteSection
-        title="Inks"
-        text="The interface is black and white. Ink is for what is printed and what is selected. Each has a version for light paper and one for dark."
-      >
-        <InkSwatches />
-      </SiteSection>
-      <Hairline />
-      <SiteSection title="Type" text="Three open source typefaces.">
-        <ul className="divide-y divide-hairline overflow-hidden rounded-[22px] bg-panel shadow-panel">
-          {faces.map(({ name, use, className }) => (
-            <li
-              key={name}
-              className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-6 py-6"
-            >
-              <span
-                className={cn(
-                  'text-[clamp(30px,4.4vw,48px)] leading-tight',
-                  className,
-                )}
-              >
-                {name}
-              </span>
-              <span className="text-[14px] text-muted-foreground">{use}</span>
-            </li>
-          ))}
-        </ul>
-      </SiteSection>
-      <Hairline />
-      <SiteSection
-        title="Using it"
-        text={`The code is open source under ${LICENSE.name}. That license does not cover the name and the logo.`}
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <RuleList kind="yes" />
-          <RuleList kind="no" />
+        <div className="grid gap-4">
+          <Inks />
+          <Neutrals />
         </div>
+      </SiteSection>
+      <Hairline />
+      <SiteSection
+        wide
+        title="Type"
+        text="Three open source typefaces, free for you to use as well."
+      >
+        <Typefaces />
+      </SiteSection>
+      <Hairline />
+      <SiteSection
+        title="Link card"
+        text="Our own Open Graph image. Use it when you write about ogimg and need a picture."
+      >
+        <LinkCard />
+      </SiteSection>
+      <Hairline />
+      <SiteSection
+        title="Badge"
+        text="Made something with ogimg? You never have to say so, but this looks nice in a README."
+      >
+        <Badges />
+      </SiteSection>
+      <Hairline />
+      <SiteSection title="Words" text="For a post, a list or an article.">
+        <Words />
+      </SiteSection>
+      <Hairline />
+      <SiteSection
+        wide
+        title="Using it"
+        text={`The code is open source under ${LICENSE.name}, but that license does not cover the name and the logo. Please do not use them as your own, or suggest that ogimg stands behind your product.`}
+      >
+        <Rules />
       </SiteSection>
     </SitePage>
   )

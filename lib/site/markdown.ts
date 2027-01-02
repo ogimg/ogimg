@@ -1,6 +1,7 @@
 import { questions } from '@/constants/faq'
 import {
   absolute,
+  legalLinks,
   machineLinks,
   productLinks,
   projectLinks,
@@ -34,7 +35,7 @@ ${list(productLinks)}
 ## Read more
 
 ${list(machineLinks.filter(({ href }) => href === '/index.md'))}
-${list(projectLinks)}
+${list([...projectLinks, ...legalLinks])}
 `
 
 /** The landing page without the page. */
@@ -63,7 +64,7 @@ ${questions.map(({ question, answer }) => `### ${question}\n\n${answer}`).join('
 
 ## Links
 
-${list([...productLinks, ...projectLinks])}
+${list([...productLinks, ...projectLinks, ...legalLinks])}
 `
 
 /** Plain text that a reader sees in the browser instead of downloading. */

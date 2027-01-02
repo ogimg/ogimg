@@ -3,6 +3,7 @@ import { Footer } from '@/components/layout/footer'
 import { Rails } from '@/components/layout/hairline'
 import { Navbar } from '@/components/layout/navbar'
 import { InkProvider } from '@/components/theme/ink'
+import { cn } from '@/lib/utils'
 
 type SitePageProps = {
   title: string
@@ -34,23 +35,40 @@ export const SitePage = ({ title, intro, action, children }: SitePageProps) => (
   </InkProvider>
 )
 
+type SiteSectionProps = {
+  title: string
+  text?: string
+  /** The name goes above, and the contents get the full width. */
+  wide?: boolean
+  children: ReactNode
+}
+
 /** A section with its name on the left and its contents on the right. */
 export const SiteSection = ({
   title,
   text,
+  wide,
   children,
-}: {
-  title: string
-  text?: string
-  children: ReactNode
-}) => (
-  <section className="grid gap-8 px-5 py-14 md:px-10 md:py-20 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
-    <div>
+}: SiteSectionProps) => (
+  <section
+    className={cn(
+      'grid gap-8 px-5 py-14 md:px-10 md:py-20',
+      !wide && 'lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14',
+    )}
+  >
+    <div
+      className={cn(wide && 'grid gap-x-14 lg:grid-cols-[260px_minmax(0,1fr)]')}
+    >
       <h2 className="font-display font-medium text-[26px] leading-tight tracking-[-0.04em]">
         {title}
       </h2>
       {text && (
-        <p className="mt-2.5 max-w-[42ch] text-[15px] text-muted-foreground leading-relaxed">
+        <p
+          className={cn(
+            'mt-2.5 text-[15px] text-muted-foreground leading-relaxed',
+            wide ? 'max-w-[62ch] lg:mt-1' : 'max-w-[42ch]',
+          )}
+        >
           {text}
         </p>
       )}

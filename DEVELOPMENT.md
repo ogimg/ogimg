@@ -16,7 +16,9 @@ components/
   fields/             Sliders, tiles, pads and color controls
   editor/             The editor: stage, dock, panels, inspector, export
   landing/            Homepage sections, with live demos in features/
-  site/               What the brand and sponsors pages share
+  brand-guide/        The parts of the brand page
+  legal/              The frame of the privacy and terms pages
+  site/               What the pages beside the landing page share
   sponsors/           The sponsor wall and the strip on the homepage
   keyboard/           The mechanical keyboard
   projects/           The projects page

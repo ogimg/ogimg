@@ -1,11 +1,19 @@
 'use client'
 
-import { Analytics } from '@vercel/analytics/next'
+import { Analytics, type BeforeSendEvent } from '@vercel/analytics/next'
 import { ThemeProvider } from 'next-themes'
 import type { ReactNode } from 'react'
 import { Toaster } from 'sonner'
 import { Confirmer } from '@/components/ui/confirm'
 import { TooltipProvider } from '@/components/ui/tooltip'
+
+/** Visits are counted without the link someone pasted or the design they opened. */
+function withoutWork(event: BeforeSendEvent) {
+  const url = new URL(event.url)
+  url.searchParams.delete('url')
+  url.searchParams.delete('design')
+  return { ...event, url: url.href }
+}
 
 export function AppProvider({ children }: { children: ReactNode }) {
   return (
@@ -34,7 +42,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           },
         }}
       />
-      <Analytics />
+      <Analytics beforeSend={withoutWork} />
     </ThemeProvider>
   )
 }

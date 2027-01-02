@@ -11,6 +11,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from '@/components/ui/menu'
+import { BRAND_KIT } from '@/constants/brand'
 import { copyLogo } from '@/lib/site/copy-logo'
 import { playSound } from '@/lib/sound'
 import { LogoMark } from './logo'
@@ -52,7 +53,7 @@ export const LogoMenu = (props: ComponentProps<typeof ContextMenuTrigger>) => (
         </Link>
       </ContextMenuItem>
       <ContextMenuItem asChild>
-        <a href="/brand/ogimg-brand.zip" download>
+        <a href={BRAND_KIT} download>
           <Download /> Download brand files
         </a>
       </ContextMenuItem>

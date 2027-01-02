@@ -79,6 +79,20 @@ export const projectLinks: SiteLink[] = [
     : []),
 ]
 
+export const legalLinks: SiteLink[] = [
+  {
+    label: 'Privacy',
+    href: '/privacy',
+    about:
+      'What stays in the browser, what reaches a server, and for how long.',
+  },
+  {
+    label: 'Terms',
+    href: '/terms',
+    about: 'What you may do with ogimg, and who owns what you make.',
+  },
+]
+
 /** For assistants, crawlers and anyone who prefers plain text. */
 export const machineLinks: SiteLink[] = [
   {
@@ -117,7 +131,15 @@ export const supportLinks: SiteLink[] = [
 ]
 
 /** Pages with their own address. The sitemap and the index both use them. */
-export const pagePaths = ['/', '/editor', '/sponsors', '/brand', '/credits']
+export const pagePaths = [
+  '/',
+  '/editor',
+  '/sponsors',
+  '/brand',
+  '/credits',
+  '/privacy',
+  '/terms',
+]
 
 export const absolute = (href: string) =>
   href.startsWith('/') ? `${SITE_URL}${href}` : href
