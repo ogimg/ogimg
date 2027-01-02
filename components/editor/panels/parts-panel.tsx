@@ -2,14 +2,21 @@
 
 import {
   Captions,
+  Droplet,
   LayoutPanelTop,
   type LucideIcon,
   MousePointerClick,
   Quote,
   Signature,
 } from 'lucide-react'
-import { Card, TileGrid } from '@/components/fields'
-import { type PartGroup, partGroups, parts } from '@/lib/editor/parts'
+import { useState } from 'react'
+import { Card, Segmented, TileGrid } from '@/components/fields'
+import {
+  type Finish,
+  type PartGroup,
+  partGroups,
+  parts,
+} from '@/lib/editor/parts'
 import { PartTile, useLook } from './part-tile'
 
 const groupIcons: Record<PartGroup, LucideIcon> = {
@@ -18,13 +25,26 @@ const groupIcons: Record<PartGroup, LucideIcon> = {
   Actions: MousePointerClick,
   Cards: LayoutPanelTop,
   Notes: Signature,
+  Glass: Droplet,
 }
 
 /** Ready-made pieces. Each one lands as a group that stays editable. */
 export function PartsPanel({ onPick }: { onPick?: () => void }) {
   const look = useLook()
+  const [finish, setFinish] = useState<Finish>('solid')
   return (
     <div className="grid gap-2.5">
+      <div className="pane p-2">
+        <Segmented
+          label="Made of"
+          value={finish}
+          options={[
+            { value: 'solid', label: 'Solid' },
+            { value: 'glass', label: 'Liquid glass' },
+          ]}
+          onChange={setFinish}
+        />
+      </div>
       {partGroups.map((group, index) => {
         const items = parts.filter((part) => part.group === group)
         return (
@@ -42,6 +62,7 @@ export function PartsPanel({ onPick }: { onPick?: () => void }) {
                   key={part.id}
                   part={part}
                   look={look}
+                  finish={finish}
                   onPick={onPick}
                 />
               ))}

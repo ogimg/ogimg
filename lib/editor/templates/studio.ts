@@ -1,7 +1,9 @@
 import { createShape, noEffect, sceneBackdrop } from '../create'
-import { samples } from '../samples'
+import { studio as gradients } from '../studio'
+import { dressed } from '../wallpapers'
 import {
   backdrop,
+  block,
   caption,
   icon,
   picture,
@@ -9,6 +11,47 @@ import {
   template,
   text,
 } from './kit'
+
+const plain = (color: string) =>
+  backdrop({ kind: 'solid', color, effect: noEffect })
+
+/** One word, set from both sides of the line that splits it. */
+const even = { weight: 500, tracking: -0.06, lineHeight: 1 }
+
+/** Books side by side on a shelf, and a last one that leans on the others. */
+function books(left: number, shelf: number) {
+  const standing = [
+    [54, 334, '#1f3350'],
+    [38, 292, '#c9452f'],
+    [72, 352, '#faf8f3'],
+    [44, 304, '#8fa08a'],
+    [60, 340, '#16181d'],
+    [36, 282, '#e0a83e'],
+  ] as const
+  let x = left
+  const row = standing.map(([width, height, color]) => {
+    const book = block(x, shelf - height, width, height, color, {
+      name: 'Book',
+      radius: 4,
+    })
+    x += width + 3
+    return book
+  })
+  const [width, height, tilt] = [42, 290, 11]
+  const sin = Math.sin((tilt * Math.PI) / 180)
+  const cos = Math.cos((tilt * Math.PI) / 180)
+  const leaning = createShape({
+    name: 'Book',
+    x: x + (height * sin + width * cos) / 2,
+    y: shelf - (height * cos + width * sin) / 2,
+    width,
+    height,
+    radius: 4,
+    rotation: -tilt,
+    fill: '#b3c0d6',
+  })
+  return [...row, leaning]
+}
 
 /** The set drawn for the layered editor. */
 export const studio: Template[] = [
@@ -30,28 +73,17 @@ export const studio: Template[] = [
       }),
     ],
   ),
-  template(
-    'tidewater',
-    'Tidewater',
-    'Launch',
-    backdrop({
-      kind: 'gradient',
-      gradient: {
-        type: 'mesh',
-        angle: 135,
-        stops: ['#dfe5ff', '#8ea2ff', '#ffd2bd', '#f4f0ff'],
-      },
-      grain: 14,
+  template('even', 'Even', 'Launch', plain('#f3f2ee'), [
+    block(600, 0, 600, 630, '#173f35', { name: 'Half', radius: 0 }),
+    text('Ev', 595, 178, 264, { ...even, align: 'right', color: '#173f35' }),
+    text('en', 605, 178, 264, { ...even, color: '#f3f2ee' }),
+    text('Shared bills', 64, 540, 30, { ...caption, color: '#173f35' }),
+    text('Settled in one tap', 1136, 540, 30, {
+      ...caption,
+      align: 'right',
+      color: '#f3f2ee',
     }),
-    [
-      text('Know what every\nlink is worth', 600, 58, 68, {
-        align: 'center',
-        weight: 580,
-        lineHeight: 1,
-      }),
-      picture('chart', 600, 446, 720),
-    ],
-  ),
+  ]),
   template(
     'halo',
     'Halo',
@@ -79,24 +111,20 @@ export const studio: Template[] = [
     'summit',
     'Summit',
     'Writing',
-    backdrop({
-      kind: 'image',
-      asset: samples.summit.asset,
-      effect: { ...noEffect, kind: 'dither', cell: 3, color: true },
-      clear: 'left',
-      color: '#15131c',
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'snow-signal' }),
     [
-      text('Notes from\nthe north\nface', 72, 76, 112, {
+      text('Notes from\nthe north face', 1126, 68, 104, {
+        align: 'right',
         font: 'instrument',
         weight: 400,
         tracking: -0.025,
         lineHeight: 0.94,
-        color: '#ffffff',
+        color: '#fff8f0',
       }),
-      text('A journal of slow travel', 78, 516, 28, {
+      text('A journal of slow travel', 1122, 298, 28, {
         ...caption,
-        color: '#b9b4cf',
+        align: 'right',
+        color: '#e4d6ff',
       }),
     ],
   ),
@@ -104,10 +132,17 @@ export const studio: Template[] = [
     'release',
     'Release',
     'Docs',
-    sceneBackdrop('flow', '#b6f34a', '#0d120b', {
-      density: 26,
-      seed: 2,
-      clear: 'bottom',
+    backdrop({
+      kind: 'wallpaper',
+      ...dressed('signal', [
+        '#09110f',
+        '#083a31',
+        '#0b9667',
+        '#aef34c',
+        '#efffbe',
+      ]),
+      seed: 17,
+      studio: { ...gradients.signal.settings, surface: 'Pixel', size: 62 },
     }),
     [
       text('v4.0', 72, 372, 148, {
@@ -206,31 +241,38 @@ export const studio: Template[] = [
       }),
     ],
   ),
-  template(
-    'stroll',
-    'Stroll',
-    'Launch',
-    backdrop({
-      kind: 'gradient',
-      gradient: { type: 'linear', angle: 160, stops: ['#eef1ff', '#cfd8ff'] },
-      pattern: 'dots',
-      patternOpacity: 14,
-      patternColor: '#2440ff',
-      patternSize: 26,
+  template('tempo', 'Tempo', 'Launch', plain('#dcdfd6'), [
+    createShape({
+      shape: 'line',
+      name: 'Pendulum',
+      x: 900,
+      y: 330,
+      width: 560,
+      height: 7,
+      strokeWidth: 7,
+      stroke: '#1b1d18',
+      rotation: -74,
     }),
-    [
-      icon('spark', 84, 84, 52, '#2440ff'),
-      text('Walk more,\ntrack less', 84, 226, 96, {
-        weight: 600,
-        lineHeight: 0.96,
-      }),
-      text('A step counter that leaves you alone.', 88, 434, 30, {
-        ...caption,
-        color: '#4d5378',
-      }),
-      picture('goal', 914, 330, 480),
-    ],
-  ),
+    createShape({
+      shape: 'ellipse',
+      name: 'Weight',
+      x: 958,
+      y: 128,
+      width: 92,
+      height: 92,
+      fill: '#f2502a',
+    }),
+    block(700, 596, 240, 34, '#1b1d18', { name: 'Base', radius: 0 }),
+    text('Tempo', 64, 50, 104, {
+      weight: 520,
+      tracking: -0.055,
+      color: '#1b1d18',
+    }),
+    text('A metronome for slow practice', 68, 540, 30, {
+      ...caption,
+      color: '#4f5349',
+    }),
+  ]),
   template(
     'essay',
     'Essay',
@@ -263,71 +305,47 @@ export const studio: Template[] = [
     'orbital',
     'Orbital',
     'Docs',
-    sceneBackdrop('orb', '#8ea2ff', '#0b0c14', {
-      density: 40,
-      seed: 2,
-      effect: { cell: 5, kind: 'ascii' },
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'acid-shift' }),
     [
-      icon('terminal', 76, 80, 48, '#8ea2ff'),
-      text('orbital deploy', 76, 402, 58, {
+      icon('terminal', 72, 72, 62, '#cfff12'),
+      text('orbital\ndeploy', 72, 222, 88, {
         font: 'mono',
         weight: 500,
-        color: '#ffffff',
-        tracking: -0.055,
+        color: '#f8f9f4',
+        lineHeight: 1.02,
+        tracking: -0.06,
       }),
-      text('Ship to 30 regions from one command', 78, 494, 26, {
+      text('Ship to 30 regions\nfrom one command', 76, 459, 30, {
         font: 'mono',
         weight: 400,
-        color: '#9aa3c9',
+        color: '#c3c4bc',
         tracking: -0.03,
+        lineHeight: 1.32,
       }),
     ],
   ),
-  template(
-    'walkthrough',
-    'Walkthrough',
-    'Docs',
-    backdrop({
-      kind: 'gradient',
-      gradient: { type: 'linear', angle: 140, stops: ['#ffe2d6', '#ffc3dc'] },
-      light: 'window',
-      lightOpacity: 16,
+  template('shelf', 'Shelf', 'Writing', plain('#eceeec'), [
+    text('Seven books\nfor a long\nwinter', 64, 54, 104, {
+      font: 'newsreader',
+      weight: 400,
+      tracking: -0.045,
+      lineHeight: 0.96,
+      color: '#16181d',
     }),
-    [
-      picture('toggle', 640, 270, 800),
-      createShape({
-        shape: 'arrow',
-        x: 388,
-        y: 500,
-        width: 120,
-        height: 9,
-        strokeWidth: 9,
-        rotation: -52,
-        stroke: '#e8347e',
-      }),
-      text('Flip it when you are ready', 330, 536, 56, {
-        font: 'caveat',
-        weight: 700,
-        tracking: 0,
-        color: '#e8347e',
-      }),
-    ],
-  ),
+    ...books(716, 530),
+    block(640, 530, 560, 6, '#16181d', { name: 'Shelf', radius: 0 }),
+    text('Reading list', 67, 540, 30, { ...caption, color: '#5d635f' }),
+  ]),
   template(
     'ridgeline',
     'Ridgeline',
     'Portfolio',
-    sceneBackdrop('ridge', '#0b8a4b', '#f3f8f3', {
-      density: 52,
-      seed: 6,
-      clear: 'top',
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'afterglow' }),
     [
-      text('Alma Reyes', 76, 56, 76, { weight: 560 }),
+      text('Alma Reyes', 76, 64, 76, { weight: 560, color: '#201934' }),
       text('Landscape architect, Lisbon', 80, 148, 30, {
         ...caption,
-        color: '#34533f',
+        color: '#392442',
       }),
     ],
   ),
@@ -335,54 +353,33 @@ export const studio: Template[] = [
     'frequency',
     'Frequency',
     'Launch',
-    backdrop({
-      kind: 'gradient',
-      gradient: {
-        type: 'linear',
-        angle: 145,
-        stops: ['#ffe0cf', '#ff9d73', '#ff6a3d'],
-      },
-      grain: 12,
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'violet-prism' }),
     [
       text('A podcast\nabout quiet\nmachines', 72, 74, 74, {
         weight: 600,
         lineHeight: 0.98,
-        color: '#2a0f05',
+        color: '#fff9ff',
       }),
       text('New episodes on Thursdays', 76, 520, 28, {
         ...caption,
         weight: 500,
-        color: '#5c220c',
+        color: '#e2cfed',
       }),
       picture('player', 830, 372, 700),
     ],
   ),
-  template(
-    'swatchbook',
-    'Swatchbook',
-    'Portfolio',
-    backdrop({
-      kind: 'gradient',
-      gradient: {
-        type: 'radial',
-        angle: 90,
-        stops: ['#ffffff', '#eef0fa', '#d3d9f0'],
-      },
+  template('stairs', 'Stairs', 'Portfolio', plain('#e9b4a6'), [
+    ...[0, 1, 2, 3, 4, 5].map((step) =>
+      block(600 + step * 100, 540 - step * 90, 101, 90 + step * 90, '#fbf1ea', {
+        name: 'Step',
+        radius: 0,
+      }),
+    ),
+    text('Hadley Moss\nArchitects', 64, 54, 86, {
+      weight: 520,
+      tracking: -0.05,
+      lineHeight: 1,
+      color: '#431711',
     }),
-    [
-      text('Five colors\nfor a slower\nyear', 76, 104, 104, {
-        font: 'instrument',
-        weight: 400,
-        tracking: -0.025,
-        lineHeight: 0.96,
-        color: '#1f2a44',
-      }),
-      text('Studio notes, winter', 80, 494, 28, {
-        ...caption,
-        color: '#5b6688',
-      }),
-      picture('swatches', 856, 336, 640),
-    ],
-  ),
+  ]),
 ]

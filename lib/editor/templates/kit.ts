@@ -2,6 +2,7 @@ import {
   createDesign,
   createImage,
   createMark,
+  createShape,
   createText,
   defaultBackdrop,
 } from '../create'
@@ -13,6 +14,7 @@ import type {
   ImageLayer,
   Layer,
   MarkId,
+  ShapeLayer,
   TextLayer,
 } from '../types'
 
@@ -22,6 +24,7 @@ export type TemplateGroup =
   | 'Portfolio'
   | 'Docs'
   | 'Originals'
+  | 'Glass'
 
 export type Template = {
   id: string
@@ -76,6 +79,25 @@ export function picture(
   })
   return { ...layer, height: patch.height ?? framedHeight(layer) }
 }
+
+/** A shape by its left top corner. */
+export const block = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  fill: string,
+  patch: Partial<ShapeLayer> = {},
+) =>
+  createShape({
+    x: x + width / 2,
+    y: y + height / 2,
+    width,
+    height,
+    fill,
+    name: 'Block',
+    ...patch,
+  })
 
 export const backdrop = (patch: Partial<Backdrop>): Backdrop => ({
   ...defaultBackdrop,

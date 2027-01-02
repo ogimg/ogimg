@@ -14,6 +14,7 @@ import { canvasSizes, ratioName, sizeName } from '../lib/editor/sizes.ts'
 import { htmlTags, nextMetadata } from '../lib/editor/snippets.ts'
 import { createEditorStore } from '../lib/editor/store.ts'
 import { templates } from '../lib/editor/templates/index.ts'
+import { backdropAsset } from '../lib/render/backdrop.ts'
 
 test('edits with the same key merge, and later ones do not', () => {
   let history = createHistory('a')
@@ -99,7 +100,8 @@ test('templates have unique ids and only use files that ship', () => {
     const files = design.layers.flatMap((l) =>
       l.type === 'image' ? [l.asset] : [],
     )
-    if (design.backdrop.kind === 'image') files.push(design.backdrop.asset)
+    const asset = backdropAsset(design.backdrop)
+    if (asset) files.push(asset)
     for (const file of files) assert.ok(existsSync(`public${file}`), file)
   }
 })

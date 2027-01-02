@@ -12,7 +12,7 @@ export function LinkStart() {
       onSubmit={(address) =>
         router.push(`/editor?${new URLSearchParams({ url: address })}`)
       }
-      className="h-14 bg-panel pr-2 shadow-float [&_button]:h-10 [&_button]:px-4.5"
+      className="h-15 rounded-[22px] bg-panel shadow-float [&_button]:h-12 [&_button]:rounded-2xl [&_button]:px-5 [&_button]:text-[15px]"
     />
   )
 }

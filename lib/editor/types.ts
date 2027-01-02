@@ -1,4 +1,7 @@
 import type { Area, Scheme } from '../capture/types'
+import type { GalleryId } from './gallery'
+import type { LayoutId, LayoutSettings } from './print-layouts'
+import type { StudioId, StudioSettings } from './studio'
 
 export type Point = { x: number; y: number }
 export type Size = { width: number; height: number }
@@ -91,12 +94,25 @@ export type MarkId =
   | 'search'
   | 'user'
 
+/** Liquid glass. Every value is 0–100. */
+export type Glass = {
+  /** How wide the rounded edge is. At 100 the whole thing is a lens. */
+  edge: number
+  /** How strongly that edge bends what is behind it. */
+  bend: number
+  frost: number
+  /** How much of the layer's own color is in the glass. */
+  tint: number
+}
+
 type LayerBase = Box & {
   id: string
   name: string
   opacity: number
   hidden: boolean
   locked: boolean
+  /** Shapes, icons and words can be made of glass instead of their color. */
+  glass?: Glass
   /** Layers of one group are picked and moved together. */
   group?: { id: string; name: string }
 }
@@ -142,6 +158,12 @@ export type ImageLayer = LayerBase & {
   saturation: number
   blur: number
   effect: Effect
+  /** What it was before its background was removed, to go back to. */
+  cutFrom?: { asset: string; frame: FrameKind; radius: number }
+  /** A brand logo: small and plain, and swapped as one. */
+  logo?: boolean
+  /** Paints a logo in one color. */
+  ink?: string
 }
 
 export type ShapeLayer = LayerBase & {
@@ -249,7 +271,7 @@ export type ArtworkId =
   | 'wave'
   | 'blueprint'
 
-export type SceneId = FieldId | ArtworkId
+export type SceneId = FieldId | ArtworkId | LayoutId
 
 /** Lit surfaces, each one a small shader. See lib/render/wallpaper-shader.ts. */
 export type LitId =
@@ -283,7 +305,7 @@ export type CraftId =
   | 'arches'
   | 'scales'
 
-export type WallpaperId = LitId | CraftId
+export type WallpaperId = LitId | CraftId | StudioId
 
 export type Wallpaper = {
   name: string
@@ -296,6 +318,7 @@ export type PatternId =
   | 'none'
   | 'dots'
   | 'grid'
+  | 'drafting'
   | 'lines'
   | 'cross'
   | 'rails'
@@ -305,6 +328,19 @@ export type PatternId =
   | 'checks'
   | 'bricks'
   | 'hex'
+  | 'dashed'
+  | 'diamonds'
+  | 'nodes'
+  | 'squares'
+
+export type PatternFade = {
+  enabled: boolean
+  /** Point of strongest ink in fractions of the canvas. */
+  x: number
+  y: number
+  spread: number
+  invert: boolean
+}
 
 export type LightId =
   | 'none'
@@ -321,6 +357,7 @@ export type GradientType =
   | 'fluid'
   | 'silk'
   | 'orbs'
+  | 'cloud'
   | 'linear'
   | 'radial'
   | 'conic'
@@ -361,7 +398,7 @@ export type Gradient = {
   points?: Point[]
   /** Colors that shuffling leaves alone. */
   locks?: boolean[]
-  /** The middle of a radial or conic gradient, 0–1 from the top left. */
+  /** The middle of a radial, conic or cloud gradient, 0–1 from the top left. */
   center?: Point
   /** The color between the shapes of an orbs gradient. */
   ground?: string
@@ -376,10 +413,13 @@ export type Backdrop = {
   color: string
   /** A wallpaper is made in the same colors as the gradient. */
   gradient: Gradient
-  wallpaper: WallpaperId
+  wallpaper: WallpaperId | GalleryId
+  studio?: StudioSettings
   /** How strong the light on a wallpaper is, 0–100. */
   depth: number
   scene: SceneId
+  /** Overrides for the ruled layouts in Print. */
+  layout?: Partial<LayoutSettings>
   /** Overall density of the printed scene, 0–100. */
   density: number
   zoom: number
@@ -394,6 +434,7 @@ export type Backdrop = {
   patternColor: string
   patternOpacity: number
   patternSize: number
+  patternFade?: PatternFade
   light: LightId
   lightOpacity: number
   grain: number

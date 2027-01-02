@@ -50,3 +50,39 @@ The first arrow in `lib/editor/scribbles.ts` (`swoop`) and the idea of handwritt
 > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
+
+## U²-Net
+
+`public/cutout/subject.onnx` is the small U²-Net model (`u2netp`), unchanged,
+as converted to ONNX by the rembg project. It finds the subject of a picture
+when a background is removed.
+
+- Source: https://github.com/xuebinqin/U-2-Net
+- License: Apache License 2.0, the same text as in [LICENSE](LICENSE)
+
+## ONNX Runtime Web
+
+`public/cutout/ort.min.mjs` and `public/cutout/ort.wasm` are the WebAssembly
+build of onnxruntime-web 1.31.1, without its source map link. They run the
+model above in the browser.
+
+- Source: https://github.com/microsoft/onnxruntime
+- License: MIT, Copyright (c) Microsoft Corporation
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.

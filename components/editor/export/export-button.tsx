@@ -2,10 +2,11 @@
 
 import {
   Check,
+  ChevronDown,
   Copy,
   Download,
   LoaderCircle,
-  SlidersHorizontal,
+  TriangleAlert,
 } from 'lucide-react'
 import { type ComponentProps, type ReactNode, useEffect, useState } from 'react'
 import { Segmented, SliderField } from '@/components/fields'
@@ -17,9 +18,13 @@ import {
 import { Tooltip } from '@/components/ui/tooltip'
 import {
   type ExportFormat,
-  exportDesign,
-  formatBytes,
-} from '@/lib/render/export'
+  type ExportSize,
+  exportDefaults,
+  exportSizes,
+  linkLimit,
+  scaleOf,
+} from '@/lib/editor/export-options'
+import { formatBytes } from '@/lib/render/export'
 import { cn } from '@/lib/utils'
 import { useEditor } from '../context'
 import type { Export } from './use-export'
@@ -30,20 +35,36 @@ const formats: Record<ExportFormat, { name: string; ending: string }> = {
   webp: { name: 'WebP', ending: '.webp' },
 }
 
-const Part = ({ className, ...props }: ComponentProps<'button'>) => (
+/**
+ * One press within the button. Only the part under the pointer lights up, on a
+ * shape that follows the outline of the whole.
+ */
+const Part = ({
+  className,
+  glow,
+  children,
+  ...props
+}: ComponentProps<'button'> & { glow: string }) => (
   <button
     type="button"
     className={cn(
-      'flex h-full items-center justify-center transition-colors duration-150 hover:bg-primary-foreground/14 focus-visible:z-10 disabled:opacity-60 data-[state=open]:bg-primary-foreground/18 [&_svg]:size-4 [&_svg]:shrink-0',
+      'group/part relative flex h-full items-center justify-center outline-offset-[-4px] disabled:cursor-default [&_svg]:size-4 [&_svg]:shrink-0',
       className,
     )}
     {...props}
-  />
+  >
+    <span
+      aria-hidden
+      className={cn(
+        'absolute inset-[4px] scale-[0.96] bg-white/0 transition-[background-color,scale] duration-200 ease-out group-hover/part:scale-100 group-hover/part:bg-white/16 group-active/part:scale-[0.97] group-active/part:bg-white/22 group-aria-expanded/part:scale-100 group-aria-expanded/part:bg-white/22',
+        glow,
+      )}
+    />
+    <span className="relative flex items-center gap-2">{children}</span>
+  </button>
 )
 
-const Line = () => (
-  <span aria-hidden className="h-full w-px bg-primary-foreground/24" />
-)
+const Line = () => <span aria-hidden className="h-4 w-px bg-white/25" />
 
 const icons = { ready: Download, busy: LoaderCircle, done: Check }
 
@@ -55,30 +76,40 @@ function StateIcon({ state }: { state: keyof typeof icons }) {
       key={state}
       className="fade-in-0 zoom-in-60 animate-in duration-200 ease-out"
     >
-      <Icon
-        className={cn(
-          state === 'busy' && 'animate-spin',
-          state === 'ready' &&
-            'transition-transform duration-200 ease-out group-hover/save:translate-y-px',
-        )}
-      />
+      <Icon className={cn(state === 'busy' && 'animate-spin')} />
     </span>
   )
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+/** One fact about the file, or a placeholder while it is being worked out. */
+function Fact({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode | null
+}) {
   return (
-    <div className="flex h-11 items-center justify-between border-hairline border-t px-1 text-[13px] first:border-t-0">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="rounded-full bg-tile px-2.5 py-1 text-xs tabular-nums">
-        {children}
-      </span>
+    <div className="flex h-12 items-center justify-between border-hairline border-t text-[14px] first:border-t-0">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd
+        className={cn(
+          'relative flex h-7 items-center overflow-hidden rounded-full bg-tile px-3 text-[13px] tabular-nums',
+          children === null && 'skeleton w-[74px]',
+        )}
+      >
+        {children === null ? (
+          <span className="sr-only">Measuring</span>
+        ) : (
+          <span className="fade-in-0 animate-in duration-200">{children}</span>
+        )}
+      </dd>
     </div>
   )
 }
 
 /** The size of the real file, measured while the options are open. */
-function useFileSize(open: boolean, options: Export['options']) {
+function useFileSize(open: boolean, { make, options }: Export) {
   const design = useEditor((state) => state.design)
   const [size, setSize] = useState<number | null>(null)
   useEffect(() => {
@@ -86,14 +117,14 @@ function useFileSize(open: boolean, options: Export['options']) {
     let current = true
     setSize(null)
     const timer = setTimeout(async () => {
-      const blob = await exportDesign(design, options).catch(() => null)
+      const blob = await make(design, options).catch(() => null)
       if (current && blob) setSize(blob.size)
-    }, 160)
+    }, 260)
     return () => {
       current = false
       clearTimeout(timer)
     }
-  }, [open, design, options])
+  }, [open, design, options, make])
   return size
 }
 
@@ -113,96 +144,121 @@ export function ExportButton({
   onOpenChange,
 }: ExportButtonProps) {
   const { options, change, busy, done, download, copy } = output
-  const { format, scale, quality } = options
+  const { format, size, quality } = options
   const width = useEditor((state) => state.design.width)
   const height = useEditor((state) => state.design.height)
-  const size = useFileSize(open, options)
+  const bytes = useFileSize(open, output)
   const { name, ending } = formats[format]
+  const scale = scaleOf({ width, height }, size)
 
   return (
-    <div className="lit flex h-10 items-center overflow-hidden rounded-full transition-shadow duration-220">
-      <Tooltip label={`Save as ${name}`} keys="⌘ E" side="bottom">
+    <div
+      data-still
+      className="lit flex h-10 items-center rounded-full text-shadow-[0_1px_1px_rgb(0_0_40/0.18)]"
+    >
+      <Tooltip label={`Save as ${name}`} keys="⌘ E" side="bottom" hidden={open}>
         <Part
-          aria-label={`Export ${name}`}
+          aria-label={`Export ${exportSizes[size].name} ${name}`}
           disabled={busy}
           onClick={download}
-          className="group/save gap-2 pr-3.5 pl-4 font-medium text-sm"
+          glow="rounded-r-[9px] rounded-l-[16px]"
+          className="pr-3 pl-4 font-medium text-[14px] tracking-[-0.01em]"
         >
           <StateIcon state={done ? 'done' : busy ? 'busy' : 'ready'} />
           <span className="max-sm:hidden">Export</span>
-          <span className="flex items-center gap-1.5 font-normal text-xs tabular-nums opacity-85">
-            {scale}×
-            <span aria-hidden className="size-[3px] rounded-full bg-current" />
-            {name}
+          <span className="ml-0.5 flex h-5 items-center gap-1 rounded-full bg-black/16 px-2 text-[11px] tabular-nums tracking-normal">
+            <span>{exportSizes[size].name}</span>
+            <span className="opacity-75">{name}</span>
           </span>
-        </Part>
-      </Tooltip>
-      <Line />
-      <Tooltip label="Copy as PNG" keys="⇧ ⌘ C" side="bottom">
-        <Part
-          aria-label="Copy as PNG"
-          disabled={busy}
-          onClick={copy}
-          className="w-10.5 max-md:hidden"
-        >
-          <Copy />
         </Part>
       </Tooltip>
       <span className="contents max-md:hidden">
         <Line />
       </span>
+      <Tooltip label="Copy as PNG" keys="⇧ ⌘ C" side="bottom" hidden={open}>
+        <Part
+          aria-label="Copy as PNG"
+          disabled={busy}
+          onClick={copy}
+          glow="rounded-[9px]"
+          className="w-10 max-md:hidden"
+        >
+          <Copy />
+        </Part>
+      </Tooltip>
+      <Line />
       <Popover open={open} onOpenChange={onOpenChange}>
-        <Tooltip label="Format and size" keys="⇧ ⌘ E" side="bottom">
+        <Tooltip
+          label="Format and size"
+          keys="⇧ ⌘ E"
+          side="bottom"
+          hidden={open}
+        >
           <PopoverTrigger asChild>
-            <Part aria-label="Export options" className="w-11 pr-0.5">
-              <SlidersHorizontal />
+            <Part
+              aria-label="Export options"
+              glow="rounded-r-[16px] rounded-l-[9px]"
+              className="w-10.5 pr-0.5"
+            >
+              <ChevronDown className="transition-[rotate] duration-260 ease-spring group-aria-expanded/part:rotate-180" />
             </Part>
           </PopoverTrigger>
         </Tooltip>
-        <PopoverContent align="end" className="grid w-[300px] gap-2 p-3">
-          <Segmented
-            label="Format"
-            value={format}
-            options={(Object.keys(formats) as ExportFormat[]).map((value) => ({
-              value,
-              label: formats[value].name,
-            }))}
-            onChange={(next) => change({ format: next })}
-          />
-          <Segmented
-            label="Scale"
-            value={String(scale)}
-            options={['1', '2', '3'].map((value) => ({
-              value,
-              label: `${value}×`,
-            }))}
-            onChange={(next) => change({ scale: Number(next) })}
-          />
-          {format !== 'png' && (
-            <SliderField
-              label="Quality"
-              value={quality}
-              min={30}
-              max={100}
-              reset={90}
-              unit="%"
-              onChange={(next) => change({ quality: next })}
+        <PopoverContent
+          align="end"
+          className="w-[316px] rounded-[30px] p-2.5 dark:bg-[#19191c]"
+        >
+          <div className="grid gap-2">
+            <Segmented
+              round
+              label="Format"
+              value={format}
+              options={(Object.keys(formats) as ExportFormat[]).map(
+                (value) => ({ value, label: formats[value].name }),
+              )}
+              onChange={(next) => change({ format: next })}
             />
-          )}
-          <div className="px-1">
+            <Segmented
+              round
+              label="Size"
+              value={size}
+              options={(Object.keys(exportSizes) as ExportSize[]).map(
+                (value) => ({ value, label: exportSizes[value].name }),
+              )}
+              onChange={(next) => change({ size: next })}
+            />
+            {format !== 'png' && (
+              <SliderField
+                label="Quality"
+                value={quality}
+                min={30}
+                max={100}
+                reset={exportDefaults.quality}
+                unit="%"
+                onChange={(next) => change({ quality: next })}
+                className="rounded-full"
+              />
+            )}
+          </div>
+          <dl className="px-2.5 pt-1.5">
             <Fact label="Resolution">
               {Math.round(width * scale)} × {Math.round(height * scale)}
             </Fact>
-            <Fact label="File">
-              <span aria-live="polite">
-                {ending}, {size === null ? 'measuring' : formatBytes(size)}
-              </span>
+            <Fact label="Format">{ending}</Fact>
+            <Fact label="File size">
+              {bytes === null ? null : formatBytes(bytes)}
             </Fact>
-          </div>
+          </dl>
+          {bytes !== null && bytes > linkLimit && (
+            <p className="fade-in-0 mt-1 flex animate-in gap-2 rounded-[20px] bg-tile p-3 text-[13px] text-muted-foreground leading-snug duration-200">
+              <TriangleAlert className="mt-px size-4 shrink-0 text-[#d98a00]" />
+              X does not show link images over 5 MB. For a link, use HD or JPEG.
+            </p>
+          )}
           <button
             type="button"
             onClick={copy}
-            className="pressable flex h-11 items-center justify-center gap-2 rounded-[14px] bg-tile font-medium text-[13px] md:hidden"
+            className="pressable mt-1.5 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-tile font-medium text-[13px] md:hidden"
           >
             <Copy className="size-4" /> Copy as PNG
           </button>

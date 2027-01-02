@@ -1,11 +1,14 @@
 import { getAsset } from '../editor/assets'
 import { hexToRgb } from '../editor/color'
+import { galleryPath, isGallery } from '../editor/gallery'
+import { isLayout } from '../editor/print-layouts'
 import type { Backdrop } from '../editor/types'
 import { artworkAsset, drawArtwork, isArtwork } from './artwork'
 import { drawField, drawTone, effectGrid, imageField } from './effects'
 import { drawGradient, drawWallpaper } from './gradient'
 import { smoothstep } from './noise'
 import { drawPattern } from './pattern'
+import { drawPrintLayout } from './print-layouts'
 import { clearance, sampleScene } from './scenes'
 import {
   blurSurface,
@@ -26,7 +29,7 @@ function drawPhoto(
   height: number,
   scale: number,
 ) {
-  const image = getAsset(backdrop.asset)
+  const image = getAsset(backdropAsset(backdrop))
   if (!image) return
   const crop = coverCrop(
     { width: image.naturalWidth, height: image.naturalHeight },
@@ -37,7 +40,7 @@ function drawPhoto(
     shrink(image, width * scale, height * scale, crop),
     backdrop.blur * scale,
   )
-  if (backdrop.effect.kind === 'none') {
+  if (backdrop.kind === 'wallpaper' || backdrop.effect.kind === 'none') {
     ctx.drawImage(photo, 0, 0, width, height)
     return
   }
@@ -61,7 +64,7 @@ function drawScene(
 ) {
   const { scene, effect } = backdrop
   const smooth = effect.kind === 'none'
-  if (!isArtwork(scene)) {
+  if (!isLayout(scene) && !isArtwork(scene)) {
     const grid = effectGrid(
       // Smooth tones hold up at a third of the size, and load faster.
       smooth ? { ...effect, cell: Math.max(3, width / 480) } : effect,
@@ -80,12 +83,16 @@ function drawScene(
     else drawField(ctx, field, effect, width, height)
     return
   }
-  if (smooth) {
+  if (isLayout(scene) || smooth) {
     if (effect.paper) {
       ctx.fillStyle = effect.paper
       ctx.fillRect(0, 0, width, height)
     }
-    drawArtwork(ctx, scene, effect.ink, width, height, backdrop)
+    if (isLayout(scene)) {
+      drawPrintLayout(ctx, scene, width, height, effect.ink, backdrop.layout)
+    } else {
+      drawArtwork(ctx, scene, effect.ink, width, height, backdrop)
+    }
     drawClearing(ctx, backdrop.clear, effect.paper, width, height)
     return
   }
@@ -188,8 +195,11 @@ function drawVignette(
 }
 
 /** The picture a backdrop needs before it can be painted, if any. */
-export const backdropAsset = ({ kind, asset, scene }: Backdrop) =>
-  kind === 'image' ? asset : kind === 'scene' ? artworkAsset(scene) : ''
+export function backdropAsset({ kind, asset, scene, wallpaper }: Backdrop) {
+  if (kind === 'wallpaper' && isGallery(wallpaper))
+    return galleryPath(wallpaper)
+  return kind === 'image' ? asset : kind === 'scene' ? artworkAsset(scene) : ''
+}
 
 export function drawBackdrop(
   ctx: Context,
@@ -211,9 +221,9 @@ export function drawBackdrop(
       paint.fillRect(0, 0, width, height)
     } else if (backdrop.kind === 'gradient') {
       drawGradient(paint, backdrop.gradient, width, height, density)
-    } else if (backdrop.kind === 'wallpaper') {
+    } else if (backdrop.kind === 'wallpaper' && !asset) {
       drawWallpaper(paint, backdrop, width, height, density)
-    } else if (backdrop.kind === 'image') {
+    } else if (backdrop.kind === 'image' || backdrop.kind === 'wallpaper') {
       drawPhoto(paint, backdrop, width, height, scale)
       drawClearing(paint, backdrop.clear, backdrop.color, width, height)
     } else if (backdrop.kind === 'scene') {

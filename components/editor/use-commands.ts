@@ -7,6 +7,7 @@ import {
   type PagePicture,
   type Scheme,
 } from '@/lib/capture/types'
+import { getAsset, loadAssets } from '@/lib/editor/assets'
 import {
   createDesign,
   createId,
@@ -19,6 +20,7 @@ import {
 } from '@/lib/editor/create'
 import { type FontPair, fontList, nearestWeight } from '@/lib/editor/fonts'
 import { framedHeight } from '@/lib/editor/frames'
+import { isGallery } from '@/lib/editor/gallery'
 import {
   type Alignment,
   boundsToBox,
@@ -32,14 +34,17 @@ import {
   renameGroups,
   ungroupLayers,
 } from '@/lib/editor/groups'
+import { type Logo, withLogo } from '@/lib/editor/logo'
 import { buildLooks, cardLook, cardLookId } from '@/lib/editor/looks'
-import { type Part, placePart } from '@/lib/editor/parts'
+import { type Finish, type Part, placePart } from '@/lib/editor/parts'
 import { type Spot, spotCenter, spotOf } from '@/lib/editor/placement'
 import { randomScene } from '@/lib/editor/presets'
+import { isLayout, randomLayout } from '@/lib/editor/print-layouts'
 import { samples } from '@/lib/editor/samples'
 import { penOn, scribbles } from '@/lib/editor/scribbles'
 import { readAsset, saveSite } from '@/lib/editor/storage'
 import { type EditorStore, fromTemplate } from '@/lib/editor/store'
+import { isStudio, shuffleStudio } from '@/lib/editor/studio'
 import {
   cutPart,
   fromPicture,
@@ -59,14 +64,17 @@ import type {
   Subject,
   TextLayer,
 } from '@/lib/editor/types'
-import { importImage, toPng } from '@/lib/editor/upload'
+import { importImage, keepImage, toPng } from '@/lib/editor/upload'
 import { randomWallpaper } from '@/lib/editor/wallpapers'
 import { prepareDesign } from '@/lib/render'
 import { downloadBlob, fileName } from '@/lib/render/export'
+import { logoInk } from '@/lib/render/logo'
 import { centerInk, keepReadable } from '@/lib/render/readable'
 import { loadFont, refitText } from '@/lib/render/text'
 import { playSound } from '@/lib/sound'
 import { useEditorStore } from './context'
+import { useCutting } from './cutting'
+import { useLogos } from './logos'
 import { pickFile } from './pick-file'
 import { useTaste } from './taste'
 
@@ -162,6 +170,22 @@ function createCommands(store: EditorStore) {
     playSound('add')
   }
 
+  async function addLogo(logo: Logo) {
+    await loadAssets([logo.asset])
+    const { design, selection, update, select } = get()
+    const placed = withLogo(design, logo, selection)
+    const ink = logoInk(placed.design, placed.layer)
+    update(() => ({
+      ...placed.design,
+      layers: placed.design.layers.map((layer) =>
+        layer.id === placed.layer.id ? { ...placed.layer, ink } : layer,
+      ),
+    }))
+    select([placed.layer.id])
+    useLogos.getState().keep(logo)
+    playSound('add')
+  }
+
   async function importFiles(files: Iterable<File>, at?: Point) {
     for (const file of files) {
       try {
@@ -172,6 +196,23 @@ function createCommands(store: EditorStore) {
         toast.error(error instanceof Error ? error.message : 'Upload failed.')
       }
     }
+  }
+
+  function moveTo(spot: Spot, runsOff: boolean) {
+    const { design, updateLayers, update } = get()
+    const layers = selected().filter((layer) => !layer.locked)
+    if (!layers.length) return
+    const box = boundsToBox(unionBounds(layers))
+    const to = spotCenter(spot, box, design, runsOff)
+    updateLayers(
+      layers.map((layer) => layer.id),
+      (layer) => ({
+        ...layer,
+        x: layer.x + to.x - box.x,
+        y: layer.y + to.y - box.y,
+      }),
+    )
+    update(keepReadable)
   }
 
   let request: AbortController | undefined
@@ -317,7 +358,6 @@ function createCommands(store: EditorStore) {
     /** Uses one of the templates that a site brought. */
     async applySite(subject: Subject, id: string) {
       await (id === cardLookId ? applyCard(subject) : applyLook(subject, id))
-      playSound('add')
     },
 
     /** Saves the site's Open Graph image, as the file the site serves. */
@@ -411,7 +451,6 @@ function createCommands(store: EditorStore) {
           size: shaped ? { width: 1200, height: 630 } : undefined,
         })
       }
-      playSound('add')
     },
 
     /** Empties the canvas. Undo brings everything back. */
@@ -442,7 +481,69 @@ function createCommands(store: EditorStore) {
       const { design } = get()
       if (!design.subject) return
       await applyLook({ ...design.subject, ...readWords(design) }, id)
-      playSound('add')
+    },
+
+    /** Uploads a logo, remembers it and puts it where the brand goes. */
+    async importLogo(file: File) {
+      try {
+        const { id, ratio } = await importImage(file, { trimmed: true })
+        const name = file.name.replace(/\.[^.]+$/, '') || 'Logo'
+        await addLogo({ asset: id, ratio, name })
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Upload failed.')
+      }
+    },
+    addLogo,
+
+    /** Takes the background out of a picture, or puts it back. */
+    async cutOut(id: string) {
+      const layer = get().design.layers.find((item) => item.id === id)
+      if (layer?.type !== 'image' || useCutting.getState().has(id)) return
+      const { asset, frame, radius, cutFrom } = layer
+      const swap = (change: Partial<ImageLayer>) =>
+        get().updateLayers([id], (item) => {
+          if (item.type !== 'image') return item
+          const next = { ...item, ...change }
+          return { ...next, height: framedHeight(next) }
+        })
+      if (cutFrom) {
+        swap({ ...cutFrom, cutFrom: undefined })
+        return
+      }
+      const mark = (busy: boolean) =>
+        useCutting.setState((current) => {
+          const next = new Set(current)
+          if (busy) next.add(id)
+          else next.delete(id)
+          return next
+        }, true)
+      mark(true)
+      try {
+        await loadAssets([asset])
+        const image = getAsset(asset)
+        if (!image) throw new Error('This picture is missing. Add it again.')
+        const { removeBackground } = await import('@/lib/cutout')
+        const { id: cut } = await keepImage(await removeBackground(image))
+        const now = get().design.layers.find((item) => item.id === id)
+        // The picture may be gone by now, or be another one.
+        if (now?.type !== 'image' || now.asset !== asset) return
+        // A frame would draw the box that was just taken away.
+        swap({
+          asset: cut,
+          frame: 'none',
+          radius: 0,
+          cutFrom: { asset, frame, radius },
+        })
+        playSound('success')
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'The background could not be removed.',
+        )
+      } finally {
+        mark(false)
+      }
     },
 
     async replaceImage(id: string, file: File) {
@@ -450,7 +551,12 @@ function createCommands(store: EditorStore) {
         const next = await importImage(file)
         get().updateLayers([id], (layer) => {
           if (layer.type !== 'image') return layer
-          const image = { ...layer, asset: next.id, ratio: next.ratio }
+          const image = {
+            ...layer,
+            asset: next.id,
+            ratio: next.ratio,
+            cutFrom: undefined,
+          }
           return { ...image, height: framedHeight(image) }
         })
       } catch (error) {
@@ -468,8 +574,19 @@ function createCommands(store: EditorStore) {
       const { harmony, mood } = useTaste.getState()
       const seed = Math.round(Math.random() * 200) / 10
       const recolored = () => shuffleColors(gradient, harmony, mood)
-      playSound('toggle')
       if (kind === 'wallpaper') {
+        if (isGallery(design.backdrop.wallpaper)) return
+        if (what === 'all' && isStudio(design.backdrop.wallpaper)) {
+          const { keepColors, keepSurface } = useTaste.getState()
+          updateBackdrop(
+            shuffleStudio(
+              gradient,
+              keepColors,
+              keepSurface ? design.backdrop.studio : undefined,
+            ),
+          )
+          return
+        }
         updateBackdrop({
           ...(what !== 'colors' && { seed }),
           ...(what === 'colors' && { gradient: recolored() }),
@@ -478,6 +595,14 @@ function createCommands(store: EditorStore) {
       } else if (kind === 'scene') {
         const next = randomScene()
         const { ink, paper } = next
+        const { scene } = design.backdrop
+        if (isLayout(scene)) {
+          updateBackdrop({
+            ...(what !== 'colors' && { scene: randomLayout(scene) }),
+            ...(what !== 'layout' && { effect: { ...effect, ink, paper } }),
+          })
+          return
+        }
         updateBackdrop({
           ...(what !== 'colors' && { seed }),
           ...(what !== 'layout' && { effect: { ...effect, ink, paper } }),
@@ -536,7 +661,6 @@ function createCommands(store: EditorStore) {
       get().updateLayers([...changes.keys()], (layer) =>
         layer.type === 'text' ? refitText(layer, changes.get(layer.id)) : layer,
       )
-      playSound('select')
     },
 
     addText(text = 'Add a headline') {
@@ -553,27 +677,17 @@ function createCommands(store: EditorStore) {
       if (text === 'Add a headline') edit(layer.id)
     },
 
-    /** Moves the selection, as one piece, to one of nine spots. */
+    /** Moves the selection, as one piece, to a spot. */
     place(spot: Spot, runsOff: boolean) {
-      const { design, updateLayers, update, beginGesture, endGesture } = get()
-      const layers = selected().filter((layer) => !layer.locked)
-      if (!layers.length) return
-      const box = boundsToBox(unionBounds(layers))
-      const to = spotCenter(spot, box, design, runsOff)
+      const { beginGesture, endGesture } = get()
       // Words may leave a white picture for a dark backdrop on the way.
       beginGesture()
-      updateLayers(
-        layers.map((layer) => layer.id),
-        (layer) => ({
-          ...layer,
-          x: layer.x + to.x - box.x,
-          y: layer.y + to.y - box.y,
-        }),
-      )
-      update(keepReadable)
+      moveTo(spot, runsOff)
       endGesture()
-      playSound('snap')
     },
+
+    /** The same while the pointer is down. The gesture is the pad's own. */
+    slide: moveTo,
 
     /** Scales the selection to a width. It stays at the spot it was put on. */
     resize(width: number) {
@@ -615,10 +729,9 @@ function createCommands(store: EditorStore) {
     },
 
     /** Adds a ready-made component in the design's own colors. */
-    async addPart(part: Part) {
+    async addPart(part: Part, finish?: Finish) {
       const { design, addLayers } = get()
-      addLayers(await placePart(part, design))
-      playSound('add')
+      addLayers(await placePart(part, design, finish))
     },
 
     /** Ties the selection together, so it moves and scales as one piece. */
@@ -774,7 +887,6 @@ function createCommands(store: EditorStore) {
         [...next.keys()],
         (layer) => next.get(layer.id) ?? layer,
       )
-      playSound('snap')
     },
   }
 }

@@ -1,9 +1,7 @@
 import { Globe } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { DesignPreview } from '@/components/design-preview'
-import { newsCover, own } from './own'
-
-const title = 'Twenty-six wallpapers for your next link'
+import { newsCover, own, newsTitle as title } from './own'
 
 function Message({ time, children }: { time: string; children: ReactNode }) {
   return (
@@ -40,11 +38,7 @@ export const Compare = () => (
     </Message>
     <Message time="9:14">
       <div className="overflow-hidden rounded-2xl bg-tile">
-        <DesignPreview
-          design={newsCover}
-          width={1000}
-          label="The same link with a cover"
-        />
+        <DesignPreview design={newsCover} width={1200} fixed label={title} />
         <p className="px-4 pt-3 font-medium text-sm">{title}</p>
         <p className="px-4 pb-3.5 text-muted-foreground text-xs">
           {own.domain}

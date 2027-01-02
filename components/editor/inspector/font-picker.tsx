@@ -122,7 +122,6 @@ export function FontPicker({
 
   function choose(font: FontId) {
     onChange(font)
-    playSound('select')
   }
 
   /** Up and down try faces on, right from the search field. */

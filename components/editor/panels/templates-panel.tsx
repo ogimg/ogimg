@@ -3,6 +3,7 @@
 import {
   BookOpen,
   Briefcase,
+  Droplet,
   type LucideIcon,
   PenLine,
   Plus,
@@ -19,12 +20,12 @@ import {
   templates,
 } from '@/lib/editor/templates'
 import { prepareDesign } from '@/lib/render'
-import { playSound } from '@/lib/sound'
 import { useEditor } from '../context'
 import { SitesCard } from './sites-card'
 
 const groupIcons: Record<Template['group'], LucideIcon> = {
   Launch: Rocket,
+  Glass: Droplet,
   Originals: Sparkle,
   Writing: PenLine,
   Portfolio: Briefcase,
@@ -45,7 +46,6 @@ export function TemplatesPanel({
   /** Applying a template is an edit, so undo brings the old design back. */
   async function apply(template: Template) {
     const next = await prepareDesign(fromTemplate(template.design))
-    playSound('add')
     select([])
     update((current) => {
       const fitted = resizeDesign(next, {
@@ -63,7 +63,6 @@ export function TemplatesPanel({
   }
 
   function clear() {
-    playSound('add')
     select([])
     update((current) =>
       createDesign({
@@ -80,9 +79,9 @@ export function TemplatesPanel({
       <button
         type="button"
         onClick={clear}
-        className="pressable flex h-12 items-center justify-center gap-2 rounded-[18px] bg-panel font-medium text-[13px] shadow-panel hover:bg-tile"
+        className="pane pressable flex h-14 items-center justify-center gap-2 font-medium text-[15px] tracking-[-0.01em] hover:bg-tile"
       >
-        <Plus className="size-4" /> Blank canvas
+        <Plus className="size-[18px]" /> Blank canvas
       </button>
       <SitesCard
         onUse={(asset) => {

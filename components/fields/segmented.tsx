@@ -11,6 +11,8 @@ type SegmentedProps<T extends string> = {
   onChange: (value: T) => void
   /** A white track, for a place on the page where grey would disappear. */
   raised?: boolean
+  /** Full pills, for the one menu that hangs under a pill. */
+  round?: boolean
   className?: string
 }
 
@@ -21,6 +23,7 @@ export function Segmented<T extends string>({
   options,
   onChange,
   raised,
+  round,
   className,
 }: SegmentedProps<T>) {
   const index = options.findIndex((option) => option.value === value)
@@ -50,7 +53,8 @@ export function Segmented<T extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        'relative flex h-11 rounded-[14px] p-1',
+        'relative flex h-11 p-1',
+        round ? 'rounded-full' : 'rounded-[14px]',
         raised ? 'bg-panel shadow-panel' : 'bg-tile',
         className,
       )}
@@ -59,7 +63,8 @@ export function Segmented<T extends string>({
         <span
           aria-hidden
           className={cn(
-            'absolute inset-y-1 left-1 rounded-[11px] transition-transform duration-200 ease-out',
+            'absolute inset-y-1 left-1 transition-transform duration-260 ease-spring',
+            round ? 'rounded-full' : 'rounded-[11px]',
             raised
               ? 'bg-tile-strong/80 dark:bg-tile-strong'
               : 'bg-panel shadow-panel dark:bg-tile-strong',

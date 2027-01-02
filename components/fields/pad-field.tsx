@@ -49,6 +49,9 @@ export function PadField({ label, x, y, range, onChange }: PadFieldProps) {
     onChange(limit(x + change[0]), limit(y + change[1]))
   }
 
+  const left = `${(x / range + 1) * 50}%`
+  const top = `${(y / range + 1) * 50}%`
+
   return (
     <div className="relative">
       <div
@@ -66,21 +69,42 @@ export function PadField({ label, x, y, range, onChange }: PadFieldProps) {
           if (event.currentTarget.hasPointerCapture(event.pointerId))
             move(event)
         }}
-        className="relative h-32 cursor-crosshair touch-none overflow-hidden rounded-[14px] bg-tile bg-[radial-gradient(var(--tile-strong)_1.2px,transparent_1.2px)] bg-[length:14px_14px] bg-center"
+        className="group/pad relative h-34 cursor-crosshair touch-none overflow-hidden rounded-[16px] bg-tile outline-offset-2"
       >
-        <span className="absolute inset-x-0 top-1/2 h-px bg-foreground/10" />
-        <span className="absolute inset-y-0 left-1/2 w-px bg-foreground/10" />
+        {/* Dots on the axes too, and brighter ones around the handle. */}
+        <span className="absolute inset-0 bg-[radial-gradient(circle,currentColor_1.25px,transparent_1.6px)] bg-[length:16px_16px] bg-[position:50%_50%] text-foreground/20" />
         <span
-          className="-translate-x-1/2 -translate-y-1/2 absolute size-5 rounded-full border-[5px] border-panel bg-ink shadow-float"
+          className="absolute inset-0 bg-[radial-gradient(circle,currentColor_1.7px,transparent_2.1px)] bg-[length:16px_16px] bg-[position:50%_50%] text-ink"
           style={{
-            left: `${(x / range + 1) * 50}%`,
-            top: `${(y / range + 1) * 50}%`,
+            maskImage: `radial-gradient(circle 46px at ${left} ${top}, #000 30%, transparent)`,
           }}
         />
-        <span className="pointer-events-none absolute top-2.5 left-3.5 text-[13px]">
+        <span className="absolute inset-x-0 top-1/2 h-px bg-foreground/22" />
+        <span className="absolute inset-y-0 left-1/2 w-px bg-foreground/22" />
+        {/* How far it is from flat, as a line from the middle. */}
+        <svg aria-hidden className="absolute inset-0 size-full text-ink">
+          <title>{label}</title>
+          <line
+            x1="50%"
+            y1="50%"
+            x2={left}
+            y2={top}
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="-translate-x-1/2 -translate-y-1/2 absolute top-1/2 left-1/2 size-1.5 rounded-full bg-ink" />
+        <span
+          className="-translate-x-1/2 -translate-y-1/2 absolute grid size-7 place-items-center rounded-full bg-panel shadow-[0_0_0_5px_color-mix(in_oklab,var(--ink),transparent_84%),0_2px_8px_rgb(11_11_40/0.28)] transition-[scale,box-shadow] duration-200 ease-out group-hover/pad:scale-110 group-active/pad:scale-95 dark:bg-white"
+          style={{ left, top }}
+        >
+          <span className="size-3.5 rounded-full bg-ink dark:bg-primary" />
+        </span>
+        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-tile/85 px-1.5 py-0.5 text-[13px]">
           {label}
         </span>
-        <span className="pointer-events-none absolute right-3.5 bottom-2.5 text-muted-foreground text-xs tabular-nums">
+        <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-panel px-2 py-0.5 text-xs tabular-nums shadow-panel">
           {x}°, {y}°
         </span>
       </div>

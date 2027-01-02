@@ -146,7 +146,7 @@ function Picker({ site }: { site: Site }) {
 
   return (
     <>
-      <div className="stage-well relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[20px]">
+      <div className="sheet stage-well relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[20px]">
         {page && area ? (
           <div
             ref={scroller}

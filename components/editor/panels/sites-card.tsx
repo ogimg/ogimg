@@ -58,10 +58,7 @@ function SiteTemplates({
       {looks.length > few && (
         <Button
           variant="tile"
-          onClick={() => {
-            setAll(!all)
-            playSound('toggle')
-          }}
+          onClick={() => setAll(!all)}
           className="h-11 rounded-[14px] text-[13px]"
         >
           {all ? 'Show fewer' : `Show all ${looks.length}`}
@@ -129,10 +126,7 @@ export function SitesCard({
                 type="button"
                 aria-label={nameOf(item)}
                 aria-pressed={item.id === site?.id}
-                onClick={() => {
-                  setChosen(item.id)
-                  playSound('select')
-                }}
+                onClick={() => setChosen(item.id)}
                 className="pressable grid size-9 place-items-center overflow-hidden rounded-[11px] bg-tile font-medium text-sm uppercase outline-2 outline-transparent outline-offset-2 transition-[outline-color] duration-150 hover:outline-ink/40 aria-pressed:outline-ink"
               >
                 <AssetImage

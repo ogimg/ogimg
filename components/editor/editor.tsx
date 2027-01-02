@@ -7,14 +7,21 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Logo } from '@/components/brand/logo'
 import { type PanelTab, PanelTabs } from '@/components/fields'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { isBlank } from '@/lib/editor/create'
 import type { Design } from '@/lib/editor/types'
 import { cn } from '@/lib/utils'
-import { EditorProvider, useEditor, useEditorStore } from './context'
+import { EditorProvider, useEditor, useEditorStore, useView } from './context'
 import { PreviewDialog } from './dialogs/preview-dialog'
 import { Dock } from './dock'
 import { useExport } from './export/use-export'
@@ -37,7 +44,7 @@ import { TopBar } from './top-bar'
 import { useCommands } from './use-commands'
 import { useShortcuts } from './use-shortcuts'
 
-/** A column of cards. What does not fit scrolls away under a soft edge. */
+/** A column of separate cards. What does not fit scrolls away softly. */
 const Column = ({
   label,
   header,
@@ -57,6 +64,7 @@ const Column = ({
     className={cn('flex min-h-0 flex-col gap-2.5', className)}
   >
     {header}
+    {/* Wider than the cards, so their shadows are not cut off. */}
     <div
       key={tab}
       className="card-scroll -mx-3 -my-2.5 min-h-0 flex-1 px-3 py-2.5"
@@ -79,8 +87,11 @@ const leftTabs: PanelTab<LeftTab>[] = [
 const tabsFor = (withLooks: boolean) =>
   withLooks ? leftTabs : leftTabs.slice(1)
 
-/** Room for the size on top, the dock at the bottom and air on the sides. */
-const stageInset = { x: 40, top: 72, bottom: 84 }
+/** Room for the dock at the bottom, the size on top, and air all around. */
+// The pattern of the table is moved by half the difference of top and bottom,
+// so its middle is the middle of the canvas.
+const stageInset = { x: 44, top: 44, bottom: 84 }
+const narrowInset = { x: 24, top: 72, bottom: 84 }
 
 function Workspace({ link }: { link: string }) {
   const store = useEditorStore()
@@ -88,13 +99,17 @@ function Workspace({ link }: { link: string }) {
   const hasSelection = useEditor((state) => state.selection.length > 0)
   const blank = useEditor((state) => isBlank(state.design))
   const capturing = useEditor((state) => state.capturing !== null)
+  const lockView = useView((state) => state.lock)
   const subject = useEditor((state) => state.design.subject)
   const wide = useMediaQuery('(min-width: 1024px)')
+  /** The size of the canvas is in the top bar, not above the canvas. */
+  const roomy = useMediaQuery('(min-width: 1280px)')
   const [left, setLeft] = useState<LeftTab>(subject ? 'looks' : 'templates')
   const [leftOpen, setLeftOpen] = useState(true)
   const [mobile, setMobile] = useState<'edit' | LeftTab>('edit')
   /** Whether the person is typing a link, on the canvas or in the dock. */
   const [linking, setLinking] = useState(false)
+  const [branding, setBranding] = useState(false)
   const output = useExport()
   /** Whether the export options are open. */
   const [choosing, setChoosing] = useState(false)
@@ -107,6 +122,10 @@ function Workspace({ link }: { link: string }) {
   )
   const chooseFormat = useCallback(() => setChoosing(true), [])
   const askForLink = useCallback(() => setLinking(true), [])
+  const askForLogo = useCallback(() => setBranding(true), [])
+
+  // There is nothing to look at from closer by until something is on it.
+  useLayoutEffect(() => lockView(blank), [blank, lockView])
 
   // A new picture brings new looks, so show them. Without one the tab is gone.
   const picture = subject?.asset
@@ -135,6 +154,7 @@ function Workspace({ link }: { link: string }) {
     onCopyImage: output.copy,
     onChooseFormat: chooseFormat,
     onPickImage: pickImage,
+    onPickLogo: askForLogo,
     onAskForLink: askForLink,
   })
 
@@ -172,7 +192,7 @@ function Workspace({ link }: { link: string }) {
           <Column
             label="Templates, components and layers"
             tab={left}
-            className="focus-in w-[264px] shrink-0"
+            className="focus-in w-[272px] shrink-0"
             header={
               <PanelTabs
                 label="Left panel"
@@ -193,8 +213,8 @@ function Workspace({ link }: { link: string }) {
           <LayerMenu commands={commands}>
             <div className="absolute inset-0">
               <Stage
-                inset={stageInset}
-                className="stage-well focus-in size-full rounded-[26px] [--i:1] [--sheet-y:-6px]"
+                inset={roomy ? stageInset : narrowInset}
+                className="pixels stage-well focus-in size-full rounded-[26px] [--i:1] [--sheet-y:-6px] xl:[--sheet-y:-20px]"
                 board={
                   <>
                     {blank && <BlankBoard />}
@@ -220,7 +240,7 @@ function Workspace({ link }: { link: string }) {
               </span>
             </div>
           )}
-          <div className="focus-in pointer-events-none absolute inset-x-0 top-3 flex justify-center [--i:3]">
+          <div className="focus-in pointer-events-none absolute inset-x-0 top-3 flex justify-center [--i:3] xl:hidden">
             <div className="pointer-events-auto">
               <SizeMenu />
             </div>
@@ -230,6 +250,8 @@ function Workspace({ link }: { link: string }) {
             <div className="pointer-events-auto max-w-full">
               <Dock
                 onPickImage={pickImage}
+                branding={branding}
+                onBrandingChange={setBranding}
                 linking={linking && !blank}
                 onLinkingChange={setLinking}
               />
@@ -304,9 +326,9 @@ const Loading = () => (
       <Logo />
     </div>
     <div className="flex min-h-0 flex-1 gap-3">
-      <div className="w-[264px] rounded-[24px] bg-panel shadow-panel max-lg:hidden" />
-      <div className="stage-well relative flex-1 rounded-[26px] [--sheet-y:-6px]" />
-      <div className="w-[304px] rounded-[24px] bg-panel shadow-panel max-lg:hidden" />
+      <div className="pane h-14 w-[272px] max-lg:hidden" />
+      <div className="pixels stage-well relative flex-1 rounded-[26px] [--sheet-y:-6px] xl:[--sheet-y:-20px]" />
+      <div className="pane h-14 w-[304px] max-lg:hidden" />
     </div>
   </main>
 )

@@ -20,7 +20,8 @@ export const overprint: Maker = ({ ctx, colors, seed, depth }) => {
   const cell = 15
   ctx.fillStyle = ink(0)
   ctx.beginPath()
-  for (let row = -20; row <= 20; row++) {
+  const rows = Math.ceil(disc.r / (cell * 0.866))
+  for (let row = -rows; row <= rows; row++) {
     for (let col = -20; col <= 20; col++) {
       const x = (col + (row & 1 ? 0.5 : 0)) * cell
       const y = row * cell * 0.866

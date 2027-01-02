@@ -45,6 +45,7 @@ export const shortcutGroups: { title: string; shortcuts: Shortcut[] }[] = [
     shortcuts: [
       letter('Text', 'T'),
       letter('Image', 'I'),
+      letter('Logo', 'G'),
       letter('Website', 'W'),
       letter('Rectangle', 'R'),
       letter('Arrow', 'A'),

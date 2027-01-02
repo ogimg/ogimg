@@ -4,26 +4,26 @@ import { useEffect, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { createDesign, defaultBackdrop } from '@/lib/editor/create'
 import { parts, previewPart } from '@/lib/editor/parts'
-import type { Design } from '@/lib/editor/types'
+import type { Backdrop, Design } from '@/lib/editor/types'
 import { dressed } from '@/lib/editor/wallpapers'
 import { playSound } from '@/lib/sound'
 import { DemoPicture } from './demo-picture'
 
 /** One of each kind, on a backdrop whose colors it takes on. */
 const shelf = [
-  { id: 'code', backdrop: dressed('haze') },
+  { id: 'code', backdrop: { wallpaper: 'peach-veil' } },
   {
     id: 'stats',
-    backdrop: dressed('dunes', ['#dbe7ff', '#b3c8f7', '#7d97dd']),
+    backdrop: dressed('blue-prism'),
   },
   {
     id: 'checklist',
-    backdrop: dressed('slats', ['#fff3e6', '#ffc79c', '#ff8a5c']),
+    backdrop: { wallpaper: 'citron-orbit' },
   },
-  { id: 'chart', backdrop: dressed('aurora') },
-]
+  { id: 'chart', backdrop: { wallpaper: 'afterglow' } },
+] satisfies { id: string; backdrop: Partial<Backdrop> }[]
 
-const homeOf = (backdrop: ReturnType<typeof dressed>) =>
+const homeOf = (backdrop: Partial<Backdrop>) =>
   createDesign({
     backdrop: { ...defaultBackdrop, kind: 'wallpaper', ...backdrop },
   })
@@ -37,7 +37,7 @@ export function PartsDemo() {
     let current = true
     const built = shelf.flatMap(({ id, backdrop }) => {
       const part = parts.find((item) => item.id === id)
-      return part ? previewPart(part, homeOf(backdrop), 470) : []
+      return part ? previewPart(part, homeOf(backdrop), { height: 470 }) : []
     })
     Promise.all(built).then((next) => current && setDesigns(next))
     return () => {

@@ -7,6 +7,7 @@ import type { Tool } from '@/lib/editor/types'
 import { useEditor } from '../context'
 import { BrushMenu } from './brush-menu'
 import { DockButton } from './button'
+import { LogoMenu } from './logo-menu'
 import { ScribbleMenu } from './scribble-menu'
 import { StickerMenu } from './sticker-menu'
 import { noteTools, shapeTools, ToolButton, ToolMenu } from './tool-menu'
@@ -55,10 +56,14 @@ function useEdgeFade() {
 /** What can be added to the canvas, in the order people reach for it. */
 export function Dock({
   onPickImage,
+  branding,
+  onBrandingChange,
   linking,
   onLinkingChange,
 }: {
   onPickImage: () => void
+  branding: boolean
+  onBrandingChange: (branding: boolean) => void
   linking: boolean
   onLinkingChange: (linking: boolean) => void
 }) {
@@ -92,6 +97,7 @@ export function Dock({
             onClick={onPickImage}
           />
         </Tooltip>
+        <LogoMenu open={branding} onOpenChange={onBrandingChange} />
         <WebsiteMenu open={linking} onOpenChange={onLinkingChange} />
         <Divider />
         <ToolMenu label="Shapes" icon={Shapes} tools={shapeTools} />

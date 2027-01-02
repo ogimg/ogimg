@@ -1,10 +1,14 @@
 import type { LinkMeta } from './snippets'
 
+/** Stands in for a domain until the person puts in their own. */
+export const sampleHost = 'yoursite.com'
+
 /** Most apps cut the words off near these lengths. */
 export const linkLimits = { title: 60, description: 155 }
 
 export type LinkCheck = {
-  id: 'size' | 'title' | 'description' | 'address'
+  /** The tag it is about. The size belongs to the image. */
+  id: 'title' | 'description' | 'image' | 'size' | 'url'
   ok: boolean
   text: string
 }
@@ -38,38 +42,49 @@ function sizeCheck({ width, height }: LinkMeta): LinkCheck {
   return { id: 'size', ok: true, text: `${size} fits a large link card.` }
 }
 
-/** What to look at before the link goes out. */
-export function linkChecks(meta: LinkMeta): LinkCheck[] {
-  const { title, description, url, image } = meta
-  const long = title.length > linkLimits.title
-  const wordy = description.length > linkLimits.description
-  const reachable = isAddress(url) && isAddress(image)
-  return [
-    sizeCheck(meta),
-    {
-      id: 'title',
-      ok: Boolean(title.trim()) && !long,
-      text: long
-        ? 'Some apps will cut the title off.'
-        : title.trim()
-          ? 'The title fits.'
-          : 'Add a title.',
-    },
-    {
-      id: 'description',
-      ok: Boolean(description.trim()) && !wordy,
-      text: wordy
-        ? 'Some apps will cut the description off.'
-        : description.trim()
-          ? 'The description fits.'
-          : 'Add a description. Slack and Discord show it.',
-    },
-    {
-      id: 'address',
-      ok: reachable,
-      text: reachable
-        ? 'Both addresses are complete.'
-        : 'Start both addresses with https:// and a domain.',
-    },
-  ]
+/** Whether an app shows all of a text, and what to do when it does not. */
+function textCheck(
+  id: 'title' | 'description',
+  value: string,
+  missing: string,
+): LinkCheck {
+  const { length } = value
+  const limit = linkLimits[id]
+  if (!value.trim()) return { id, ok: false, text: missing }
+  if (length > limit)
+    return {
+      id,
+      ok: false,
+      text: `The ${id} has ${length} letters. Some apps stop at ${limit}.`,
+    }
+  return { id, ok: true, text: `The ${id} fits.` }
 }
+
+function addressCheck(
+  id: 'url' | 'image',
+  value: string,
+  what: string,
+): LinkCheck {
+  if (!isAddress(value))
+    return {
+      id,
+      ok: false,
+      text: `Start the ${what} address with https:// and a domain.`,
+    }
+  if (new URL(value).hostname === sampleHost)
+    return { id, ok: false, text: `Put in your own ${what} address.` }
+  return { id, ok: true, text: `The ${what} address is complete.` }
+}
+
+/** What to look at before the link goes out. */
+export const linkChecks = (meta: LinkMeta): LinkCheck[] => [
+  textCheck('title', meta.title, 'Add a title.'),
+  textCheck(
+    'description',
+    meta.description,
+    'Add a description. Most apps show it.',
+  ),
+  addressCheck('image', meta.image, 'image'),
+  sizeCheck(meta),
+  addressCheck('url', meta.url, 'page'),
+]

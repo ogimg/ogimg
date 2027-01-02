@@ -55,7 +55,7 @@ function drawPicture(
     height,
   )
   const picture = createSurface(w, h)
-  const ctx = picture.ctx
+  const { ctx } = picture
   if (layer.flip) {
     ctx.translate(picture.canvas.width, 0)
     ctx.scale(-1, 1)
@@ -68,6 +68,12 @@ function drawPicture(
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   adjust(ctx, layer)
   const soft = blurSurface(picture.canvas, layer.blur * scale)
+  if (layer.ink) {
+    ctx.globalCompositeOperation = 'source-in'
+    ctx.fillStyle = layer.ink
+    ctx.fillRect(0, 0, picture.canvas.width, picture.canvas.height)
+    return picture.canvas
+  }
   if (layer.effect.kind === 'none') return soft
 
   const { cols, rows } = effectGrid(layer.effect, width, height)

@@ -1,5 +1,5 @@
-import type { Backdrop, PatternId } from '../editor/types'
-import type { Context } from './surface'
+import type { Backdrop, PatternFade, PatternId } from '../editor/types'
+import { type Context, createSurface } from './surface'
 
 type Room = {
   ctx: Context
@@ -39,11 +39,64 @@ const patterns: Record<
     return 'fill'
   },
 
-  grid({ ctx, width, height, size }) {
-    for (let x = (width / 2) % size; x <= width; x += size)
-      line(ctx, [x, 0], [x, height])
-    for (let y = (height / 2) % size; y <= height; y += size)
-      line(ctx, [0, y], [width, y])
+  grid(room) {
+    gridLines(room)
+    return 'stroke'
+  },
+
+  /** A fine grid with a cross at every fourth line, as on drafting paper. */
+  drafting(room) {
+    const { ctx, width, height, size } = room
+    ctx.save()
+    ctx.globalAlpha *= 0.38
+    gridLines(room)
+    ctx.stroke()
+    ctx.restore()
+    ctx.beginPath()
+    const arm = size * 0.25
+    crossings({ ctx, width, height, size: size * 4 }, ([x, y]) => {
+      line(ctx, [x - arm, y], [x + arm, y])
+      line(ctx, [x, y - arm], [x, y + arm])
+    })
+    return 'stroke'
+  },
+
+  dashed(room) {
+    room.ctx.setLineDash([room.size * 0.32, room.size * 0.18])
+    gridLines(room)
+    return 'stroke'
+  },
+
+  nodes(room) {
+    const { ctx, size } = room
+    gridLines(room)
+    const radius = Math.max(2, size * 0.08)
+    ctx.stroke()
+    ctx.beginPath()
+    crossings(room, ([x, y]) => {
+      ctx.moveTo(x + radius, y)
+      ctx.arc(x, y, radius, 0, Math.PI * 2)
+    })
+    return 'fill'
+  },
+
+  diamonds({ ctx, width, height, size }) {
+    const gap = size * Math.SQRT2
+    for (
+      let x = ((width / 2) % gap) - Math.ceil(height / 2 / gap) * gap;
+      x < width + height / 2;
+      x += gap
+    ) {
+      line(ctx, [x - height / 2, 0], [x + height / 2, height])
+      line(ctx, [x + height / 2, 0], [x - height / 2, height])
+    }
+    return 'stroke'
+  },
+
+  squares({ ctx, width, height, size }) {
+    for (let r = size / 2; r < Math.max(width, height) / 2; r += size) {
+      ctx.rect(width / 2 - r, height / 2 - r, r * 2, r * 2)
+    }
     return 'stroke'
   },
 
@@ -153,7 +206,52 @@ const patterns: Record<
   },
 }
 
+function gridLines({ ctx, width, height, size }: Room) {
+  for (let x = (width / 2) % size; x <= width; x += size)
+    line(ctx, [x, 0], [x, height])
+  for (let y = (height / 2) % size; y <= height; y += size)
+    line(ctx, [0, y], [width, y])
+}
+
+/** Apply a soft elliptical mask to the marks alone, preserving all underlying
+ * colors and transparency. The unit square keeps the fade relative to the card. */
+function maskPattern(ctx: Context, { x, y, spread, invert }: PatternFade) {
+  ctx.setTransform(ctx.canvas.width, 0, 0, ctx.canvas.height, 0, 0)
+  const radius = spread / 100
+  const rx = radius * (x === 0.5 ? (y === 0.5 ? 0.8 : 1.4) : 1)
+  const ry = radius * (y === 0.5 ? (x === 0.5 ? 0.8 : 1.4) : 1)
+  ctx.translate(x, y)
+  ctx.scale(rx, ry)
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+  gradient.addColorStop(0.12, '#000')
+  gradient.addColorStop(0.34, '#000d')
+  gradient.addColorStop(0.78, '#0002')
+  gradient.addColorStop(1, '#0000')
+  ctx.globalAlpha = 1
+  ctx.globalCompositeOperation = invert ? 'destination-out' : 'destination-in'
+  ctx.fillStyle = gradient
+  ctx.fillRect(-x / rx, -y / ry, 1 / rx, 1 / ry)
+}
+
 export function drawPattern(
+  ctx: Context,
+  backdrop: Backdrop,
+  width: number,
+  height: number,
+) {
+  if (backdrop.pattern === 'none' || !backdrop.patternOpacity) return
+  if (!backdrop.patternFade?.enabled) {
+    drawMarks(ctx, backdrop, width, height)
+    return
+  }
+  const layer = createSurface(ctx.canvas.width, ctx.canvas.height)
+  layer.ctx.scale(layer.canvas.width / width, layer.canvas.height / height)
+  drawMarks(layer.ctx, backdrop, width, height)
+  maskPattern(layer.ctx, backdrop.patternFade)
+  ctx.drawImage(layer.canvas, 0, 0, width, height)
+}
+
+function drawMarks(
   ctx: Context,
   backdrop: Backdrop,
   width: number,

@@ -8,12 +8,14 @@ import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { subscribeAssets } from '@/lib/editor/assets'
 import { defaultBackdrop, noEffect, sceneBackdrop } from '@/lib/editor/create'
+import { galleryPath, isGallery } from '@/lib/editor/gallery'
 import { solidPresets } from '@/lib/editor/presets'
+import { isLayout } from '@/lib/editor/print-layouts'
+import { isStudio } from '@/lib/editor/studio'
 import type { Backdrop, Effect } from '@/lib/editor/types'
 import { dressed } from '@/lib/editor/wallpapers'
 import { isArtwork } from '@/lib/render/artwork'
 import { backdropsFrom, imagePalette } from '@/lib/render/palette'
-import { playSound } from '@/lib/sound'
 import { useEditor } from '../../context'
 import { pickFile } from '../../pick-file'
 import { useCommands } from '../../use-commands'
@@ -24,7 +26,7 @@ import { PhotoPicker, PhotoPrintCard } from './photo-cards'
 import { PrintCard, ScenePicker } from './scene-cards'
 import { LightCard, PatternCard } from './texture-cards'
 import { thumb } from './thumb'
-import { WallpaperCard, WallpaperPicker } from './wallpaper-cards'
+import { shelfOf, WallpaperCard, WallpaperPicker } from './wallpaper-cards'
 
 const kinds: { value: Backdrop['kind']; label: string }[] = [
   { value: 'gradient', label: 'Gradient' },
@@ -45,7 +47,7 @@ const kindDesigns = {
       stops: ['#ff7a59', '#ffd0a8', '#8f7bff', '#3d5bff'],
     },
   }),
-  wallpaper: thumb({ kind: 'wallpaper', ...dressed('drape') }),
+  wallpaper: thumb({ kind: 'wallpaper', ...dressed('first-light') }),
   scene: thumb(
     sceneBackdrop('folds', '#2440ff', '#f8f9fb', {
       seed: 5.2,
@@ -53,16 +55,6 @@ const kindDesigns = {
       effect: { cell: 9 },
     }),
   ),
-  image: thumb({
-    kind: 'wallpaper',
-    ...dressed('dunes', [
-      '#cfe4ff',
-      '#f7d9bd',
-      '#8fae8b',
-      '#3f6a5a',
-      '#17352f',
-    ]),
-  }),
 }
 
 function KindPicture({ kind }: { kind: Backdrop['kind'] }) {
@@ -82,15 +74,13 @@ function KindPicture({ kind }: { kind: Backdrop['kind'] }) {
     return (
       <span className="size-full bg-[conic-gradient(var(--tile-strong)_25%,var(--panel)_0_50%,var(--tile-strong)_0_75%,var(--panel)_0)] bg-[length:16px_16px]" />
     )
-  const picture = (
-    <DesignPreview design={kindDesigns[kind]} width={220} label="" />
-  )
-  if (kind !== 'image') return picture
-  // A photo looks like one: a small white-edged snapshot.
+  if (kind !== 'image')
+    return <DesignPreview design={kindDesigns[kind]} width={220} label="" />
   return (
-    <span className="-rotate-6 w-[74%] overflow-hidden rounded-[5px] border-[3px] border-white shadow-float">
-      {picture}
-    </span>
+    <span
+      className="size-full bg-center bg-cover"
+      style={{ backgroundImage: `url(${galleryPath('sea-glass', true)})` }}
+    />
   )
 }
 
@@ -149,10 +139,7 @@ function AutoBackdrops() {
             variant="ghost"
             size="icon-sm"
             aria-label="Try other mixes"
-            onClick={() => {
-              setSeed(seed + 1)
-              playSound('toggle')
-            }}
+            onClick={() => setSeed(seed + 1)}
           >
             <Shuffle />
           </Button>
@@ -186,10 +173,7 @@ function SolidPicker({ color: active }: { color: string }) {
             type="button"
             aria-label={color}
             aria-pressed={active === color}
-            onClick={() => {
-              update({ color })
-              playSound('select')
-            }}
+            onClick={() => update({ color })}
             className="pressable rounded-[13px] outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-ink"
           >
             <Swatch
@@ -209,7 +193,7 @@ function SolidPicker({ color: active }: { color: string }) {
 }
 
 /** The kinds that can be remixed with one press. */
-const mixes: Backdrop['kind'][] = ['gradient', 'wallpaper', 'scene']
+const mixes: Backdrop['kind'][] = ['gradient', 'scene']
 
 /** Everything behind the layers, one card for each kind of decision. */
 export function BackdropCards() {
@@ -220,6 +204,11 @@ export function BackdropCards() {
 
   function setKind(kind: Backdrop['kind']) {
     if (kind === 'wallpaper') {
+      if (backdrop.kind === kind) return
+      if (isGallery(backdrop.wallpaper)) {
+        update({ kind, blur: 0, clear: 'none' })
+        return
+      }
       // The first visit shows one as it comes, not in leftover colors.
       update({ kind, zoom: 100, ...dressed(backdrop.wallpaper) })
       return
@@ -231,6 +220,10 @@ export function BackdropCards() {
     }
     if (kind === 'image' && !backdrop.asset) {
       pickFile((file) => commands.setBackdropImage(file))
+      return
+    }
+    if (kind === 'scene' && isLayout(backdrop.scene)) {
+      update({ kind, effect: { ...backdrop.effect, kind: 'none' } })
       return
     }
     // Scenes start as a print, unless they were painted. Photos start plain.
@@ -247,7 +240,7 @@ export function BackdropCards() {
     update({ kind, effect })
   }
 
-  const { kind } = backdrop
+  const { kind, wallpaper } = backdrop
   return (
     <>
       <Card
@@ -257,11 +250,29 @@ export function BackdropCards() {
         summary={kinds.find(({ value }) => value === kind)?.label}
       >
         <KindPicker value={kind} onChange={setKind} />
+        {kind === 'gradient' && (
+          <Button
+            variant="tile"
+            onClick={() =>
+              update({ kind: 'wallpaper', ...dressed('first-light') })
+            }
+          >
+            <Sparkles />
+            Open gradient studio
+          </Button>
+        )}
         {mixes.includes(kind) && <MixButtons />}
+        {kind === 'wallpaper' && (
+          <WallpaperPicker key={shelfOf(wallpaper)} backdrop={backdrop} />
+        )}
         <AutoBackdrops />
         {kind === 'gradient' && <GradientPicker />}
-        {kind === 'wallpaper' && <WallpaperPicker backdrop={backdrop} />}
-        {kind === 'scene' && <ScenePicker backdrop={backdrop} />}
+        {kind === 'scene' && (
+          <ScenePicker
+            key={isLayout(backdrop.scene) ? 'layouts' : 'scenes'}
+            backdrop={backdrop}
+          />
+        )}
         {kind === 'solid' && <SolidPicker color={backdrop.color} />}
         {kind === 'image' && <PhotoPicker backdrop={backdrop} />}
       </Card>
@@ -272,9 +283,11 @@ export function BackdropCards() {
           <FinishCard />
         </>
       )}
-      {kind === 'wallpaper' && (
+      {kind === 'wallpaper' && !isGallery(wallpaper) && (
         <>
-          <WallpaperCard backdrop={backdrop} />
+          {!isStudio(wallpaper) && (
+            <WallpaperCard backdrop={backdrop} wallpaper={wallpaper} />
+          )}
           <ColorsCard />
           <FinishCard />
         </>

@@ -1,21 +1,18 @@
+import {
+  type ExportFormat,
+  type ExportOptions,
+  scaleOf,
+} from '../editor/export-options'
 import type { Design } from '../editor/types'
 import { prepareDesign, renderDesign } from './index'
 import { createSurface } from './surface'
 
-export type ExportFormat = 'png' | 'jpeg' | 'webp'
-
-export type ExportOptions = {
-  format: ExportFormat
-  scale: number
-  /** 1–100. PNG ignores it. */
-  quality: number
-}
-
 export async function exportDesign(
   source: Design,
-  { format, scale, quality }: ExportOptions,
+  { format, size, quality }: ExportOptions,
 ): Promise<Blob> {
   const design = await prepareDesign(source)
+  const scale = scaleOf(design, size)
   const { canvas, ctx } = createSurface(
     design.width * scale,
     design.height * scale,

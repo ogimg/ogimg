@@ -1,7 +1,14 @@
+import { crafts } from './crafts'
 import { defaultBackdrop } from './create'
 import { framedHeight } from './frames'
-import type { Backdrop, Design, FrameKind, ImageLayer, Subject } from './types'
-import { craftIds } from './wallpapers'
+import type {
+  Backdrop,
+  CraftId,
+  Design,
+  FrameKind,
+  ImageLayer,
+  Subject,
+} from './types'
 
 const current: FrameKind[] = ['none', 'glass', 'card', 'stack', 'fan']
 
@@ -32,7 +39,8 @@ function upgradeBackdrop(stored: StoredBackdrop): Backdrop {
   const next = { ...defaultBackdrop, ...rest }
   if (kind !== 'craft') return { ...next, kind }
   // Crafts were a kind of their own before they became wallpapers.
-  const wallpaper = craftIds.find((id) => id === craft) ?? next.wallpaper
+  const wallpaper =
+    craft && Object.hasOwn(crafts, craft) ? (craft as CraftId) : next.wallpaper
   return {
     ...next,
     kind: 'wallpaper',

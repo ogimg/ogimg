@@ -1,8 +1,9 @@
-import { ArrowUpRight, Coffee, Github, Heart, Star } from 'lucide-react'
+import { ArrowUpRight, Coffee, Github, Heart } from 'lucide-react'
 import type { Metadata } from 'next'
 import { Horizon } from '@/components/dither/horizon'
 import { Hairline } from '@/components/layout/hairline'
 import { SitePage, SiteSection } from '@/components/site/site-page'
+import { StarButton } from '@/components/site/star-button'
 import { UpiCard } from '@/components/site/upi-card'
 import { SponsorWall } from '@/components/sponsors'
 import { Button } from '@/components/ui/button'
@@ -82,12 +83,8 @@ export default function SponsorsPage() {
       </SiteSection>
       <Hairline />
       <SiteSection title="Without money" text="This helps just as much.">
-        <div className="flex flex-wrap gap-2.5">
-          <Button variant="secondary" size="lg" asChild>
-            <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer">
-              <Star /> Star it on GitHub
-            </a>
-          </Button>
+        <div className="flex flex-wrap gap-3">
+          <StarButton />
           <Button variant="secondary" size="lg" asChild>
             <a
               href={SOCIAL_LINKS.githubIssues}

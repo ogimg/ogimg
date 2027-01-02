@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { hexToRgb } from '@/lib/editor/color'
 import { bayer8 } from '@/lib/render/effects'
 import { cn } from '@/lib/utils'
-import { useEditor } from '../context'
+import { useEditor, useView } from '../context'
 import { useCommands } from '../use-commands'
 
 const cols = 150
@@ -108,6 +108,8 @@ export function CaptureStatus() {
   const empty = useEditor((state) => state.design.layers.length === 0)
   const commands = useCommands()
   const [slow, setSlow] = useState(false)
+  const x = useView((state) => state.x)
+  const y = useView((state) => state.y)
 
   useEffect(() => {
     setSlow(false)
@@ -120,9 +122,15 @@ export function CaptureStatus() {
   return (
     <output
       data-stage-ui
+      // In the middle of an empty canvas, wherever that is right now.
+      style={
+        empty
+          ? { left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }
+          : undefined
+      }
       className={cn(
-        'fade-in-0 zoom-in-97 -translate-x-1/2 absolute left-1/2 z-10 flex max-w-[calc(100%-24px)] animate-in items-center gap-2.5 rounded-full bg-panel py-1.5 pr-1.5 pl-4 text-sm shadow-float duration-240 ease-out',
-        empty ? '-translate-y-1/2 top-[calc(50%-36px)]' : 'top-5',
+        'fade-in-0 zoom-in-97 -translate-x-1/2 absolute z-10 flex max-w-[calc(100%-24px)] animate-in items-center gap-2.5 rounded-full bg-panel py-1.5 pr-1.5 pl-4 text-sm shadow-float duration-240 ease-out',
+        empty ? '-translate-y-1/2' : 'top-5 left-1/2',
       )}
     >
       <span

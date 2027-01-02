@@ -173,7 +173,7 @@ export function backdropsFrom(
       ],
       { angle: 40 },
     ),
-    wallpaper('dunes', [
+    wallpaper('bloom', [
       light,
       mix(accent, light, 0.5),
       accent,

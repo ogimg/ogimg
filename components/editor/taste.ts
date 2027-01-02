@@ -5,6 +5,8 @@ import type { Harmony, Mood } from '@/lib/editor/gradient'
 type Taste = {
   harmony?: Harmony
   mood?: Mood
+  keepColors?: boolean
+  keepSurface?: boolean
 }
 
 export const useTaste = create<Taste>(() => ({}))

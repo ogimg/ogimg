@@ -2,28 +2,36 @@
 
 import { Globe } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { gallery } from '@/lib/editor/templates/gallery'
+import { findTemplate } from '@/lib/editor/templates'
 import { CardFan } from './card-fan'
 
 /** The order they are dealt in, so that neighbors never look alike. */
 const order = [
+  'closer',
   'fathom',
-  'penumbra',
+  'forecast',
   'oneline',
+  'ampersand',
   'molten',
+  'boarding',
   'quiet',
+  'solar',
+  'pearl',
+  'hundred',
   'tracer',
-  'fewer',
+  'interview',
+  'shoreline',
   'basso',
+  'penumbra',
   'lights-out',
+  'braces',
   'nightshift',
+  'fewer',
 ]
 
-const covers = order.flatMap((id) =>
-  gallery.filter((template) => template.id === id),
-)
+const covers = order.flatMap((id) => findTemplate(id) ?? [])
 
-/** Ten made-up sites, each with a cover made of ogimg's own type and light. */
+/** Twenty made-up sites, each with a cover made of ogimg's own templates. */
 export function Covers() {
   const router = useRouter()
   return (

@@ -1,6 +1,6 @@
 'use client'
 
-import { Eraser, Eye, PanelLeft, Redo2, Undo2 } from 'lucide-react'
+import { Eraser, Eye, Redo2, Undo2 } from 'lucide-react'
 import Link from 'next/link'
 import { Logo, LogoMark } from '@/components/brand/logo'
 import { LogoMenu } from '@/components/brand/logo-menu'
@@ -14,6 +14,7 @@ import { useEditor } from './context'
 import { DesignsMenu } from './dialogs/designs-menu'
 import { ExportButton } from './export/export-button'
 import type { Export } from './export/use-export'
+import { SizeMenu } from './stage/size-menu'
 import { useAutosave } from './use-autosave'
 import { useCommands } from './use-commands'
 
@@ -43,6 +44,34 @@ function SaveStatus() {
   )
 }
 
+/** The left panel in small. Its bar slides to the other side when it closes. */
+const DrawerIcon = ({ open }: { open: boolean }) => (
+  // biome-ignore lint/a11y/noSvgWithoutTitle: it is hidden, and the button has a name.
+  <svg aria-hidden viewBox="0 0 24 24" fill="none">
+    <rect
+      x="1.25"
+      y="1.25"
+      width="21.5"
+      height="21.5"
+      rx="3.75"
+      stroke="currentColor"
+      strokeWidth="2.5"
+    />
+    <rect
+      x="5.5"
+      y="5.5"
+      width="5"
+      height="13"
+      rx="2"
+      fill="currentColor"
+      className={cn(
+        'transition-transform duration-300 ease-out motion-reduce:transition-none',
+        !open && 'translate-x-[8px]',
+      )}
+    />
+  </svg>
+)
+
 /** Undo, redo and clear: everything that changes the past. */
 function HistoryButtons() {
   const undo = useEditor((state) => state.undo)
@@ -52,7 +81,7 @@ function HistoryButtons() {
   const blank = useEditor((state) => isBlank(state.design))
   const { clear } = useCommands()
   return (
-    <div className="flex items-center">
+    <div className="flex shrink-0 items-center">
       <Tooltip label="Undo" keys="⌘ Z" side="bottom">
         <Button
           variant="ghost"
@@ -101,7 +130,7 @@ type TopBarProps = {
   onChoosingChange: (choosing: boolean) => void
 }
 
-/** The project on the left, its history in the middle, the way out on the right. */
+/** The project and its past on the left, its size in the middle, the way out on the right. */
 export function TopBar({
   leftOpen,
   onToggleLeft,
@@ -111,14 +140,14 @@ export function TopBar({
   onChoosingChange,
 }: TopBarProps) {
   return (
-    <header className="flex h-10 items-center gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+    <header className="flex h-10 items-center gap-2 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <div className="flex min-w-0 items-center gap-1 md:gap-1.5">
         <Tooltip label="Back to home" side="bottom">
           <LogoMenu>
             <Link
               href="/"
               aria-label="ogimg home"
-              className="pressable rounded-xl px-1.5 py-1.5"
+              className="pressable shrink-0 rounded-xl px-1.5 py-1.5"
             >
               <Logo className="max-md:hidden" />
               <LogoMark className="md:hidden" />
@@ -129,24 +158,29 @@ export function TopBar({
           label={leftOpen ? 'Hide left panel' : 'Show left panel'}
           side="bottom"
         >
-          <Button
-            variant="ghost"
-            size="icon"
+          {/* Only the icon is drawn. The area that takes the press is larger. */}
+          <button
+            type="button"
             aria-label="Toggle left panel"
             aria-pressed={leftOpen}
             onClick={onToggleLeft}
-            className="max-lg:hidden"
+            className="pressable relative mx-1.5 size-[18px] shrink-0 rounded-[4px] text-muted-foreground outline-offset-4 after:absolute after:-inset-2.5 hover:text-foreground max-lg:hidden"
           >
-            <PanelLeft />
-          </Button>
+            <DrawerIcon open={leftOpen} />
+          </button>
         </Tooltip>
         <DesignsMenu />
         <SaveStatus />
-      </div>
-      <div className="max-lg:ml-auto">
+        <span
+          aria-hidden
+          className="mx-1 h-5 w-px shrink-0 bg-hairline max-xl:hidden"
+        />
         <HistoryButtons />
       </div>
-      <div className="flex shrink-0 items-center justify-end">
+      <div className="max-xl:hidden">
+        <SizeMenu quiet />
+      </div>
+      <div className="flex shrink-0 items-center justify-end max-xl:ml-auto">
         <span className="contents max-md:hidden">
           <SoundMenu />
         </span>

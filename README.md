@@ -31,7 +31,7 @@ Free, open source, and right in your browser. No account, no watermark.
 
 ## Made with ogimg
 
-Nine of the 34 templates, exported as they are. Press one to open it. Every word, color and layer can be changed.
+Nine of the 69 templates, exported as they are. Press one to open it. Every word, color and layer can be changed.
 
 <table>
   <tr>
@@ -40,13 +40,13 @@ Nine of the 34 templates, exported as they are. Press one to open it. Every word
     <td width="33%"><a href="https://ogimg.dev/editor?template=vermilion"><img src=".github/readme/covers/vermilion.webp" alt="The Vermilion template" /></a></td>
   </tr>
   <tr>
-    <td width="33%"><a href="https://ogimg.dev/editor?template=swatchbook"><img src=".github/readme/covers/swatchbook.webp" alt="The Swatchbook template" /></a></td>
-    <td width="33%"><a href="https://ogimg.dev/editor?template=tidewater"><img src=".github/readme/covers/tidewater.webp" alt="The Tidewater template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=shelf"><img src=".github/readme/covers/shelf.webp" alt="The Shelf template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=even"><img src=".github/readme/covers/even.webp" alt="The Even template" /></a></td>
     <td width="33%"><a href="https://ogimg.dev/editor?template=fathom"><img src=".github/readme/covers/fathom.webp" alt="The Fathom template" /></a></td>
   </tr>
   <tr>
     <td width="33%"><a href="https://ogimg.dev/editor?template=penumbra"><img src=".github/readme/covers/penumbra.webp" alt="The Penumbra template" /></a></td>
-    <td width="33%"><a href="https://ogimg.dev/editor?template=walkthrough"><img src=".github/readme/covers/walkthrough.webp" alt="The Walkthrough template" /></a></td>
+    <td width="33%"><a href="https://ogimg.dev/editor?template=tempo"><img src=".github/readme/covers/tempo.webp" alt="The Tempo template" /></a></td>
     <td width="33%"><a href="https://ogimg.dev/editor?template=release"><img src=".github/readme/covers/release.webp" alt="The Release template" /></a></td>
   </tr>
 </table>
@@ -56,10 +56,13 @@ Nine of the 34 templates, exported as they are. Press one to open it. Every word
 - **Starts from your link.** Paste an address and get designs made from the page: its picture, headline, icon and colors.
 - **Gets the image a site already has.** Put its current OG image on the canvas, download the original or copy it.
 - **Works like a real canvas.** Drag, resize, rotate, snap, group and undo. Text, images, shapes, arrows, pens and stickers.
-- **Paints its own backdrops.** 26 wallpapers, seven styles of gradient, and photos printed as dither, scan, halftone or ASCII.
-- **Comes with parts.** 34 ready components, 39 open source fonts, and handwritten notes with hand-drawn arrows.
+- **Paints its own backdrops.** 26 editable wallpapers, 31 gallery images, eight styles of gradient, and photos printed as dither, scan, halftone or ASCII.
+- **Comes with parts.** 42 ready components, 39 open source fonts, and handwritten notes with hand-drawn arrows.
+- **Knows your logo.** Upload it once. It takes the place of a template's icon, turns white on a dark cover and waits for the next design.
+- **Remove a background.** One press cuts a person, a product or a logo out of its picture, and another brings it back. It all happens in your browser, and the picture is not sent anywhere.
+- **Liquid glass.** Turn any shape, icon, word or component into glass that bends the picture behind it.
 - **Shows it before you ship it.** See the link as X, LinkedIn, Slack, Discord and Messages show it, in light and dark.
-- **Exports what you see.** PNG, JPEG or WebP at up to 3×, or straight to the clipboard.
+- **Exports what you see.** PNG, JPEG or WebP in HD, 4K or 6K, or straight to the clipboard.
 
 <details>
 <summary><b>Everything in it</b></summary>
@@ -72,15 +75,15 @@ Nine of the 34 templates, exported as they are. Press one to open it. Every word
 - **Components.** Thirty-four ready pieces: headlines, handwritten notes, quotes, stats, reviews, buttons, code, prices, posts and more. Each takes on your design's colors, moves as one piece and stays editable down to the last word.
 - **Layers.** Add any number of text, image, shape, arrow, drawing, icon and numbered step layers. Drag, resize and rotate them on the canvas, with snapping and multi-select.
 - **Scribbles.** Ten hand-drawn arrows and ten marks, from circles to underlines, with short notes in pen. Change the words, the color, the width of the pen or the direction.
-- **Print effects.** Turn photos and fifteen scenes into dither, scan, halftone or ASCII, in the ink and paper you choose.
+- **Print effects.** Turn photos and fifteen scenes into dither, scan, halftone or ASCII, in the ink and paper you choose. Eleven line layouts let you adjust margins, spacing, stroke weight and opacity.
 - **Borders and tilt.** Give a picture a glass border and set its width, strength and corners. Card, stack and fan are there too, and everything tilts in 3D.
-- **Gradients.** Seven styles: mesh, fluid, silk, orbs, linear, radial and conic. Drag the colors on the canvas, lock the ones you like and shuffle the rest, then add ribbed glass or pixels. Ask for new colors, a new layout or a surprise, or browse a batch of fresh mixes. Everything blends in OKLab.
-- **Wallpapers.** Twenty-six of them. Fourteen are lit surfaces painted by your graphics card: cloth, dunes, northern lights, an eclipse, ribbed glass, petals and more. Twelve look made by hand: pipes, cut paper, ribbon, beads, pleats and more. Each has three colorways, takes any palette, and never looks the same twice.
-- **Backdrops.** Gradients, wallpapers, prints, solids and photos, with eleven patterns and seven kinds of light, plus backdrops built from your picture's own colors. Black and white words turn over by themselves when a new backdrop would hide them.
+- **Gradients.** Choose mesh, fluid, silk, orbs, cloud, linear, radial or conic. Drag the colors on the canvas, lock the ones you like and shuffle the rest, then add ribbed glass or pixels. Ask for new colors, a new layout or a surprise, or browse a batch of fresh mixes. Everything blends in OKLab.
+- **Wallpapers.** Start with four Studio presets, twelve rendered surfaces, ten handmade designs or 31 gallery images. The gallery includes abstract artwork, liquid metal, pixel and grain textures, landscapes and botanical backgrounds.
+- **Backdrops.** Gradients, wallpapers, prints, solids and photos, with sixteen patterns and seven kinds of light, plus backdrops built from your picture's own colors. Fade any pattern from an edge, corner or the center, or invert the fade to leave room for text. Black and white words turn over by themselves when a new backdrop would hide them.
 - **Fonts.** 39 open source typefaces, searchable and shown in your own words, and thirteen pairs that set the whole design in one press.
 - **Redaction.** Blur or pixelate part of a screenshot.
-- **Preview.** See the link as X, LinkedIn, Slack, Discord and Messages show it, in light and in dark. ogimg points out a title that will be cut off or a size that will be cropped, then hands you finished tags for HTML or Next.js.
-- **Export.** PNG, JPEG or WebP at 1×, 2× or 3×, or copy straight to the clipboard.
+- **Preview.** See the link as X, Slack, Facebook, LinkedIn, Discord, WhatsApp and Messages show it, in light and in dark. Every tag is in one table that you edit in place. ogimg points out a title that will be cut off or a size that will be cropped, then hands you finished tags for HTML or Next.js.
+- **Export.** PNG, JPEG or WebP at 1×, HD, 4K or 6K, at full quality unless you ask for less. Or copy straight to the clipboard.
 - **Sound.** Six small sets of interface sounds, made in the browser. Off until you pick one.
 - **Projects.** Everything you make is kept at `/projects`: search, sort, rename, duplicate, download or delete, one at a time or many at once.
 

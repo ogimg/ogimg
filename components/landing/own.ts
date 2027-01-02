@@ -1,15 +1,6 @@
-import { pageInks } from '@/components/theme/page-inks'
-import {
-  createDesign,
-  createImage,
-  createMark,
-  createText,
-  defaultBackdrop,
-  sceneBackdrop,
-} from '@/lib/editor/create'
-import { withFrame } from '@/lib/editor/frames'
-import { samples } from '@/lib/editor/samples'
-import { dressed } from '@/lib/editor/wallpapers'
+import { createDesign, createText, defaultBackdrop } from '@/lib/editor/create'
+import { galleryIds } from '@/lib/editor/gallery'
+import { wallpaperIds } from '@/lib/editor/wallpapers'
 
 /** The page explains ogimg with ogimg: its own link, words and pictures. */
 export const own = {
@@ -19,96 +10,39 @@ export const own = {
     'Paste a link and get a preview made from your own site. Free and open source.',
 }
 
-const editor = createImage({
-  ...samples.editor,
-  id: 'editor',
-  name: 'The ogimg editor',
-  x: 896,
-  y: 352,
-  width: 700,
-  edgeOpacity: 42,
-  radius: 16,
-  shadow: 46,
-  tiltX: 8,
-  tiltY: -16,
-  rotation: 2,
-})
+const count = wallpaperIds.length + galleryIds.length
+export const newsTitle = `${count} wallpapers for your next link`
 
-const mark = createMark({
-  id: 'mark',
-  mark: 'ogimg',
-  name: 'Logo',
-  x: 108,
-  y: 108,
-  width: 64,
-  height: 64,
-})
-
-/** ogimg's cover, as the card in every app. */
-export const ownCover = createDesign({
-  id: 'own-cover',
-  name: 'ogimg',
-  backdrop: sceneBackdrop('clouds', pageInks[0].light, '#f8f9fb', {
-    seed: 9.4,
-    density: 50,
-    clear: 'left',
-  }),
-  layers: [
-    { ...mark, color: '#0b0b0d' },
-    createText({
-      id: 'headline',
-      text: 'Your next\nlink preview',
-      x: 74,
-      y: 356,
-      size: 82,
-      weight: 580,
-      lineHeight: 0.98,
-    }),
-    withFrame(editor, { frame: 'glass', edge: 13 }),
-  ],
-})
-
-const board = createImage({
-  ...samples.board,
-  id: 'board',
-  name: 'Picture',
-  x: 858,
-  y: 356,
-  width: 610,
-  edgeOpacity: 42,
-  radius: 18,
-  shadow: 46,
-  tiltX: 8,
-  tiltY: -16,
-  rotation: 2,
-})
-
-/** What lies on the live canvas under the headline. */
-export const heroDesign = createDesign({
-  ...ownCover,
-  id: 'hero',
-  name: 'Playground',
-  layers: [
-    ...ownCover.layers.slice(0, 2),
-    withFrame(board, { frame: 'glass', edge: 13 }),
-  ],
-})
-
-/** The cover of a post about the wallpapers. */
+/** One of those wallpapers, with the count cut out of glass in front of it. */
 export const newsCover = createDesign({
   id: 'news-cover',
   name: 'Wallpapers',
-  backdrop: { ...defaultBackdrop, kind: 'wallpaper', ...dressed('horizon') },
+  backdrop: { ...defaultBackdrop, kind: 'wallpaper', wallpaper: 'afterglow' },
   layers: [
-    { ...mark, color: '#ffffff' },
+    createText({
+      id: 'count',
+      text: String(count),
+      x: 600,
+      y: 6,
+      size: 510,
+      font: 'host',
+      weight: 700,
+      align: 'center',
+      tracking: -0.06,
+      lineHeight: 1,
+      color: '#ffffff',
+      glass: { edge: 60, bend: 92, frost: 12, tint: 30 },
+    }),
     createText({
       id: 'headline',
-      text: 'Twenty-six wallpapers\nfor your next link',
-      x: 74,
-      y: 176,
-      size: 84,
+      text: 'wallpapers',
+      x: 600,
+      y: 474,
+      size: 92,
       weight: 560,
-      lineHeight: 0.98,
+      align: 'center',
+      tracking: -0.055,
+      lineHeight: 1,
       color: '#ffffff',
     }),
   ],

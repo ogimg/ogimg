@@ -3,14 +3,15 @@ import Link from 'next/link'
 import { DesignPreview } from '@/components/design-preview'
 import { Button } from '@/components/ui/button'
 import { findTemplate } from '@/lib/editor/templates'
-import { newsCover, ownCover } from '../own'
+import { newsCover } from '../own'
+import { ownCover } from '../own-covers'
 
 const rows = [
   { design: ownCover, name: 'Home page', when: 'Just now' },
   { design: newsCover, name: 'Wallpapers post', when: '2 hours ago' },
   {
-    design: findTemplate('swatchbook')?.design,
-    name: 'Color palette',
+    design: findTemplate('shelf')?.design,
+    name: 'Reading list',
     when: 'Yesterday',
   },
   {

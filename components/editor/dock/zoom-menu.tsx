@@ -17,6 +17,7 @@ export function ZoomMenu() {
   const zoom = useView((state) => state.zoom)
   const zoomTo = useView((state) => state.zoomTo)
   const setFit = useView((state) => state.setFit)
+  const locked = useView((state) => state.locked)
   const movable = useView(canMove)
   const setTool = useEditor((state) => state.setTool)
   const stay = (event: Event) => event.preventDefault()
@@ -26,11 +27,11 @@ export function ZoomMenu() {
         <ToolButton tool="hand" label="Move canvas" keys="H" icon={Hand} />
       )}
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger asChild disabled={locked}>
           <DockButton
             menu
             label="Zoom"
-            className="w-[72px] @max-[550px]/stage:w-12 tabular-nums"
+            className="w-[72px] @max-[550px]/stage:w-12 tabular-nums disabled:pointer-events-none disabled:opacity-50"
           >
             {Math.round(zoom * 100)}%
           </DockButton>

@@ -15,6 +15,14 @@ export const gradientPresets: GradientPreset[] = [
     tune: { radius: 46, warp: 12, ripple: 26 },
   },
   {
+    name: 'Cloud Wash',
+    type: 'cloud',
+    angle: 150,
+    stops: ['#e0f6fc', '#fffbed', '#a6edff', '#56bdff', '#0078ff'],
+    seed: 0.27,
+    tune: { softness: 70, detail: 5 },
+  },
+  {
     name: 'Tide',
     type: 'mesh',
     angle: 135,

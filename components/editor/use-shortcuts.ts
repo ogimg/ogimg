@@ -23,6 +23,7 @@ type Options = {
   onCopyImage: () => void
   onChooseFormat: () => void
   onPickImage: () => void
+  onPickLogo: () => void
   onAskForLink: () => void
 }
 
@@ -33,6 +34,7 @@ export function useShortcuts({
   onCopyImage,
   onChooseFormat,
   onPickImage,
+  onPickLogo,
   onAskForLink,
 }: Options) {
   const store = useEditorStore()
@@ -107,6 +109,9 @@ export function useShortcuts({
         }
       } else if (key === 'i') {
         onPickImage()
+      } else if (key === 'g') {
+        event.preventDefault()
+        onPickLogo()
       } else if (key === 'w') {
         event.preventDefault()
         onAskForLink()
@@ -151,6 +156,7 @@ export function useShortcuts({
     onCopyImage,
     onChooseFormat,
     onPickImage,
+    onPickLogo,
     onAskForLink,
   ])
 }

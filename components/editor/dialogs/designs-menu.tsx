@@ -16,6 +16,7 @@ import { DesignPreview } from '@/components/design-preview'
 import { SoundMenu } from '@/components/theme/sound-menu'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm'
 import {
   Popover,
   PopoverContent,
@@ -65,6 +66,13 @@ export function DesignsMenu() {
   }
 
   async function remove(item: SavedDesign) {
+    const sure = await confirm({
+      title: `Delete ${item.design.name}?`,
+      description:
+        'It is only saved in this browser, so there is no other copy.',
+      action: 'Delete',
+    })
+    if (!sure) return
     await deleteDesign(item.id)
     playSound('remove')
     void refresh()

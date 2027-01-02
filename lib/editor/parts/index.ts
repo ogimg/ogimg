@@ -2,15 +2,23 @@ import { prepareDesign } from '../../render'
 import { inkUnder } from '../../render/readable'
 import { createDesign, createId } from '../create'
 import { boundsToBox, scaleLayer, unionBounds } from '../geometry'
+import { glassFor, toGlass } from '../glass'
 import type { Design, Layer } from '../types'
 import { actionParts } from './actions'
 import { cardParts } from './cards'
-import { type Part, type PartGroup, themeOf } from './kit'
+import { glassParts } from './glass'
+import {
+  type Finish,
+  glassTheme,
+  type Part,
+  type PartGroup,
+  themeOf,
+} from './kit'
 import { noteParts } from './notes'
 import { proofParts } from './proof'
 import { wordParts } from './words'
 
-export type { Part, PartGroup } from './kit'
+export type { Finish, Part, PartGroup } from './kit'
 
 export const parts: Part[] = [
   ...wordParts,
@@ -18,10 +26,12 @@ export const parts: Part[] = [
   ...actionParts,
   ...cardParts,
   ...noteParts,
+  ...glassParts,
 ]
 
 export const partGroups: PartGroup[] = [
   'Words',
+  'Glass',
   'Notes',
   'Proof',
   'Actions',
@@ -35,10 +45,17 @@ export const partGroups: PartGroup[] = [
 async function layOut(
   part: Part,
   design: Design,
+  finish: Finish,
   scaleFor: (box: { width: number; height: number }) => number,
 ): Promise<Layer[]> {
   async function build(ink: string) {
-    const layers = part.build(themeOf(design, ink))
+    const theme = themeOf(design, ink)
+    const layers =
+      finish === 'glass'
+        ? toGlass(part.build(glassTheme(theme)), (layer) =>
+            glassFor(layer, ink),
+          )
+        : part.build(theme)
     return (await prepareDesign(createDesign({ layers }))).layers
   }
   const middle = { x: design.width / 2, y: design.height / 2 }
@@ -65,8 +82,12 @@ async function layOut(
 }
 
 /** Layers ready to add: sized for this canvas, in its middle, as one group. */
-export async function placePart(part: Part, design: Design) {
-  const layers = await layOut(part, design, ({ width, height }) =>
+export async function placePart(
+  part: Part,
+  design: Design,
+  finish: Finish = 'solid',
+) {
+  const layers = await layOut(part, design, finish, ({ width, height }) =>
     Math.min(
       design.width / 1200,
       (design.width * 0.86) / width,
@@ -81,7 +102,7 @@ export async function placePart(part: Part, design: Design) {
 export async function previewPart(
   part: Part,
   design: Design,
-  height = 360,
+  { height = 360, finish = 'solid' as Finish } = {},
 ): Promise<Design> {
   const tile: Design = {
     ...design,
@@ -91,7 +112,8 @@ export async function previewPart(
     height,
     layers: [],
   }
-  const layers = await layOut(part, tile, ({ width, height }) =>
+  await prepareDesign(tile)
+  const layers = await layOut(part, tile, finish, ({ width, height }) =>
     Math.min(0.94, (tile.width * 0.82) / width, (tile.height * 0.76) / height),
   )
   return { ...tile, layers }

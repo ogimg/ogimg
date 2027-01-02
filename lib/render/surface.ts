@@ -7,6 +7,8 @@ export function createSurface(width: number, height: number) {
   canvas.height = Math.max(1, Math.round(height))
   const ctx = canvas.getContext('2d', { willReadFrequently: false })
   if (!ctx) throw new Error('This browser blocked canvas drawing.')
+  // Browsers start at low, which shows wherever a picture is scaled.
+  ctx.imageSmoothingQuality = 'high'
   return { canvas, ctx }
 }
 

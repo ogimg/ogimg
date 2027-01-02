@@ -3,12 +3,13 @@ import { Compare } from '@/components/landing/compare'
 import { Faq } from '@/components/landing/faq'
 import { Features } from '@/components/landing/features'
 import { Hero } from '@/components/landing/hero'
-import { Playground, PlaygroundNote } from '@/components/landing/playground'
+import { Playground } from '@/components/landing/playground'
 import { Section } from '@/components/landing/sections'
 import { Footer } from '@/components/layout/footer'
 import { Hairline, PageSection, Rails } from '@/components/layout/hairline'
 import { Navbar } from '@/components/layout/navbar'
 import { BlurIn } from '@/components/motion/blur-in'
+import { StarButton } from '@/components/site/star-button'
 import { SponsorStrip } from '@/components/sponsors'
 import { InkProvider } from '@/components/theme/ink'
 import { templates } from '@/lib/editor/templates'
@@ -18,15 +19,14 @@ export default function Home() {
     <InkProvider>
       <Navbar />
       <main>
-        <Hero />
+        <Hero star={<StarButton quiet />} />
         <Playground />
         <Rails rising>
-          <PlaygroundNote />
           <SponsorStrip />
           <PageSection
             id="covers"
-            title="Ten links, ten covers"
-            intro="All made in ogimg, from nothing but type, shapes and light. Press the front one to open it and make it yours."
+            title="Twenty links, twenty covers"
+            intro="All made in ogimg, from nothing but type, shapes, light and glass. Press the front one to open it and make it yours."
           >
             <Section id="covers" />
           </PageSection>
@@ -40,7 +40,7 @@ export default function Home() {
           </PageSection>
           <PageSection
             title="See it where it lands"
-            intro="Check the crop and the title in five apps before you publish."
+            intro="Check the crop and the title in seven apps before you publish."
           >
             <BlurIn>
               <Section id="places" />

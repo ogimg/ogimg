@@ -2,6 +2,7 @@
 
 import {
   Copy,
+  Eraser,
   Group,
   Lock,
   MoveDown,
@@ -39,6 +40,13 @@ export function LayerMenu({
     (state) => wholeGroup(state.design.layers, state.selection) !== null,
   )
   const none = selection.length === 0
+  const picture = useEditor((state) => {
+    if (state.selection.length !== 1) return null
+    const layer = state.design.layers.find(
+      ({ id }) => id === state.selection[0],
+    )
+    return layer?.type === 'image' ? layer : null
+  })
   const reorder = (to: 'front' | 'forward' | 'backward' | 'back') => () =>
     store.getState().reorder(selection, to)
   return (
@@ -73,6 +81,12 @@ export function LayerMenu({
         >
           {locked ? <Unlock /> : <Lock />} {locked ? 'Unlock' : 'Lock'}
         </ContextMenuItem>
+        {picture && (
+          <ContextMenuItem onSelect={() => commands.cutOut(picture.id)}>
+            <Eraser />{' '}
+            {picture.cutFrom ? 'Bring background back' : 'Remove background'}
+          </ContextMenuItem>
+        )}
         <ContextMenuSeparator />
         <ContextMenuItem
           disabled={none}

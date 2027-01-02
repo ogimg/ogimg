@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { confirm } from '@/components/ui/confirm'
 import { setAssetResolver } from '@/lib/editor/assets'
 import { cloneDesign } from '@/lib/editor/create'
+import { exportDefaults } from '@/lib/editor/export-options'
 import {
   deleteDesign,
   listDesigns,
@@ -87,12 +89,22 @@ export function useProjects() {
 
     async remove(ids: string[]) {
       const gone = pick(ids)
+      if (!gone.length) return
+      const one = gone.length === 1
+      const sure = await confirm({
+        title: one
+          ? `Delete ${gone[0].design.name}?`
+          : `Delete ${count(gone.length)}?`,
+        description: `${one ? 'It is' : 'They are'} only saved in this browser, so there is no other copy.`,
+        action: 'Delete',
+      })
+      if (!sure) return
       for (const { id } of gone) await deleteDesign(id)
       playSound('remove')
       setSelected(new Set())
       await refresh()
       toast(
-        gone.length === 1
+        one
           ? `Deleted ${gone[0].design.name}`
           : `Deleted ${count(gone.length)}`,
         {
@@ -109,11 +121,7 @@ export function useProjects() {
 
     async download({ design }: SavedDesign) {
       try {
-        const blob = await exportDesign(design, {
-          format: 'png',
-          scale: 1,
-          quality: 90,
-        })
+        const blob = await exportDesign(design, exportDefaults)
         const name = fileName(design, 'png')
         downloadBlob(blob, name)
         toast.success(`Saved ${name}`)

@@ -1,4 +1,5 @@
 import { hexToRgb } from '../editor/color'
+import { isGallery } from '../editor/gallery'
 import {
   centerOf,
   gradientSettings,
@@ -8,6 +9,7 @@ import {
   settingOf,
 } from '../editor/gradient'
 import { hexToOklab } from '../editor/oklab'
+import { isStudio, shapes, studio, surfaces } from '../editor/studio'
 import type { Backdrop, Gradient, GradientSetting } from '../editor/types'
 import { drawCraft, isCraft } from './craft'
 import { fragmentShader, type ShaderId, vertexShader } from './gradient-shader'
@@ -217,6 +219,7 @@ export function drawWallpaper(
   scale: number,
 ) {
   const { wallpaper, gradient, seed, depth, zoom } = backdrop
+  if (isGallery(wallpaper)) return
   if (isCraft(wallpaper))
     return drawCraft(ctx, wallpaper, backdrop, width, height)
   const active = getPainter()
@@ -226,6 +229,28 @@ export function drawWallpaper(
     ...uniformsOf(gradient),
     u_seed: [seed],
     u_set: [depth / 60, zoom / 100, 0, 0],
+  }
+  if (isStudio(wallpaper)) {
+    const settings = backdrop.studio ?? studio[wallpaper].settings
+    return run(
+      active,
+      'studio',
+      {
+        ...uniforms,
+        boardSize: [width, height],
+        shape: [shapes.indexOf(settings.shape)],
+        surface: [surfaces.indexOf(settings.surface)],
+        phase: [((seed - 10) * Math.PI) / 10],
+        widthFactor: [settings.spread / 100],
+        yShift: [settings.shift / 100],
+        textureScale: [settings.size / 100],
+        strength: [settings.strength / 100],
+      },
+      ctx,
+      width,
+      height,
+      scale,
+    )
   }
   run(active, wallpaper, uniforms, ctx, width, height, scale)
 }

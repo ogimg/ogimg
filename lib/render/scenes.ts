@@ -1,4 +1,4 @@
-import type { Backdrop, FieldId, SceneId } from '../editor/types'
+import type { ArtworkId, Backdrop, FieldId } from '../editor/types'
 import { fbm, noise, smoothstep } from './noise'
 
 /**
@@ -180,7 +180,7 @@ const scenes: Record<FieldId, Scene> = {
   },
 }
 
-export const sceneNames: Record<SceneId, string> = {
+export const sceneNames: Record<FieldId | ArtworkId, string> = {
   folds: 'Folds',
   alpine: 'Alpine',
   clouds: 'Clouds',
@@ -198,7 +198,7 @@ export const sceneNames: Record<SceneId, string> = {
   blueprint: 'Guides',
 }
 
-export const sceneIds = Object.keys(sceneNames) as SceneId[]
+export const sceneIds = Object.keys(sceneNames) as (keyof typeof sceneNames)[]
 export const fieldIds = Object.keys(scenes) as FieldId[]
 
 /** How much of the backdrop shows at a point, from 0 to 1. */

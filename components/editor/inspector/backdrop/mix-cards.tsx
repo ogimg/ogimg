@@ -9,7 +9,6 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { surprise } from '@/lib/editor/gradient'
 import { gradientPresets } from '@/lib/editor/presets'
 import type { Gradient } from '@/lib/editor/types'
-import { playSound } from '@/lib/sound'
 import { useEditor } from '../../context'
 import { useTaste } from '../../taste'
 import { useCommands } from '../../use-commands'
@@ -121,10 +120,7 @@ export function GradientPicker() {
             <Button
               variant="tile"
               aria-label="Mix eight more"
-              onClick={() => {
-                setBatch(mixBatch())
-                playSound('toggle')
-              }}
+              onClick={() => setBatch(mixBatch())}
               className="size-11 rounded-[14px] px-0"
             >
               <Shuffle />

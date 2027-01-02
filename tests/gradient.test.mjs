@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { isHex } from '../lib/editor/color.ts'
 import {
   addColor,
+  centerOf,
   gradientSettings,
   gradientTypes,
   isFinished,
@@ -89,6 +90,13 @@ test('presets only use settings and types that exist', () => {
       assert.ok(value >= min && value <= max, `${key} is out of range`)
     }
   }
+})
+
+test('Cloud Wash starts centered and keeps its colors when rearranged', () => {
+  const wash = gradientPresets.find(({ name }) => name === 'Cloud Wash')
+  assert.equal(wash.type, 'cloud')
+  assert.deepEqual(centerOf(wash), { x: 0.5, y: 0.5 })
+  assert.deepEqual(shuffleLayout(wash).stops, wash.stops)
 })
 
 test('a finish is only on once something moved', () => {

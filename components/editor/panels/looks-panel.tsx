@@ -65,7 +65,7 @@ function SourceCard({ subject }: { subject: Subject }) {
   if (!source) return null
   const usesCard = card?.asset === subject.asset
   return (
-    <div className="grid gap-2.5 rounded-[24px] bg-panel p-3 shadow-panel">
+    <div className="pane grid gap-2.5 p-3.5">
       <div className="flex items-center gap-2.5">
         <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-[11px] bg-tile font-medium text-sm uppercase">
           <AssetImage asset={icon} className="size-full object-cover">
@@ -97,7 +97,7 @@ function SourceCard({ subject }: { subject: Subject }) {
           busy && 'opacity-40',
         )}
       >
-        <div className="grid grid-cols-2 gap-2 px-0.5">
+        <div className="grid grid-cols-2 gap-3.5 px-1 pt-1">
           <SourceTile
             label={source.area ? 'Your part' : 'Landing page'}
             asset={page?.asset}
@@ -169,21 +169,23 @@ export function LooksPanel({
   return (
     <div className="grid gap-2.5">
       <SourceCard subject={subject} />
-      {looks.map(({ id, name, design }) => (
-        <button
-          key={id}
-          type="button"
-          aria-label={`Use the ${name} look`}
-          aria-pressed={subject.look === id}
-          onClick={() => {
-            void commands.chooseLook(id)
-            onPick?.()
-          }}
-          className="pressable overflow-hidden rounded-[18px] shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color,transform] duration-150 hover:outline-ink/50 aria-pressed:outline-ink"
-        >
-          <DesignPreview design={design} width={500} />
-        </button>
-      ))}
+      <div className="grid gap-3 px-0.5">
+        {looks.map(({ id, name, design }) => (
+          <button
+            key={id}
+            type="button"
+            aria-label={`Use the ${name} look`}
+            aria-pressed={subject.look === id}
+            onClick={() => {
+              void commands.chooseLook(id)
+              onPick?.()
+            }}
+            className="pressable overflow-hidden rounded-[20px] shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color,transform] duration-150 hover:outline-ink/50 aria-pressed:outline-ink"
+          >
+            <DesignPreview design={design} width={500} />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

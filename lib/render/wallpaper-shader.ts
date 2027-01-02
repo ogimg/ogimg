@@ -73,7 +73,7 @@ vec3 paint(vec2 uv) {
   float s = seed(5.0);
   vec3 lab = mix(u_colors[0], ramp(0.2), smoothstep(-0.55, 0.6, p.y));
   float star = hash(floor(uv * u_size / u_scale / 2.0) + 7.0);
-  lab.x += smoothstep(0.9982, 1.0, star) * 0.7 * smoothstep(0.35, -0.3, p.y);
+  lab.x += smoothstep(0.9982, 1.0, star) * 0.7 * (1.0 - smoothstep(-0.3, 0.35, p.y));
   for (int i = 0; i < 3; i++) {
     float k = float(i);
     float x = p.x + 0.07 * noise(vec2(p.y * 0.9 + k * 2.0, s + k * 3.0));
@@ -99,17 +99,20 @@ vec3 paint(vec2 uv) {
   float sun = 0.55 * sin(s * 2.3);
   float radius = 2.1;
   float d = length(p - vec2(0.0, radius + 0.16)) - radius;
-  float near = exp(-pow((p.x - sun) * 1.25, 2.0));
+  float offset = (p.x - sun) * 1.25;
+  float near = exp(-offset * offset);
   float air = exp(-max(d, 0.0) * mix(9.0, 3.4, near));
   float t = air * (0.32 + 0.68 * near);
   vec3 lab = ramp(t * 0.96);
   lab = shaded(lab, 0.2 * exp(-max(d, 0.0) * 60.0) * (0.25 + near) * depth());
-  if (d < 0.0) {
-    float rim = exp(d * 26.0) * (0.15 + near) + 0.16 * exp(d * 5.0) * near;
+  float edge = max(0.0001, fwidth(d) * 0.55);
+  if (d < edge) {
+    float rim = exp(min(d, 0.0) * 26.0) * (0.15 + near) + 0.16 * exp(min(d, 0.0) * 5.0) * near;
     vec3 ground = u_colors[0];
     ground.x *= 0.72;
-    lab = mix(ground, ramp(0.7 + 0.3 * near), clamp(rim * depth(), 0.0, 1.0));
-    lab.x += 0.02 * noise(p * 14.0) * near;
+    ground = mix(ground, ramp(0.7 + 0.3 * near), clamp(rim * depth(), 0.0, 1.0));
+    ground.x += 0.02 * noise(p * 14.0) * near;
+    lab = mix(ground, lab, smoothstep(-edge, edge, d));
   }
   return grained(lab, uv, 0.018);
 }`,
@@ -120,14 +123,17 @@ vec3 paint(vec2 uv) {
   vec2 p = stage(uv) - vec2(0.24 * sin(seed(1.7)), 0.02);
   float d = length(p), a = atan(p.y, p.x);
   float r = 0.29;
-  float flare = 0.72 + 0.28 * noise(vec2(cos(a), sin(a)) * 1.5 + seed(3.0));
-  flare += 0.12 * noise(vec2(a * 5.0, seed(2.0)));
+  // Sample on a circle so the corona joins across the angle seam.
+  vec2 ray = vec2(cos(a), sin(a));
+  float flare = 0.72 + 0.28 * noise(ray * 1.5 + seed(3.0));
+  flare += 0.12 * noise(ray * 5.0 + seed(2.0)) + 0.045 * noise(ray * 18.0 + seed(1.0));
   float lean = 0.62 + 0.38 * cos(a + 2.2 + seed(1.1));
   float out_ = max(d - r, 0.0);
   float corona = exp(-out_ * mix(11.0, 4.2, flare)) * lean;
   vec3 lab = ramp(corona * 0.98);
   lab = shaded(lab, 0.26 * exp(-out_ * 70.0) * lean * depth());
-  float disc = smoothstep(r + 0.002, r - 0.002, d);
+  float edge = max(0.0004, fwidth(d) * 0.65);
+  float disc = 1.0 - smoothstep(r - edge, r + edge, d);
   vec3 dark = u_colors[0];
   dark.x = dark.x * 0.6 + 0.05 * smoothstep(0.12, r, d) * lean;
   return grained(mix(lab, dark, disc), uv, 0.018);
@@ -224,7 +230,7 @@ vec3 paint(vec2 uv) {
   vec2 q = vec2(layered(p * 0.7 + s, 2), layered(p * 0.7 + s + 5.2, 2));
   vec2 r = vec2(layered(p + 0.55 * q + vec2(1.7, 9.2), 3), layered(p + 0.55 * q + vec2(8.3, 2.8), 3));
   float f = layered(p * 0.9 + 0.6 * r + s, 5);
-  float wisp = pow(1.0 - abs(f), 5.0);
+  float wisp = pow(max(0.0, 1.0 - abs(f)), 5.0);
   float body = smoothstep(-0.7, 0.8, f + 0.7 * q.x);
   float t = 0.04 + 0.6 * body * body + 0.42 * wisp * smoothstep(-0.55, 0.5, q.y + 0.4 * r.x);
   vec3 lab = ramp(clamp(t, 0.0, 1.0));
@@ -245,7 +251,7 @@ vec3 sharp(vec2 uv) {
   float bow = t * abs(t) * 2.0;
   vec3 lab = behind(vec2(p.x - t / n + bow * 1.15, p.y + 0.05 * sin(floor(x) * 1.9)));
   float light = 0.1 * cos((t + 0.16) * TAU) - 0.17 * smoothstep(0.36, 0.5, abs(t));
-  light += 0.2 * smoothstep(0.045, 0.0, abs(t + 0.36));
+  light += 0.2 * (1.0 - smoothstep(0.0, 0.045, abs(t + 0.36)));
   return grained(shaded(lab, light * depth()), uv, 0.02);
 }${smoothed}`,
 
@@ -264,8 +270,8 @@ vec3 paint(vec2 uv) {
     float d = length((p - at) * vec2(0.8, 1.1));
     lab = mix(lab, u_colors[i], 0.94 * exp(-d * d * (4.6 + 1.6 * sin(k * 2.7 + s))));
   }
-  lab = shaded(lab, 0.09 * smoothstep(0.5, -0.5, p.y) * depth());
-  return grained(lab, uv, 0.085);
+  lab = shaded(lab, 0.09 * (1.0 - smoothstep(-0.5, 0.5, p.y)) * depth());
+  return grained(lab, uv, 0.034);
 }`,
   // A gradient cut into strips, each one slid along a little further.
   slats: `

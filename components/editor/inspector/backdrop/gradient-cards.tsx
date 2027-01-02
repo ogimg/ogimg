@@ -58,7 +58,6 @@ import {
   turnTo,
 } from '@/lib/editor/gradient'
 import type { Gradient, GradientSetting } from '@/lib/editor/types'
-import { playSound } from '@/lib/sound'
 import { useEditor } from '../../context'
 import { ColorActions } from '../../stage/gradient-points'
 import { useTaste } from '../../taste'
@@ -157,7 +156,7 @@ export function ColorsCard() {
       title="Colors"
       icon={Palette}
       summary={
-        <span className="flex">
+        <span className="flex pl-1.5">
           {stops.map((stop, index) => (
             <span
               // biome-ignore lint/suspicious/noArrayIndexKey: a color is its position in the list.
@@ -175,10 +174,7 @@ export function ColorsCard() {
               variant="ghost"
               size="icon-sm"
               aria-label="Reverse the colors"
-              onClick={() => {
-                change(reverseColors(gradient))
-                playSound('toggle')
-              }}
+              onClick={() => change(reverseColors(gradient))}
             >
               <ArrowLeftRight />
             </Button>
@@ -206,10 +202,7 @@ export function ColorsCard() {
             <button
               type="button"
               aria-label="Add a color"
-              onClick={() => {
-                change(addColor(gradient))
-                playSound('add')
-              }}
+              onClick={() => change(addColor(gradient))}
               className="pressable grid aspect-square place-items-center rounded-[10px] bg-tile text-muted-foreground hover:bg-tile-strong hover:text-foreground"
             >
               <Plus className="size-4" />
@@ -298,10 +291,7 @@ export function ShapeCard() {
             variant="ghost"
             size="icon-sm"
             aria-label="New arrangement"
-            onClick={() => {
-              change(shuffleLayout(gradient))
-              playSound('toggle')
-            }}
+            onClick={() => change(shuffleLayout(gradient))}
           >
             <Shuffle />
           </Button>
@@ -363,7 +353,6 @@ export function FinishCard() {
                   ([key]) => !finishSettings.includes(key as GradientSetting),
                 )
                 change({ ...gradient, tune: Object.fromEntries(kept) })
-                playSound('toggle')
               }}
             >
               <RotateCcw />

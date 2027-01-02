@@ -2,7 +2,6 @@
 
 import { ChevronDown } from 'lucide-react'
 import { Children, type ReactNode, useState } from 'react'
-import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 
 type TileProps = {
@@ -11,6 +10,7 @@ type TileProps = {
   label: string
   /** Hides the caption under the picture. The label still names the button. */
   bare?: boolean
+  wide?: boolean
   children: ReactNode
   className?: string
 }
@@ -21,6 +21,7 @@ export function Tile({
   onSelect,
   label,
   bare,
+  wide,
   children,
   className,
 }: TileProps) {
@@ -30,10 +31,7 @@ export function Tile({
       aria-pressed={selected}
       aria-label={bare ? label : undefined}
       title={bare ? label : undefined}
-      onClick={() => {
-        onSelect()
-        playSound('select')
-      }}
+      onClick={() => onSelect()}
       className={cn(
         'pressable group/tile block min-w-0 text-center',
         className,
@@ -42,6 +40,7 @@ export function Tile({
       <span
         className={cn(
           'relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[13px] bg-tile outline-2 outline-transparent outline-offset-2 transition-[outline-color,background-color] duration-150 group-hover/tile:bg-tile-strong',
+          wide && 'aspect-[40/21]',
           selected && 'outline-ink',
         )}
       >
@@ -84,10 +83,7 @@ export function TileGrid({ columns = 3, limit, children }: TileGridProps) {
         <button
           type="button"
           aria-expanded={all}
-          onClick={() => {
-            setAll(!all)
-            playSound('toggle')
-          }}
+          onClick={() => setAll(!all)}
           className="pressable flex h-9 items-center justify-center gap-1.5 rounded-xl text-[13px] text-muted-foreground hover:bg-tile hover:text-foreground"
         >
           {all ? 'Show fewer' : `Show all ${tiles.length}`}

@@ -86,6 +86,12 @@ export const gradientStyles: Record<GradientType, GradientStyle> = {
     turns: true,
     settings: ['size', 'softness', 'variety'],
   },
+  cloud: {
+    name: 'Cloud',
+    moves: 'center',
+    turns: true,
+    settings: ['softness', 'detail'],
+  },
   linear: {
     name: 'Linear',
     moves: 'nothing',
@@ -169,7 +175,7 @@ export const pointsOf = ({ stops, points, angle }: Gradient): Point[] =>
 
 export function centerOf({ type, center, angle }: Gradient): Point {
   if (center) return center
-  if (type === 'conic') return { x: 0.5, y: 0.5 }
+  if (type === 'conic' || type === 'cloud') return { x: 0.5, y: 0.5 }
   const turn = radians(angle - 90)
   return { x: 0.5 + Math.cos(turn) * 0.32, y: 0.5 + Math.sin(turn) * 0.42 }
 }
@@ -380,6 +386,7 @@ const chances: Record<GradientType, number> = {
   fluid: 3,
   silk: 3,
   orbs: 2,
+  cloud: 2,
   linear: 1,
   radial: 1,
   conic: 1,

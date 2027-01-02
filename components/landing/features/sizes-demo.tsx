@@ -5,7 +5,7 @@ import { DesignPreview } from '@/components/design-preview'
 import { Segmented } from '@/components/fields'
 import { resizeDesign } from '@/lib/editor/create'
 import { canvasSizes } from '@/lib/editor/sizes'
-import { ownCover } from '../own'
+import { ownCover } from '../own-covers'
 
 const shown = ['og', 'banner', 'square', 'story'] as const
 type Shown = (typeof shown)[number]

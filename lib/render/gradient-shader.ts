@@ -1,4 +1,5 @@
 import type { GradientType, LitId } from '../editor/types'
+import { studioShader } from './studio-shader'
 import { wallpaperKit, wallpaperShaders } from './wallpaper-shader'
 
 /**
@@ -177,6 +178,18 @@ vec3 paint(vec2 uv) {
   }
   return color;
 }`,
+  cloud: `
+vec3 paint(vec2 uv) {
+  vec2 p = uv - u_center;
+  vec2 q = p * 1.75 + u_seed * vec2(7.13, 3.71);
+  vec2 bend = vec2(layered(q, 2), layered(q + 4.1, 2));
+  float mist = layered(q + 0.11 * bend, int(u_set[1] + 0.5));
+  vec2 axis = turn(-u_angle) * p;
+  float plume = 1.12 - length((axis - vec2(0.42, 0.0)) * vec2(1.38, 1.42));
+  float t = plume + mist * mix(0.55, 0.045, u_set[0]) + 0.06 * bend.x;
+  float blur = u_set[0] * 0.16;
+  return (ramp(t - blur) + 2.0 * ramp(t) + ramp(t + blur)) * 0.25;
+}`,
   linear: `
 vec3 paint(vec2 uv) {
   vec2 p = warped(centered(uv), u_set[0], u_set[1]);
@@ -242,16 +255,23 @@ void main() {
 
   vec3 color = toScreen(max(toLinear(lab), 0.0));
   // One step of noise hides the bands an 8-bit ramp would show.
-  color += (hash(pixel + 0.37) + hash(pixel.yx + 1.71) - 1.0) / 255.0;
+  #ifdef STUDIO
+  if (surface != 2 && surface != 3)
+  #endif
+    color += (hash(pixel + 0.37) + hash(pixel.yx + 1.71) - 1.0) / 255.0;
   result = vec4(clamp(color, 0.0, 1.0), 1.0);
 }
 `
 
-export type ShaderId = GradientType | LitId
+export type ShaderId = GradientType | LitId | 'studio'
 
 const isWallpaper = (id: ShaderId): id is LitId => id in wallpaperShaders
 
 export const fragmentShader = (id: ShaderId) =>
   prelude +
-  (isWallpaper(id) ? wallpaperKit + wallpaperShaders[id] : styles[id]) +
+  (id === 'studio'
+    ? studioShader
+    : isWallpaper(id)
+      ? wallpaperKit + wallpaperShaders[id]
+      : styles[id]) +
   finish

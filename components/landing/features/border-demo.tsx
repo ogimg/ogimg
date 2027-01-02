@@ -6,25 +6,21 @@ import { SliderField } from '@/components/fields'
 import { useLean } from '@/components/motion/use-lean'
 import { createDesign, createImage, defaultBackdrop } from '@/lib/editor/create'
 import { withFrame } from '@/lib/editor/frames'
-import { tuned } from '@/lib/editor/gradient'
 import { samples } from '@/lib/editor/samples'
-import { dressed, wallpapers } from '@/lib/editor/wallpapers'
 import { DemoPicture } from './demo-picture'
 
 const size = { width: 720, height: 780 }
 const rest = { x: 5, y: -10 }
 const reach = { x: 14, y: 18 }
 
-/** Petals have edges, so the glass has something to show through. */
-const petals = dressed('bloom', wallpapers.bloom.colorways[2])
+/** A diagonal band of light gives the rim a different tint on each side. */
 const paper = createDesign({
   ...size,
-  name: 'Petals in pixels',
+  name: 'Plum Haze',
   backdrop: {
     ...defaultBackdrop,
     kind: 'wallpaper',
-    ...petals,
-    gradient: tuned(petals.gradient, 'pixels', 30),
+    wallpaper: 'plum-haze',
   },
 })
 
@@ -61,7 +57,7 @@ export function BorderDemo() {
       <div {...events} className="flex flex-1 flex-col">
         <DemoPicture
           design={paper}
-          label="Petals in large orange pixels"
+          label="A soft raspberry and lilac gradient"
           className="aspect-[6/5]"
         >
           <div

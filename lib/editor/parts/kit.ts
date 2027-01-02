@@ -18,7 +18,16 @@ export type Theme = {
   cardTile: string
 }
 
-export type PartGroup = 'Words' | 'Proof' | 'Actions' | 'Cards' | 'Notes'
+export type PartGroup =
+  | 'Words'
+  | 'Proof'
+  | 'Actions'
+  | 'Cards'
+  | 'Notes'
+  | 'Glass'
+
+/** What the panels and buttons of a component are made of. */
+export type Finish = 'solid' | 'glass'
 
 export type Part = {
   id: string
@@ -69,6 +78,22 @@ export function themeOf(design: Design, ink: string): Theme {
     cardQuiet: mix(cardInk, card, 0.42),
     cardLine: mix(cardInk, card, 0.9),
     cardTile: mix(cardInk, card, 0.94),
+  }
+}
+
+/** On glass the backdrop shows through, so its ink is the ink of the card. */
+export function glassTheme(theme: Theme): Theme {
+  const { ink } = theme
+  const dark = luminance(ink) > 0.5
+  const quiet = mix(ink, dark ? '#0b0b0d' : '#ffffff', 0.2)
+  return {
+    ...theme,
+    quiet,
+    card: '#ffffff',
+    cardInk: ink,
+    cardQuiet: quiet,
+    cardLine: mix(ink, '#8f8f9b', 0.6),
+    cardTile: dark ? '#5d6480' : '#ffffff',
   }
 }
 

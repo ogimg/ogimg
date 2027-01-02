@@ -11,7 +11,7 @@ import {
   wholeGroup,
   withGroups,
 } from '../lib/editor/groups.ts'
-import { spotCenter, spotOf, spots } from '../lib/editor/placement.ts'
+import { sideOf, spotCenter, spotOf, spots } from '../lib/editor/placement.ts'
 import { createEditorStore } from '../lib/editor/store.ts'
 
 const layer = (id, patch = {}) =>
@@ -82,7 +82,7 @@ test('a group is aligned as one piece', () => {
   assert.equal(b.x - a.x, 200)
 })
 
-test('the nine spots are read back from where a box is', () => {
+test('the spots are read back from where a box is', () => {
   const canvas = { width: 1200, height: 630 }
   const box = { width: 500, height: 300 }
   for (const runsOff of [false, true])
@@ -99,6 +99,30 @@ test('the nine spots are read back from where a box is', () => {
     }
   const loose = { left: 10, right: 210, top: 33, bottom: 90 }
   assert.equal(spotOf(loose, canvas), null)
+})
+
+test('the middle is one of many spots, and keeps the edge that was asked for', () => {
+  const canvas = { width: 1200, height: 630 }
+  const middle = { left: 350, right: 850, top: 165, bottom: 465 }
+  assert.equal(spots.length, 35)
+  assert.equal(spotOf(middle, canvas).runsOff, false)
+  assert.deepEqual(spotOf(middle, canvas, true), {
+    spot: { x: 0, y: 0 },
+    runsOff: true,
+  })
+  // With no room to move, every spot is the middle.
+  const wide = { left: 72, right: 1128, top: 72, bottom: 558 }
+  assert.deepEqual(spotOf(wide, canvas).spot, { x: 0, y: 0 })
+})
+
+test('a place between two spots is read back as it was set', () => {
+  const canvas = { width: 1200, height: 630 }
+  const box = { width: 300, height: 120 }
+  const at = spotCenter({ x: 0.2, y: -0.7 }, box, canvas, false)
+  const side = sideOf({ ...box, ...at }, canvas, false)
+  assert.ok(Math.abs(side.x - 0.2) < 1e-9 && Math.abs(side.y + 0.7) < 1e-9)
+  const far = sideOf({ ...box, x: 5000, y: -5000 }, canvas, false)
+  assert.deepEqual(far, { x: 1, y: -1 })
 })
 
 test('only a chosen backdrop repaints words, not a slider on the move', () => {

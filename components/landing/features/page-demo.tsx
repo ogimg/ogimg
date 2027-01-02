@@ -13,11 +13,11 @@ import { own } from '../own'
 
 /** A backdrop for each part, so the change is easy to see. */
 const backdrops = {
-  hero: dressed('bloom', ['#1b2a8c', '#4c6bff', '#a8bcff', '#eef1ff']),
-  links: dressed('dunes'),
-  features: dressed('haze'),
-  templates: dressed('drape'),
-}
+  hero: dressed('blue-prism'),
+  links: { wallpaper: 'peach-veil' },
+  features: { wallpaper: 'afterglow' },
+  templates: dressed('first-light'),
+} as const
 
 function coverOf({ id, asset, ratio }: PagePart) {
   const picture = createImage({

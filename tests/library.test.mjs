@@ -91,8 +91,12 @@ test('notes are blue on paper and light in the dark', () => {
 test('every wallpaper has a painter and colors that exist', () => {
   for (const id of litIds)
     assert.match(wallpaperShaders[id], /vec3 paint\(vec2 uv\)/, id)
-  assert.equal(litIds.length, 14)
-  assert.equal(craftIds.length, 12)
+  assert.equal(litIds.length, 12)
+  assert.equal(craftIds.length, 10)
+  for (const id of ['contours', 'dunes', 'stage', 'mosaic']) {
+    assert.ok(!wallpaperIds.includes(id), id)
+    assert.ok(wallpapers[id], `Older designs can still use ${id}`)
+  }
   for (const id of wallpaperIds) {
     for (const colors of wallpapers[id].colorways) {
       assert.ok(colors.length >= 3 && colors.length <= 8, id)

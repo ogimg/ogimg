@@ -16,7 +16,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
 import { LogoMenu } from '@/components/brand/logo-menu'
-import { BlankBoard } from '@/components/editor/start/blank-board'
+import { DraftingSheet } from '@/components/drafting-sheet'
 import { Segmented } from '@/components/fields'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Button } from '@/components/ui/button'
@@ -192,7 +192,7 @@ const NewCard = () => (
       href={newProject}
       className="pressable group relative grid aspect-[1200/760] place-items-center overflow-hidden rounded-[22px] shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color,transform] duration-150 hover:outline-ink/50"
     >
-      <BlankBoard />
+      <DraftingSheet />
       <span className="relative grid size-13 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 ease-out group-hover:scale-108">
         <Plus className="size-5.5" />
       </span>
@@ -203,7 +203,7 @@ const NewCard = () => (
 
 const Empty = () => (
   <div className="focus-in relative grid min-h-[480px] flex-1 place-items-center overflow-hidden rounded-[30px] shadow-panel">
-    <BlankBoard />
+    <DraftingSheet />
     <div className="relative m-5 grid max-w-sm justify-items-center gap-3 rounded-[34px] bg-panel p-8 text-center shadow-float">
       <h2 className="font-display font-medium text-2xl tracking-[-0.035em]">
         Nothing saved yet

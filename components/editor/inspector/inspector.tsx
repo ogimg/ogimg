@@ -20,11 +20,14 @@ import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import type { Alignment } from '@/lib/editor/geometry'
 import { wholeGroup } from '@/lib/editor/groups'
+import { isLogo } from '@/lib/editor/logo'
 import type { Layer } from '@/lib/editor/types'
 import { useEditor, useSelectedLayer } from '../context'
 import { layerIcon, layerTitle } from '../panels/layers-panel'
 import { useCommands } from '../use-commands'
 import { BackdropCards } from './backdrop'
+import { CutoutButton } from './cutout-card'
+import { GlassCard } from './glass-card'
 import { ColorsCard, ContentCard } from './group-cards'
 import {
   DrawCards,
@@ -37,6 +40,7 @@ import {
   StepCards,
   TextCards,
 } from './layer-cards'
+import { LogoCard } from './logo-card'
 import { PositionCard } from './position-card'
 
 const alignments: { value: Alignment; label: string; icon: LucideIcon }[] = [
@@ -78,7 +82,7 @@ function SelectionHeader({
   const commands = useCommands()
   const select = useEditor((state) => state.select)
   return (
-    <div className="flex h-14 items-center gap-2.5">
+    <div className="flex h-15 items-center gap-2.5">
       {Icon && (
         <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-ink-soft text-ink">
           <Icon className="size-4" />
@@ -126,7 +130,11 @@ function LayerCards({ layer }: { layer: Layer }) {
     case 'text':
       return <TextCards layer={layer} />
     case 'image':
-      return <ImageCards layer={layer} />
+      return isLogo(layer) ? (
+        <LogoCard layer={layer} />
+      ) : (
+        <ImageCards layer={layer} />
+      )
     case 'shape':
       return <ShapeCards layer={layer} />
     case 'mark':
@@ -152,7 +160,7 @@ const Selected = ({
   icon?: LucideIcon
   children?: ReactNode
 }) => (
-  <section className="rounded-[24px] bg-panel px-3 pb-3 shadow-panel">
+  <section className="pane px-3.5 pb-3.5">
     <SelectionHeader title={title} icon={icon} />
     <AlignRow />
     {children}
@@ -172,7 +180,9 @@ export function Inspector() {
     return (
       <div key={layer.id} className="grid gap-2.5">
         <Selected title={layerTitle(layer)} icon={layerIcon(layer)} />
+        {layer.type === 'image' && <CutoutButton layer={layer} />}
         <LayerCards layer={layer} />
+        <GlassCard layers={[layer]} />
         <PositionCard layers={[layer]} />
         <PlacementCard layer={layer} />
       </div>
@@ -192,6 +202,7 @@ export function Inspector() {
         </Selected>
         <ContentCard layers={group.members} />
         <ColorsCard layers={group.members} />
+        <GlassCard layers={group.members} />
         <PositionCard layers={group.members} />
         <p className="px-4 text-[13px] text-muted-foreground">
           Double-click a piece on the canvas to change it alone.

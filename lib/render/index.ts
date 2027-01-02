@@ -1,5 +1,6 @@
 import { getAsset, loadAssets } from '../editor/assets'
 import { readableInk } from '../editor/color'
+import { canBeGlass } from '../editor/glass'
 import type {
   Design,
   DrawLayer,
@@ -10,6 +11,7 @@ import type {
 } from '../editor/types'
 import { fontFamily } from '../fonts'
 import { backdropAsset, drawBackdrop } from './backdrop'
+import { drawGlass } from './glass'
 import { drawImageLayer } from './image'
 import { drawLight } from './light'
 import { drawMark } from './marks'
@@ -149,11 +151,75 @@ function drawRedact(ctx: Context, layer: RedactLayer, scale: number) {
   )
 }
 
+/** The outline of a layer in one solid color, without a shadow of its own. */
+function drawOutline(ctx: Context, layer: Layer, scale: number) {
+  const color = '#000000'
+  if (layer.type === 'mark')
+    drawMark(ctx, layer.mark, layer.width, layer.height, color)
+  if (layer.type === 'text') drawText(ctx, { ...layer, color, fill: '' })
+  if (layer.type === 'shape')
+    drawShape(ctx, { ...layer, fill: color, stroke: '', shadow: 0 }, 1)
+  if (layer.type === 'image') {
+    const image = getAsset(layer.asset)
+    if (image) drawImageLayer(ctx, { ...layer, ink: color }, image, scale)
+  }
+}
+
+/** Everything but the size that decides what an outline looks like. */
+function outlineOf(layer: Layer) {
+  switch (layer.type) {
+    case 'shape':
+      return [layer.shape, layer.radius]
+    case 'mark':
+      return [layer.mark]
+    case 'text':
+      return [
+        layer.text,
+        layer.font,
+        layer.weight,
+        layer.italic,
+        layer.size,
+        layer.tracking,
+        layer.lineHeight,
+        layer.align,
+      ]
+    case 'image':
+      return [layer.asset, layer.flip, layer.radius]
+    default:
+      return []
+  }
+}
+
+function drawAsGlass(ctx: Context, layer: Layer, scale: number) {
+  const { glass } = layer
+  if (!glass || !canBeGlass(layer)) return false
+  // The outline of a logo is known once its file is here.
+  if (layer.type === 'image' && !getAsset(layer.asset)) return true
+  const own =
+    layer.type === 'shape'
+      ? layer.fill
+      : layer.type === 'image'
+        ? layer.ink
+        : layer.color
+  drawGlass(ctx, {
+    layer: { ...layer, glass },
+    color: own || '#ffffff',
+    scale,
+    outline: outlineOf(layer).join(),
+    paint: (shape) => drawOutline(shape, layer, scale),
+  })
+  return true
+}
+
 function drawLayer(ctx: Context, layer: Layer, scale: number) {
   ctx.save()
   ctx.translate(layer.x, layer.y)
   ctx.rotate((layer.rotation * Math.PI) / 180)
   ctx.globalAlpha = layer.opacity / 100
+  if (drawAsGlass(ctx, layer, scale)) {
+    ctx.restore()
+    return
+  }
   switch (layer.type) {
     case 'text':
       drawText(ctx, layer)

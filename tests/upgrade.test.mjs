@@ -77,6 +77,17 @@ test('a craft from an earlier version is still the same craft', () => {
   assert.equal('craft' in backdrop, false)
 })
 
+test('retired crafts survive migration even though the picker omits them', () => {
+  for (const craft of ['stage', 'mosaic']) {
+    const design = createDesign({
+      backdrop: { ...defaultBackdrop, kind: 'craft', craft },
+    })
+    const { backdrop } = upgradeDesign(design)
+    assert.equal(backdrop.kind, 'wallpaper')
+    assert.equal(backdrop.wallpaper, craft)
+  }
+})
+
 test('a backdrop saved before wallpapers gets their settings', () => {
   const { wallpaper, depth, ...older } = defaultBackdrop
   const design = createDesign({ backdrop: { ...older, kind: 'solid' } })

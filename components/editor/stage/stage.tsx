@@ -116,7 +116,7 @@ export function Stage({
       const target = event.target as HTMLElement
       if (target.matches('input, textarea, button, [role="slider"]')) return
       event.preventDefault()
-      spaceHeld.current = event.type === 'keydown'
+      spaceHeld.current = event.type === 'keydown' && !view.getState().locked
       element?.toggleAttribute('data-panning', spaceHeld.current)
     }
     element.addEventListener('wheel', onWheel, { passive: false })
@@ -159,7 +159,8 @@ export function Stage({
         <>
           <div
             className={cn(
-              'absolute rounded-[8px] shadow-board',
+              'absolute rounded-[8px]',
+              !embedded && 'shadow-board',
               empty &&
                 'bg-[conic-gradient(var(--tile-strong)_25%,var(--panel)_0_50%,var(--tile-strong)_0_75%,var(--panel)_0)] bg-[length:20px_20px]',
               embedded && 'rounded-[inherit]',

@@ -9,7 +9,6 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { isHex, swatches } from '@/lib/editor/color'
-import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 
 type EyeDropperWindow = Window & {
@@ -114,10 +113,7 @@ export function ColorPicker({ value, onChange, clearable }: ColorPickerProps) {
             type="button"
             aria-label={color}
             aria-pressed={value === color}
-            onClick={() => {
-              onChange(color)
-              playSound('select')
-            }}
+            onClick={() => onChange(color)}
             className="pressable rounded-lg outline-offset-1 aria-pressed:outline-2 aria-pressed:outline-ink"
           >
             <Swatch color={color} className="aspect-square size-auto" />

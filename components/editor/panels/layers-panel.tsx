@@ -68,7 +68,6 @@ function useChoose() {
           : [...selection, ...ids],
       )
     else select(ids)
-    playSound('tick')
   }
 }
 
@@ -232,10 +231,7 @@ function GroupRow({ unit }: { unit: Unit }) {
           type="button"
           aria-expanded={open}
           aria-label={open ? `Close ${name}` : `Open ${name}`}
-          onClick={() => {
-            setOpen(!open)
-            playSound('toggle')
-          }}
+          onClick={() => setOpen(!open)}
           className={rowButton}
         >
           <ChevronRight
@@ -265,7 +261,7 @@ export function LayersPanel() {
 
   if (!units.length)
     return (
-      <div className="grid gap-1 rounded-[24px] bg-panel px-6 py-14 text-center shadow-panel">
+      <div className="pane grid gap-1 px-6 py-14 text-center">
         <p className="font-medium text-sm">No layers yet</p>
         <p className="text-[13px] text-muted-foreground">
           Add text or an image from the toolbar, or paste a screenshot.
@@ -294,7 +290,7 @@ export function LayersPanel() {
         window.addEventListener('pointerup', endGesture, { once: true })
         window.addEventListener('pointercancel', endGesture, { once: true })
       }}
-      className="grid grid-cols-[minmax(0,1fr)] gap-1 rounded-[24px] bg-panel p-2 shadow-panel"
+      className="grid grid-cols-[minmax(0,1fr)] gap-1 p-2"
     >
       {units.map((unit) => (
         <Reorder.Item

@@ -3,43 +3,31 @@
 import {
   Bookmark,
   ChartNoAxesColumn,
+  CheckCheck,
   Heart,
   type LucideIcon,
   MessageCircle,
   MessageSquareText,
   Repeat2,
   Send,
+  Share2,
   ThumbsUp,
 } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
-import type { IconType } from 'react-icons'
-import {
-  FaComment,
-  FaDiscord,
-  FaLinkedinIn,
-  FaSlack,
-  FaXTwitter,
-} from 'react-icons/fa6'
 import { DesignPreview } from '@/components/design-preview'
 import type { Design } from '@/lib/editor/types'
 import { cn } from '@/lib/utils'
 
 export const linkPlaces = [
   'X',
-  'LinkedIn',
   'Slack',
+  'Facebook',
+  'LinkedIn',
   'Discord',
+  'WhatsApp',
   'Messages',
 ] as const
 export type LinkPlace = (typeof linkPlaces)[number]
-
-export const placeIcons: Record<LinkPlace, IconType> = {
-  X: FaXTwitter,
-  LinkedIn: FaLinkedinIn,
-  Slack: FaSlack,
-  Discord: FaDiscord,
-  Messages: FaComment,
-}
 
 export type LinkDetails = { title: string; description: string; domain: string }
 
@@ -58,6 +46,8 @@ const night: Record<LinkPlace, [string, string]> = {
   Slack: ['#1a1d21', '#222529'],
   Discord: ['#313338', '#2b2d31'],
   Messages: ['#0b0b0d', '#26262a'],
+  Facebook: ['#242526', '#3a3b3c'],
+  WhatsApp: ['#0b141a', '#1f2c34'],
 }
 
 const nightOf = (place: LinkPlace) => {
@@ -194,6 +184,60 @@ function CardBody({
               {description}
             </p>
             <div className="mt-2.5 overflow-hidden rounded-md">{image}</div>
+          </div>
+        </div>
+      </div>
+    )
+
+  if (place === 'Facebook')
+    return (
+      <>
+        <div className="flex items-center gap-3 p-4 pb-3">
+          <Avatar />
+          <div>
+            <p className="font-semibold text-[14px] leading-5">You</p>
+            <p className="text-muted-foreground text-xs">Just now</p>
+          </div>
+        </div>
+        <p className="px-4 pb-3 text-[15px]">Just published this.</p>
+        {image}
+        <div className="bg-tile px-4 py-3">
+          <p className="text-[12px] text-muted-foreground uppercase">
+            {domain}
+          </p>
+          <p className="truncate font-semibold text-[15px]">{title}</p>
+          <p className="truncate text-[13px] text-muted-foreground">
+            {description}
+          </p>
+        </div>
+        <Actions
+          icons={[ThumbsUp, MessageCircle, Share2]}
+          className="justify-around px-4 py-3.5"
+        />
+      </>
+    )
+
+  if (place === 'WhatsApp')
+    return (
+      <div className="flex justify-end bg-[color-mix(in_oklab,#a98a5b_14%,var(--panel))] p-4 pt-8">
+        {/* Green over the page of the app, so it is right by day and night. */}
+        <div className="w-[82%] rounded-[14px] rounded-tr-[4px] bg-[color-mix(in_oklab,#25d366_24%,var(--panel))] p-1.5">
+          <div className="overflow-hidden rounded-[10px] bg-foreground/6">
+            {image}
+            <div className="px-3 py-2.5">
+              <p className="truncate font-semibold text-sm">{title}</p>
+              <p className="line-clamp-2 text-[13px] text-muted-foreground leading-[1.35]">
+                {description}
+              </p>
+              <p className="mt-0.5 text-muted-foreground text-xs">{domain}</p>
+            </div>
+          </div>
+          <div className="flex items-end justify-between gap-3 px-1.5 pt-1.5 pb-0.5">
+            <p className="truncate text-[14px] text-ink">https://{domain}</p>
+            <p className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+              9:41{' '}
+              <CheckCheck aria-hidden className="size-3.5 text-[#53bdeb]" />
+            </p>
           </div>
         </div>
       </div>

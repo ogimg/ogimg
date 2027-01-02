@@ -32,8 +32,8 @@ function Shape({ width, height }: Size) {
   )
 }
 
-/** The size of the canvas, on top of the canvas. */
-export function SizeMenu() {
+/** The size of the canvas, in the top bar or on top of the canvas. */
+export function SizeMenu({ quiet = false }: { quiet?: boolean }) {
   const width = useEditor((state) => state.design.width)
   const height = useEditor((state) => state.design.height)
   const update = useEditor((state) => state.update)
@@ -47,7 +47,12 @@ export function SizeMenu() {
       <PopoverTrigger
         data-stage-ui
         aria-label="Canvas size"
-        className="pressable flex h-10 items-center gap-2.5 rounded-[15px] bg-panel pr-3 pl-4 text-[13px] shadow-float hover:bg-tile data-[state=open]:bg-tile"
+        className={cn(
+          'pressable flex h-10 items-center gap-2.5 whitespace-nowrap rounded-[14px] pr-3 pl-4 text-[13px]',
+          quiet
+            ? 'bg-foreground/[0.045] hover:bg-foreground/[0.08] data-[state=open]:bg-foreground/[0.08]'
+            : 'bg-panel shadow-float hover:bg-tile data-[state=open]:bg-tile',
+        )}
       >
         <span className="font-medium">{sizeName({ width, height })}</span>
         <span className="font-mono text-faint text-xs tabular-nums">

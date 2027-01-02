@@ -7,8 +7,10 @@ import {
   MousePointer2,
   Upload,
 } from 'lucide-react'
+import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useView } from '../context'
 import { useCommands } from '../use-commands'
 import { WebsiteForm } from './website-form'
 
@@ -48,10 +50,18 @@ export function StartCard({
   onPickImage: () => void
 }) {
   const commands = useCommands()
+  const x = useView((state) => state.x)
+  const y = useView((state) => state.y)
+
+  // A site that is opened takes this card away, field and focus included.
+  useEffect(() => () => onLinkingChange(false), [onLinkingChange])
+
   return (
     <div
       data-stage-ui
-      className="-translate-x-1/2 -translate-y-1/2 absolute top-[calc(50%-6px)] left-1/2 grid w-[272px] cursor-default justify-items-center gap-3"
+      // In the middle of the canvas, wherever that is right now.
+      style={{ left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }}
+      className="-translate-x-1/2 -translate-y-1/2 absolute grid w-[272px] cursor-default justify-items-center gap-3"
     >
       <div
         key={linking ? 'link' : 'choose'}

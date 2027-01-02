@@ -191,7 +191,7 @@ export const defaultBackdrop: Backdrop = {
   kind: 'solid',
   color: '#ffffff',
   gradient: { type: 'linear', angle: 135, stops: ['#c7d2ff', '#ffd9c7'] },
-  wallpaper: 'drape',
+  wallpaper: 'first-light',
   depth: 60,
   scene: 'clouds',
   density: 60,

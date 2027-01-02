@@ -3,7 +3,6 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { Collapsible } from 'radix-ui'
 import { type ReactNode, useState } from 'react'
-import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 
 const storageKey = 'ogimg:cards'
@@ -62,15 +61,16 @@ export function Card({
       onOpenChange={(next) => {
         setOpen(next)
         remember(id, next)
-        playSound('toggle')
       }}
-      className={cn('relative rounded-[24px] bg-panel shadow-panel', className)}
+      className={cn('pane relative', className)}
     >
-      <Collapsible.Trigger className="group flex h-13 w-full items-center gap-2.5 rounded-[24px] pr-4 pl-4 text-left outline-offset-0 [&>svg]:shrink-0">
+      <Collapsible.Trigger className="group flex h-14 w-full items-center gap-3 rounded-[26px] pr-4.5 pl-4.5 text-left outline-offset-0 [&>svg]:shrink-0">
         {Icon && (
-          <Icon className="size-[17px] text-muted-foreground transition-colors duration-150 group-hover:text-foreground" />
+          <Icon className="size-[18px] text-muted-foreground transition-colors duration-150 group-hover:text-foreground" />
         )}
-        <span className="shrink-0 font-medium text-sm">{title}</span>
+        <span className="shrink-0 font-medium text-[15px] tracking-[-0.01em]">
+          {title}
+        </span>
         <span
           aria-hidden={open}
           className={cn(
@@ -83,12 +83,12 @@ export function Card({
         <ChevronRight className="size-4 text-faint transition-[rotate,color] duration-260 ease-spring group-hover:text-foreground group-data-[state=open]:rotate-90" />
       </Collapsible.Trigger>
       {open && action && (
-        <div className="fade-in-0 absolute top-2.5 right-10 flex animate-in items-center gap-0.5 duration-200">
+        <div className="fade-in-0 absolute top-3 right-10.5 flex animate-in items-center gap-0.5 duration-200">
           {action}
         </div>
       )}
       <Collapsible.Content className="overflow-hidden data-[state=closed]:animate-card-close data-[state=open]:animate-card-open">
-        <div className="grid gap-2 px-3 pt-1 pb-3">{children}</div>
+        <div className="grid gap-2 px-3.5 pt-1 pb-3.5">{children}</div>
       </Collapsible.Content>
     </Collapsible.Root>
   )

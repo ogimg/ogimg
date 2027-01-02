@@ -3,13 +3,16 @@ import { createId } from './create'
 import { saveAsset } from './storage'
 
 const maxBytes = 25 * 1024 * 1024
-const maxSide = 3200
+const maxSide = 4800
+/** Files every browser opens as they are. */
+const plain = ['image/png', 'image/jpeg', 'image/webp']
 
 /**
  * Decodes an image once and scales oversized files down. Rasterizing also
- * makes SVG uploads self-contained, so exports stay readable.
+ * makes SVG uploads self-contained, so exports stay readable. A picture that
+ * needs neither is kept as it came, without a second round of compression.
  */
-async function rasterize(file: Blob) {
+async function rasterize(file: Blob, trimmed = false) {
   const url = URL.createObjectURL(file)
   try {
     const image = new Image()
@@ -26,14 +29,39 @@ async function rasterize(file: Blob) {
     const scale = vector
       ? Math.min(4, 1600 / longest)
       : Math.min(1, maxSide / longest)
+    if (scale === 1 && !trimmed && plain.includes(file.type)) return file
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(width * scale))
     canvas.height = Math.max(1, Math.round(height * scale))
-    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height)
-    return await toWebp(canvas)
+    const ctx = canvas.getContext('2d')
+    if (ctx) ctx.imageSmoothingQuality = 'high'
+    ctx?.drawImage(image, 0, 0, canvas.width, canvas.height)
+    return await toWebp(trimmed ? trim(canvas) : canvas)
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+/** Cuts off the empty space around a logo, so its size is the size you see. */
+function trim(canvas: HTMLCanvasElement) {
+  const { width, height } = canvas
+  const data = canvas.getContext('2d')?.getImageData(0, 0, width, height).data
+  if (!data) return canvas
+  let [left, top, right, bottom] = [width, height, -1, -1]
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] < 8) continue
+      if (x < left) left = x
+      if (x > right) right = x
+      if (y < top) top = y
+      bottom = y
+    }
+  if (right < 0) return canvas
+  const cut = document.createElement('canvas')
+  cut.width = right - left + 1
+  cut.height = bottom - top + 1
+  cut.getContext('2d')?.drawImage(canvas, -left, -top)
+  return cut
 }
 
 export const toWebp = (canvas: HTMLCanvasElement) =>
@@ -41,7 +69,8 @@ export const toWebp = (canvas: HTMLCanvasElement) =>
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error('Empty picture.'))),
       'image/webp',
-      0.95,
+      // Full quality keeps every pixel, so small type in a screenshot is clean.
+      1,
     ),
   )
 
@@ -62,13 +91,13 @@ export async function toPng(asset: string) {
 }
 
 /** Adds an image to the design's files and stores a local copy. */
-export async function importImage(file: Blob) {
+export async function importImage(file: Blob, { trimmed = false } = {}) {
   if (!file.type.startsWith('image/'))
     throw new Error('That file is not an image. Use a PNG, JPEG, WebP or SVG.')
   if (file.size > maxBytes)
     throw new Error('That image is over 25 MB. Export a smaller one and retry.')
   try {
-    const blob = await rasterize(file)
+    const blob = await rasterize(file, trimmed)
     const id = createId('asset')
     const ratio = await registerAsset(id, blob)
     // A full or blocked database must not stop the edit itself.

@@ -36,6 +36,15 @@ export function PhotoPicker({ backdrop }: { backdrop: Backdrop }) {
           </Button>
         )}
       </Row>
+      <PictureFields backdrop={backdrop} />
+    </>
+  )
+}
+
+export function PictureFields({ backdrop }: { backdrop: Backdrop }) {
+  const update = useEditor((state) => state.updateBackdrop)
+  return (
+    <>
       <SliderField
         label="Blur"
         value={backdrop.blur}

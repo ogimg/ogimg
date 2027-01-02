@@ -28,11 +28,14 @@ export type ViewState = {
   y: number
   /** While true, the artboard keeps fitting the space it has. */
   fit: boolean
+  /** While true, nothing but the fit decides how large the artboard is. */
+  locked: boolean
   room: Room
   setRoom: (room: Room) => void
   zoomTo: (zoom: number, around?: { x: number; y: number }) => void
   pan: (dx: number, dy: number) => void
   setFit: () => void
+  lock: (locked: boolean) => void
 }
 
 export const zoomRange = { min: 0.1, max: 8 }
@@ -71,6 +74,7 @@ const createViewStore = () =>
     x: 0,
     y: 0,
     fit: true,
+    locked: false,
     room: { width: 0, height: 0, offset: 0, board: { width: 1, height: 1 } },
     setRoom: (room) =>
       set((state) => ({
@@ -82,6 +86,7 @@ const createViewStore = () =>
     // `around` stays under the pointer, measured from the viewport center.
     zoomTo: (next, around) =>
       set((state) => {
+        if (state.locked) return state
         const zoom = clamp(next, zoomRange.min, zoomRange.max)
         const ratio = zoom / state.zoom
         const at = around ?? { x: 0, y: state.room.offset }
@@ -100,6 +105,10 @@ const createViewStore = () =>
         settle(state.room, state.zoom, state.x + dx, state.y + dy),
       ),
     setFit: () => set((state) => ({ fit: true, ...fitted(state.room) })),
+    lock: (locked) =>
+      set((state) =>
+        locked ? { locked, fit: true, ...fitted(state.room) } : { locked },
+      ),
   }))
 
 type ViewStore = ReturnType<typeof createViewStore>

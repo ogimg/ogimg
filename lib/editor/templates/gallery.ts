@@ -1,29 +1,16 @@
 import { createScribble, createShape, noEffect, sceneBackdrop } from '../create'
-import type { ShapeLayer } from '../types'
-import { dressed } from '../wallpapers'
-import { backdrop, caption, icon, type Template, template, text } from './kit'
+import {
+  backdrop,
+  block,
+  caption,
+  icon,
+  type Template,
+  template,
+  text,
+} from './kit'
 
 const solid = (color: string) =>
   backdrop({ kind: 'solid', color, effect: noEffect })
-
-/** A shape by its left top corner. */
-const block = (
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  fill: string,
-  patch: Partial<ShapeLayer> = {},
-) =>
-  createShape({
-    x: x + width / 2,
-    y: y + height / 2,
-    width,
-    height,
-    fill,
-    name: 'Block',
-    ...patch,
-  })
 
 const disc = (x: number, y: number, size: number, fill: string) =>
   createShape({
@@ -71,24 +58,15 @@ export const gallery: Template[] = [
     'tracer',
     'Tracer',
     'Launch',
-    backdrop({
-      kind: 'wallpaper',
-      ...dressed('shafts', [
-        '#040405',
-        '#120804',
-        '#6b230a',
-        '#ff7430',
-        '#ffe6cf',
-      ]),
-      depth: 74,
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'ember-fault' }),
     [
-      icon('bolt', 958, 510, 44, '#ffffff'),
-      text('Tracer', 1012, 509, 40, { weight: 600, color: '#ffffff' }),
-      text('Logs that\nanswer back', 68, 384, 92, {
+      icon('bolt', 945, 505, 49, '#ff572d'),
+      text('Tracer', 1004, 503, 44, { weight: 600, color: '#ffffff' }),
+      text('Logs that\nanswer back', 72, 81, 114, {
         weight: 500,
-        lineHeight: 1,
-        color: '#ffffff',
+        tracking: -0.055,
+        lineHeight: 0.98,
+        color: '#fffaf6',
       }),
     ],
   ),
@@ -96,23 +74,14 @@ export const gallery: Template[] = [
     'penumbra',
     'Penumbra',
     'Writing',
-    backdrop({
-      kind: 'gradient',
-      gradient: {
-        type: 'radial',
-        angle: 0,
-        stops: ['#07041c', '#2a18d6', '#ff6aa6', '#ffd7b5', '#f7f2ea'],
-        center: { x: 0.82, y: 0.2 },
-      },
-      grain: 38,
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'moon-tide' }),
     [
       text('Listening\nin the dark', 64, 330, 134, {
         font: 'instrument',
         weight: 400,
         tracking: -0.03,
         lineHeight: 0.92,
-        color: '#120a1e',
+        color: '#f4f6ff',
       }),
     ],
   ),
@@ -200,22 +169,17 @@ export const gallery: Template[] = [
     'basso',
     'Basso',
     'Launch',
-    backdrop({
-      kind: 'wallpaper',
-      ...dressed('organ', ['#ffe4d6', '#ff9466', '#e23c1e', '#52100f']),
-      seed: 2.1,
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'violet-fan' }),
     [
-      text('Basso', 60, 40, 132, {
+      text('Basso', 69, 64, 126, {
         font: 'syne',
         weight: 800,
         tracking: -0.05,
-        color: '#3a0a08',
+        color: '#fcf6ff',
       }),
-      text('A synth for low notes', 68, 190, 34, {
+      text('A synth for low notes', 78, 209, 36, {
         ...caption,
-        weight: 500,
-        color: '#3a0a08',
+        color: '#e1c9fd',
       }),
     ],
   ),
@@ -223,24 +187,18 @@ export const gallery: Template[] = [
     'molten',
     'Molten',
     'Portfolio',
-    backdrop({
-      kind: 'wallpaper',
-      ...dressed('liquid', ['#050506', '#36363c', '#a6a6b0', '#ffffff']),
-      depth: 80,
-    }),
+    backdrop({ kind: 'wallpaper', wallpaper: 'mercury-rain' }),
     [
-      text('MOLTEN', 600, 176, 432, {
+      text('MOLTEN', 477, 158, 238, {
         font: 'anton',
         weight: 400,
         tracking: -0.02,
         lineHeight: 1,
-        align: 'center',
-        color: '#ff3d14',
+        color: '#f5f4ef',
       }),
-      text('Metal type, poured by hand', 64, 54, 34, {
+      text('Metal type, poured by hand', 484, 420, 36, {
         ...caption,
-        weight: 500,
-        color: '#ffffff',
+        color: '#c6c5c2',
       }),
     ],
   ),

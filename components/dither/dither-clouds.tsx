@@ -4,11 +4,14 @@ import { useTheme } from 'next-themes'
 import { useEffect, useRef } from 'react'
 import { hexToRgb } from '@/lib/editor/color'
 import { cn } from '@/lib/utils'
-import { fragmentShader, rippleCount, vertexShader } from './clouds-shader'
+import { fragmentShader, vertexShader } from './clouds-shader'
+import { gap, Wind } from './wind'
 
 /** One printed dot, in CSS pixels. */
 const dot = 2
 const frameTime = 1000 / 30
+/** Twice as often while the pointer moves the clouds. */
+const quickFrameTime = 1000 / 60
 
 const uniformNames = [
   'u_size',
@@ -18,11 +21,12 @@ const uniformNames = [
   'u_dark',
   'u_ink',
   'u_light',
-  'u_ripples',
   'u_fade',
+  'u_points',
+  'u_gap',
 ] as const
 
-function createProgram(gl: WebGLRenderingContext) {
+function createProgram(gl: WebGL2RenderingContext) {
   const program = gl.createProgram()
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertexShader],
@@ -41,8 +45,8 @@ function createProgram(gl: WebGLRenderingContext) {
 /**
  * The animated hero print. Its parent is the hero, and the canvas may hang
  * below it so the clouds pass behind whatever comes next. It draws one
- * fragment per dot at 30 frames a second, and stops when it is off screen,
- * hidden, or motion is reduced.
+ * fragment per dot, and stops when it is off screen, hidden, or motion is
+ * reduced.
  */
 export function DitherClouds({
   ink,
@@ -64,7 +68,7 @@ export function DitherClouds({
   useEffect(() => {
     const element = canvas.current
     const host = element?.parentElement
-    const gl = element?.getContext('webgl', {
+    const gl = element?.getContext('webgl2', {
       alpha: true,
       antialias: false,
       depth: false,
@@ -84,21 +88,23 @@ export function DitherClouds({
     const position = gl.getAttribLocation(program, 'a_position')
     gl.enableVertexAttribArray(position)
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    for (const [name, value] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, name, value)
     const at = Object.fromEntries(
       uniformNames.map((name) => [name, gl.getUniformLocation(program, name)]),
     )
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
     const start = performance.now()
+    const wind = new Wind()
     const light = { x: 0, y: 0, toX: 0, toY: 0 }
     const tint = hexToRgb(look.current.ink)
-    // Long over, so the page does not open with a ring nobody made.
-    const ripples = Array.from({ length: rippleCount }, () => ({
-      x: 0,
-      y: 0,
-      time: -1e5,
-    }))
-    let pressed = 0
     let frame = 0
     let last = 0
     let visible = true
@@ -106,8 +112,24 @@ export function DitherClouds({
     /** Length of the fade at the bottom, in hero heights. */
     let fade = 0.6
 
-    function paint(now: number) {
+    /** Hands the wind to the shader, measured in dots. */
+    function blow() {
       if (!gl) return
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RG16F,
+        wind.columns,
+        wind.rows,
+        0,
+        gl.RG,
+        gl.FLOAT,
+        wind.offsets.map((offset) => offset / dot),
+      )
+    }
+
+    function paint(now: number) {
+      if (!gl || !wind.columns) return
       const seconds = (now - start) / 1000
       const target = hexToRgb(look.current.ink)
       // Ink and light ease toward their targets instead of jumping.
@@ -125,17 +147,21 @@ export function DitherClouds({
       gl.uniform1f(at.u_dark, look.current.dark ? 1 : 0)
       gl.uniform3f(at.u_ink, tint[0] / 255, tint[1] / 255, tint[2] / 255)
       gl.uniform2f(at.u_light, light.x, light.y)
-      gl.uniform3fv(
-        at.u_ripples,
-        ripples.flatMap(({ x, y, time }) => [x, y, (now - time) / 1000]),
-      )
+      gl.uniform2f(at.u_points, wind.columns, wind.rows)
+      gl.uniform1f(at.u_gap, gap / dot)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
     function loop(now: number) {
       frame = requestAnimationFrame(loop)
-      if (now - last < frameTime - 2) return
+      const passed = now - last
+      if (passed < (wind.moving ? quickFrameTime : frameTime) - 2) return
       last = now
+      if (wind.moving) {
+        const time = Math.min(passed / 1000, 1 / 20)
+        for (let i = 0; i < 3; i++) wind.step(time / 3)
+        blow()
+      }
       paint(now)
     }
 
@@ -149,42 +175,28 @@ export function DitherClouds({
     function resize() {
       if (!element || !host || !gl) return
       heroHeight = host.clientHeight
-      fade = (element.clientHeight - heroHeight * 0.62) / heroHeight
+      fade = (element.clientHeight - heroHeight * 0.8) / heroHeight
       element.width = Math.ceil(element.clientWidth / dot)
       element.height = Math.ceil(element.clientHeight / dot)
       gl.viewport(0, 0, element.width, element.height)
+      wind.resize(element.clientWidth, element.clientHeight)
+      blow()
       paint(performance.now())
     }
 
-    /** Pointer position in the shader's units: hero heights from its center. */
-    function locate(event: PointerEvent) {
-      const box = host?.getBoundingClientRect()
-      if (!box) return { x: 0, y: 0 }
-      return {
-        x: (event.clientX - box.left - box.width / 2) / box.height,
-        y: -(event.clientY - box.top - box.height / 2) / box.height,
-      }
-    }
+    /** Only a mouse hovers. A finger on the sky is on its way to scroll. */
     function onMove(event: PointerEvent) {
-      const { x, y } = locate(event)
-      light.toX = x * -0.035
-      light.toY = y * 0.03
+      if (event.pointerType === 'touch' || !visible || still.matches) return
+      const box = element?.getBoundingClientRect()
+      if (!box) return
+      const x = event.clientX - box.left
+      const y = event.clientY - box.top
+      light.toX = ((x - box.width / 2) / heroHeight) * -0.035
+      light.toY = ((heroHeight / 2 - y) / heroHeight) * 0.03
+      if (y < 0 || y > box.height) wind.leave()
+      else wind.point(x, y)
     }
-    /**
-     * Any press on the sky sends a ring, also on the navigation bar above it.
-     * A finger answers when it lifts, since touching is also how it scrolls.
-     */
-    function onPress(event: PointerEvent) {
-      const touch = event.pointerType === 'touch'
-      if (touch !== (event.type === 'pointerup') || event.button !== 0) return
-      const target = event.target as HTMLElement
-      if (!host?.contains(target) && !target.closest('header')) return
-      if (target.closest('a, button, form')) return
-      const spot = locate(event)
-      // The bar follows the page down, where there is no sky behind it.
-      if (Math.abs(spot.y) > 0.5) return
-      ripples[pressed++ % rippleCount] = { ...spot, time: performance.now() }
-    }
+    const onLeave = () => wind.leave()
 
     repaint.current = () => paint(performance.now())
     const sizes = new ResizeObserver(resize)
@@ -194,9 +206,9 @@ export function DitherClouds({
       sync()
     })
     views.observe(element)
-    host.addEventListener('pointermove', onMove)
-    document.addEventListener('pointerdown', onPress)
-    document.addEventListener('pointerup', onPress)
+    const page = document.documentElement
+    document.addEventListener('pointermove', onMove, { passive: true })
+    page.addEventListener('pointerleave', onLeave)
     document.addEventListener('visibilitychange', sync)
     still.addEventListener('change', sync)
     sync()
@@ -204,9 +216,8 @@ export function DitherClouds({
       cancelAnimationFrame(frame)
       sizes.disconnect()
       views.disconnect()
-      host.removeEventListener('pointermove', onMove)
-      document.removeEventListener('pointerdown', onPress)
-      document.removeEventListener('pointerup', onPress)
+      document.removeEventListener('pointermove', onMove)
+      page.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', sync)
       still.removeEventListener('change', sync)
     }

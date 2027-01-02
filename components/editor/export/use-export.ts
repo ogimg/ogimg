@@ -1,26 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { type ExportOptions, exportDefaults } from '@/lib/editor/export-options'
 import type { Design } from '@/lib/editor/types'
-import {
-  downloadBlob,
-  type ExportOptions,
-  exportDesign,
-  fileName,
-} from '@/lib/render/export'
+import { downloadBlob, exportDesign, fileName } from '@/lib/render/export'
 import { playSound } from '@/lib/sound'
 import { useEditorStore } from '../context'
 
-const storageKey = 'ogimg:export'
-const defaults: ExportOptions = { format: 'png', scale: 1, quality: 90 }
+const storageKey = 'ogimg:export-options'
 
 function readOptions(): ExportOptions {
   try {
     return {
-      ...defaults,
+      ...exportDefaults,
       ...JSON.parse(localStorage.getItem(storageKey) ?? '{}'),
     }
   } catch {
-    return defaults
+    return exportDefaults
   }
 }
 
@@ -37,6 +32,23 @@ export function useExport() {
     const timer = setTimeout(() => setDone(false), 1600)
     return () => clearTimeout(timer)
   }, [done])
+
+  /** The last file made. Its size was measured, so saving it is instant. */
+  const last = useRef<{
+    design: Design
+    options: ExportOptions
+    file: Promise<Blob>
+  }>(null)
+  const make = useCallback((design: Design, wanted: ExportOptions) => {
+    const known = last.current
+    if (known?.design === design && known.options === wanted) return known.file
+    const file = exportDesign(design, wanted)
+    last.current = { design, options: wanted, file }
+    file.catch(() => {
+      if (last.current?.file === file) last.current = null
+    })
+    return file
+  }, [])
 
   const change = useCallback((patch: Partial<ExportOptions>) => {
     setOptions((current) => {
@@ -72,10 +84,10 @@ export function useExport() {
     () =>
       run(async (design) => {
         const name = fileName(design, options.format)
-        downloadBlob(await exportDesign(design, options), name)
+        downloadBlob(await make(design, options), name)
         return `Saved ${name}`
       }),
-    [run, options],
+    [run, make, options],
   )
 
   const copy = useCallback(
@@ -95,7 +107,7 @@ export function useExport() {
     [run, options],
   )
 
-  return { options, change, busy, done, download, copy }
+  return { options, change, busy, done, make, download, copy }
 }
 
 export type Export = ReturnType<typeof useExport>

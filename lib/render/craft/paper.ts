@@ -19,7 +19,7 @@ export const paper: Maker = ({ ctx, at, seed, depth, shade }) => {
       reach * Math.sin(x / (168 + 26 * Math.sin(i * 1.7)) + i * 1.9 + seed) +
       reach * 0.6 * Math.sin(x / 91 + i * 0.8 - seed * 0.7)
     const trace = () => {
-      for (let x = -160; x <= width + 160; x += 10) ctx.lineTo(x, edge(x))
+      for (let x = -160; x <= width + 160; x += 2) ctx.lineTo(x, edge(x))
     }
     const color = at(place)
     ctx.beginPath()

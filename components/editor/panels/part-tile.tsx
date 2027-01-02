@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { Tile } from '@/components/fields'
 import { defaultBackdrop } from '@/lib/editor/create'
-import { type Part, previewPart } from '@/lib/editor/parts'
+import { type Finish, type Part, previewPart } from '@/lib/editor/parts'
 import type { Design } from '@/lib/editor/types'
 import { useEditor, useEditorStore } from '../context'
 import { useCommands } from '../use-commands'
@@ -22,6 +22,7 @@ export function PartTile({
   part,
   look = '',
   plain = false,
+  finish = 'solid',
   onPick,
 }: {
   part: Part
@@ -29,6 +30,7 @@ export function PartTile({
   look?: string
   /** On the menu itself, for small things a busy backdrop would swallow. */
   plain?: boolean
+  finish?: Finish
   onPick?: () => void
 }) {
   const store = useEditorStore()
@@ -44,18 +46,20 @@ export function PartTile({
     const shown = plain
       ? { ...own, backdrop: { ...defaultBackdrop, color }, layers: [] }
       : own
-    previewPart(part, shown).then((next) => current && setDesign(next))
+    previewPart(part, shown, { finish }).then(
+      (next) => current && setDesign(next),
+    )
     return () => {
       current = false
     }
-  }, [part, look, plain, plain && dark, store])
+  }, [part, look, plain, plain && dark, finish, store])
 
   return (
     <Tile
       bare={plain}
       label={part.name}
       onSelect={() => {
-        void commands.addPart(part)
+        void commands.addPart(part, finish)
         onPick?.()
       }}
     >

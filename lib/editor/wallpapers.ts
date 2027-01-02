@@ -1,4 +1,5 @@
 import { crafts } from './crafts'
+import { isStudio, studio, studioIds } from './studio'
 import type {
   Backdrop,
   CraftId,
@@ -138,18 +139,33 @@ const lit: Record<LitId, Wallpaper> = {
   },
 }
 
-export const wallpapers: Record<WallpaperId, Wallpaper> = { ...lit, ...crafts }
+export const wallpapers: Record<WallpaperId, Wallpaper> = {
+  ...studio,
+  ...lit,
+  ...crafts,
+}
 
-export const litIds = Object.keys(lit) as LitId[]
-export const craftIds = Object.keys(crafts) as CraftId[]
-export const wallpaperIds: WallpaperId[] = [...litIds, ...craftIds]
+// Keep retired painters available when opening a saved design. Only these
+// lists feed the picker, suggested wallpapers and random choices.
+export const litIds = (Object.keys(lit) as LitId[]).filter(
+  (id) => id !== 'dunes' && id !== 'contours',
+)
+export const craftIds = (Object.keys(crafts) as CraftId[]).filter(
+  (id) => id !== 'stage' && id !== 'mosaic',
+)
+export const wallpaperIds: WallpaperId[] = [
+  ...studioIds,
+  ...litIds,
+  ...craftIds,
+]
 
 /** A wallpaper in one of its own colorways, or in the colors given. */
 export const dressed = (
   wallpaper: WallpaperId,
   stops = wallpapers[wallpaper].colorways[0],
-): Pick<Backdrop, 'wallpaper' | 'seed' | 'gradient'> => ({
+): Pick<Backdrop, 'wallpaper' | 'seed' | 'gradient' | 'studio'> => ({
   wallpaper,
+  studio: isStudio(wallpaper) ? studio[wallpaper].settings : undefined,
   seed: wallpapers[wallpaper].seed,
   gradient: { type: 'mesh', angle: 135, stops },
 })
@@ -159,7 +175,10 @@ const pick = <T>(items: T[]) => items[Math.floor(Math.random() * items.length)]
 /** Any wallpaper in any of its colorways. Locked colors are kept. */
 export function randomWallpaper({ stops, locks }: Gradient) {
   const wallpaper = pick(wallpaperIds)
-  const { gradient } = dressed(wallpaper, pick(wallpapers[wallpaper].colorways))
+  const { gradient, studio } = dressed(
+    wallpaper,
+    pick(wallpapers[wallpaper].colorways),
+  )
   const next = gradient.stops.map((stop, i) => (locks?.[i] ? stops[i] : stop))
-  return { wallpaper, gradient: { ...gradient, stops: next, locks } }
+  return { wallpaper, studio, gradient: { ...gradient, stops: next, locks } }
 }

@@ -1,3 +1,5 @@
+import { galleryIds } from '@/lib/editor/gallery'
+import { wallpaperIds } from '@/lib/editor/wallpapers'
 import { Demo } from './demos'
 import { Feature } from './feature'
 
@@ -21,8 +23,8 @@ export function Features() {
       </Feature>
       <Feature
         className="lg:col-span-7"
-        title="Twenty-six wallpapers, any color"
-        text="Lit cloth, ribbed glass and northern lights, or pipes, beads and cut paper. Move one slider and no two are the same."
+        title={`${wallpaperIds.length + galleryIds.length} wallpapers to start from`}
+        text="Choose a landscape or shuffle a custom gradient. Try ribbed glass, pixel blocks or soft silk in your own colors."
       >
         <Demo id="wallpaper" />
       </Feature>
