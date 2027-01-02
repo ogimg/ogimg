@@ -4,7 +4,6 @@ import { RiTwitterXLine } from 'react-icons/ri'
 import { Logo } from '@/components/brand/logo'
 import { LogoMenu } from '@/components/brand/logo-menu'
 import { Scramble } from '@/components/motion/scramble'
-import { SoundMenu } from '@/components/theme/sound-menu'
 import {
   isExternal,
   machineLinks,
@@ -13,6 +12,7 @@ import {
   type SiteLink,
 } from '@/constants/pages'
 import { LICENSE, SITE_URL, SOCIAL_LINKS } from '@/constants/site'
+import { AskAi } from './ask-ai'
 import { Hairline, Rails } from './hairline'
 
 const socials = [
@@ -76,24 +76,27 @@ export function Footer() {
               <br />
               Built for creators, developers, and everyone.
             </p>
-            <div className="-ml-2.5 mt-auto flex items-center">
-              <nav aria-label="Social links" className="flex">
-                {socials.map(({ label, href, icon: Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target={isExternal(href) ? '_blank' : undefined}
-                    rel="noreferrer"
-                    aria-label={label}
-                    title={label}
-                    className="pressable grid size-10 place-items-center rounded-xl text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground"
-                  >
-                    <Icon className="size-5" />
-                  </a>
-                ))}
-              </nav>
-              <SoundMenu />
+            <div className="mt-4">
+              <h2 className="mb-3 font-medium text-sm">
+                Ask AI about {new URL(SITE_URL).host}
+              </h2>
+              <AskAi />
             </div>
+            <nav aria-label="Social links" className="-ml-2.5 mt-auto flex">
+              {socials.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={isExternal(href) ? '_blank' : undefined}
+                  rel="noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className="pressable grid size-10 place-items-center rounded-xl text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground"
+                >
+                  <Icon className="size-5" />
+                </a>
+              ))}
+            </nav>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
             {columns.map(({ title, links }) => (

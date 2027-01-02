@@ -74,7 +74,7 @@ export const aiCredits: Credit[] = [
   {
     name: 'Claude',
     by: 'Anthropic',
-    use: 'Drew the editable wallpapers, and helped with the design and the code.',
+    use: 'Helped make the templates and the editable wallpapers.',
     url: 'https://claude.ai',
     show: { logo: 'claude' },
   },
