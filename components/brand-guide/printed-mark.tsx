@@ -21,8 +21,15 @@ const parts = Array.from({ length: shades + 1 }, (_, shade) =>
 /**
  * The O the way it is printed large: one color, and its light made of dots.
  * Each pixel is four dots wide, so it is sharpest at 48, 96, 144 and so on.
+ * When it is very large, `fine` prints three times as many dots.
  */
-export const PrintedMark = ({ className }: { className?: string }) => (
+export const PrintedMark = ({
+  fine,
+  className,
+}: {
+  fine?: boolean
+  className?: string
+}) => (
   <svg
     viewBox={`0 0 ${mark.grid} ${mark.grid}`}
     aria-hidden="true"
@@ -35,14 +42,20 @@ export const PrintedMark = ({ className }: { className?: string }) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the shade is its name.
           <g key={shade}>
             <pattern
-              id={`print-${shade}`}
-              width="1"
-              height="1"
+              id={`print-${fine ? 'fine-' : ''}${shade}`}
+              width={fine ? 1 / 3 : 1}
+              height={fine ? 1 / 3 : 1}
               patternUnits="userSpaceOnUse"
             >
-              <path d={dots(shade)} transform="scale(.25)" />
+              <path
+                d={dots(shade)}
+                transform={`scale(${fine ? 1 / 12 : 1 / 4})`}
+              />
             </pattern>
-            <path d={path} fill={`url(#print-${shade})`} />
+            <path
+              d={path}
+              fill={`url(#print-${fine ? 'fine-' : ''}${shade})`}
+            />
           </g>
         ),
     )}

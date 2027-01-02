@@ -37,7 +37,7 @@ export const SOCIAL_LINKS = {
   author: {
     name: 'Megh Bari',
     url: 'https://github.com/megh-bari',
-    website: 'https://megh.me',
+    website: 'https://meghtrix.vercel.app',
     twitter: '@meghtrix',
     x: 'https://x.com/meghtrix',
     email: 'meghbari01@gmail.com',

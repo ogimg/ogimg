@@ -16,6 +16,7 @@ components/
   fields/             Sliders, tiles, pads and color controls
   editor/             The editor: stage, dock, panels, inspector, export
   landing/            Homepage sections, with live demos in features/
+  about/              The letter and the ways to help on the about page
   brand-guide/        The parts of the brand page
   legal/              The frame of the privacy and terms pages
   site/               What the pages beside the landing page share

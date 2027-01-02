@@ -4,26 +4,8 @@ import { RollingNumber } from '@/components/motion/rolling-number'
 import { WhenNear } from '@/components/motion/when-near'
 import { Button } from '@/components/ui/button'
 import { SOCIAL_LINKS } from '@/constants/site'
-import { fontIds } from '@/lib/editor/fonts'
-import { galleryIds } from '@/lib/editor/gallery'
-import { logoCount } from '@/lib/editor/more-logos'
-import { parts } from '@/lib/editor/parts'
-import { templates } from '@/lib/editor/templates'
-import { wallpaperIds } from '@/lib/editor/wallpapers'
-import { Strip, type StripId } from './strips'
-
-/** Counted from the lists the editor uses, so they are always true. */
-const shelves: { id: StripId; count: number; more?: true; name: string }[] = [
-  { id: 'templates', count: templates.length, name: 'Templates' },
-  { id: 'components', count: parts.length, name: 'Components' },
-  {
-    id: 'wallpapers',
-    count: wallpaperIds.length + galleryIds.length,
-    name: 'Wallpapers',
-  },
-  { id: 'logos', count: logoCount, more: true, name: 'Logos' },
-  { id: 'fonts', count: fontIds.length, name: 'Fonts' },
-]
+import { inStock } from './counts'
+import { Strip } from './strips'
 
 function Shelf({
   figure,
@@ -44,14 +26,14 @@ function Shelf({
 export function Stock() {
   return (
     <ul>
-      {shelves.map(({ id, count, more, name }, index) => (
+      {inStock.map(({ id, figure, label, name }, index) => (
         <Shelf
           key={id}
           figure={
             <>
-              <span className="sr-only">{`${more ? 'More than ' : ''}${count.toLocaleString('en')} ${name.toLowerCase()}`}</span>
+              <span className="sr-only">{label}</span>
               <RollingNumber
-                value={`${count.toLocaleString('en')}${more ? '+' : ''}`}
+                value={figure}
                 className="font-medium text-[64px] leading-[1.2] tracking-[-0.06em] lg:text-[80px]"
               />
               <span aria-hidden className="text-[17px] text-muted-foreground">

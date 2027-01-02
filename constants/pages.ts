@@ -44,6 +44,11 @@ export const productLinks: SiteLink[] = [
 
 export const projectLinks: SiteLink[] = [
   {
+    label: 'About',
+    href: '/about',
+    about: 'Why ogimg exists, what it stands for and who makes it.',
+  },
+  {
     label: 'GitHub',
     href: SOCIAL_LINKS.github,
     about: 'The source code.',
@@ -139,6 +144,7 @@ export const supportLinks: SiteLink[] = [
 export const pagePaths = [
   '/',
   '/editor',
+  '/about',
   '/showcase',
   '/sponsors',
   '/brand',

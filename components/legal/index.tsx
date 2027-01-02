@@ -1,12 +1,11 @@
-import type { LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Hairline } from '@/components/layout/hairline'
+import { type Point, Points } from '@/components/site/points'
 import { SitePage, SiteSection } from '@/components/site/site-page'
 import { SOCIAL_LINKS } from '@/constants/site'
 import { Contents } from './contents'
 
-type Point = { icon: LucideIcon; title: string; text: string }
 type Part = { id: string; title: string; body: ReactNode }
 
 /** A link inside a sentence. */
@@ -31,26 +30,6 @@ export const WriteToUs = () => {
   const { email } = SOCIAL_LINKS.author
   return <TextLink href={`mailto:${email}`}>{email}</TextLink>
 }
-
-const Points = ({ points }: { points: Point[] }) => (
-  <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-    {points.map(({ icon: Icon, title, text }) => (
-      <li key={title} className="flex gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-tile">
-          <Icon aria-hidden className="size-[22px]" strokeWidth={1.75} />
-        </span>
-        <div>
-          <h3 className="font-medium text-[17px] tracking-[-0.015em]">
-            {title}
-          </h3>
-          <p className="mt-1 text-[15px] text-muted-foreground leading-relaxed">
-            {text}
-          </p>
-        </div>
-      </li>
-    ))}
-  </ul>
-)
 
 type LegalPageProps = {
   title: string

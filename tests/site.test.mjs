@@ -14,6 +14,7 @@ import { findTemplate } from '../lib/editor/templates/index.ts'
 import { dots, shades } from '../lib/site/dots.ts'
 import { indexMarkdown, llmsText } from '../lib/site/markdown.ts'
 import { pixelPath } from '../lib/site/pixels.ts'
+import { signature } from '../lib/site/signature.ts'
 import { upiCode } from '../lib/site/upi-code.ts'
 import { zip } from '../lib/site/zip.ts'
 
@@ -138,5 +139,15 @@ test('every card in the showcase has its picture, its links and its template', (
     assert.match(id, /^[a-z\d-]+$/)
     for (const address of [url, by.url]) assert.match(address, /^https:\/\//)
     if (template) assert.ok(findTemplate(template), template)
+  }
+})
+
+test('the signature stays inside its picture', () => {
+  const [left, top, width, height] = signature.viewBox.split(' ').map(Number)
+  for (const { path } of signature.strokes) {
+    for (const [, x, y] of path.matchAll(/([-\d.]+) ([-\d.]+)/g)) {
+      assert.ok(+x >= left && +x <= left + width, `x ${x}`)
+      assert.ok(+y >= top && +y <= top + height, `y ${y}`)
+    }
   }
 })
