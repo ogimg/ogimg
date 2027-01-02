@@ -5,10 +5,12 @@ import { crc32 } from 'node:zlib'
 import { keyboardRows, legendOf } from '../components/keyboard/layout.ts'
 import { badgeTones, neutrals } from '../constants/brand.ts'
 import { UPI_ID } from '../constants/constant.ts'
+import { showcase } from '../constants/showcase.ts'
 import { linkChecks } from '../lib/editor/link-meta.ts'
 import { pageParts, samples } from '../lib/editor/samples.ts'
 import { findShortcut, mixKeys, shortcuts } from '../lib/editor/shortcuts.ts'
 import { htmlTags, nextMetadata } from '../lib/editor/snippets.ts'
+import { findTemplate } from '../lib/editor/templates/index.ts'
 import { dots, shades } from '../lib/site/dots.ts'
 import { indexMarkdown, llmsText } from '../lib/site/markdown.ts'
 import { pixelPath } from '../lib/site/pixels.ts'
@@ -127,4 +129,14 @@ test('a zip holds its files as they were', () => {
   assert.equal(made.readUInt32LE(start), 0x04034b50)
   const from = start + 30 + 'ogimg/b.png'.length
   assert.deepEqual(made.subarray(from, from + bytes.length), bytes)
+})
+
+test('every card in the showcase has its picture, its links and its template', () => {
+  assert.equal(new Set(showcase.map(({ id }) => id)).size, showcase.length)
+  for (const { id, image, url, by, template } of showcase) {
+    assert.ok(existsSync(`public${image}`), image)
+    assert.match(id, /^[a-z\d-]+$/)
+    for (const address of [url, by.url]) assert.match(address, /^https:\/\//)
+    if (template) assert.ok(findTemplate(template), template)
+  }
 })

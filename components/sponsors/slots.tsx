@@ -1,4 +1,5 @@
-import { ArrowUpRight, Heart, Plus } from 'lucide-react'
+import { ArrowUpRight, Heart } from 'lucide-react'
+import { PlusRing } from '@/components/site/plus-ring'
 import { Button } from '@/components/ui/button'
 import { SPONSORS_LINKS } from '@/constants/constant'
 import type { Sponsor } from '@/constants/sponsors'
@@ -49,18 +50,6 @@ const Mark = ({ name, logo, large }: Sponsor & { large?: boolean }) =>
       {name}
     </span>
   )
-
-const PlusRing = ({ className }: { className: string }) => (
-  <span
-    aria-hidden
-    className={cn(
-      'grid shrink-0 place-items-center rounded-full border border-faint border-dashed text-muted-foreground transition-[border-color,color,rotate] duration-300 ease-out group-hover:rotate-90 group-hover:border-foreground group-hover:text-foreground',
-      className,
-    )}
-  >
-    <Plus className="size-1/2" strokeWidth={1.75} />
-  </span>
-)
 
 const logoCell =
   'group flex h-28 items-center justify-center gap-2.5 whitespace-nowrap px-3 transition-colors duration-150'

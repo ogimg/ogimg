@@ -31,7 +31,7 @@ Free, open source, and right in your browser. No account, no watermark.
 
 ## Made with ogimg
 
-Nine of the 191 templates, exported as they are. Press one to open it. Every word, color and layer can be changed.
+Nine of the 192 templates, exported as they are. Press one to open it. Every word, color and layer can be changed.
 
 <table>
   <tr>

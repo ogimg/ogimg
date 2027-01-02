@@ -5,7 +5,7 @@ How ogimg is put together, and how to add to it. To get it running, see [Run loc
 - [Project structure](#project-structure)
 - [Website capture](#website-capture)
 - [Checks](#checks)
-- Add a [template](#add-a-template), [component](#add-a-component), [logo](#add-a-logo), [look](#add-a-look), [gradient](#add-a-gradient), [wallpaper](#add-a-wallpaper), [scene](#add-a-scene), [font](#add-a-font), [sound pack](#add-a-sound-pack) or [sponsor](#add-a-sponsor-or-a-contact-address)
+- Add a [template](#add-a-template), [component](#add-a-component), [logo](#add-a-logo), [look](#add-a-look), [gradient](#add-a-gradient), [wallpaper](#add-a-wallpaper), [scene](#add-a-scene), [font](#add-a-font), [sound pack](#add-a-sound-pack) [showcase card](#add-a-card-to-the-showcase) or [sponsor](#add-a-sponsor-or-a-contact-address)
 
 ## Project structure
 
@@ -19,6 +19,7 @@ components/
   brand-guide/        The parts of the brand page
   legal/              The frame of the privacy and terms pages
   site/               What the pages beside the landing page share
+  showcase/           The cards that people made, and one of them large
   sponsors/           The sponsor wall and the strip on the homepage
   keyboard/           The mechanical keyboard
   projects/           The projects page
@@ -90,6 +91,10 @@ Presets are plain data in `lib/editor/presets.ts`. A new style needs an entry in
 ## Add a wallpaper
 
 A wallpaper is one `paint` function in `lib/render/wallpaper-shader.ts`. It gets the colors as a ramp, a seed, a scale and the strength of the light, and shares the gradient engine. Add its id to `LitId`, and its name and colorways to `lib/editor/wallpapers.ts`. The handmade ones are drawn on a canvas in `lib/render/craft`, with their colors in `lib/editor/crafts.ts`.
+
+## Add a card to the showcase
+
+Only add a card when its maker asked for it. Take the image from their site, put it in `public/showcase`, and add an entry to `constants/showcase.ts`. It takes the next open place on `/showcase`, and there is always one left to take. If they said that others can use it, rebuild it as a template and name that in `template`.
 
 ## Add a sponsor, or a contact address
 

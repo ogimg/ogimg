@@ -26,6 +26,8 @@ export const samples = {
    * be printed with an effect. */
   bloom: { asset: '/samples/bloom.webp', ratio: 1 },
   ball: { asset: '/samples/ball.webp', ratio: 1 },
+  /** The ogimg O in greys, also meant to be printed. */
+  printedO: { asset: '/samples/printed-o.webp', ratio: 1 },
 } as const
 
 export type PagePart = {

@@ -36,6 +36,8 @@ export const SitePage = ({ title, intro, action, children }: SitePageProps) => (
 )
 
 type SiteSectionProps = {
+  /** For links that lead here. */
+  id?: string
   title: string
   text?: string
   /** The name goes above, and the contents get the full width. */
@@ -45,12 +47,14 @@ type SiteSectionProps = {
 
 /** A section with its name on the left and its contents on the right. */
 export const SiteSection = ({
+  id,
   title,
   text,
   wide,
   children,
 }: SiteSectionProps) => (
   <section
+    id={id}
     className={cn(
       'grid gap-8 px-5 py-14 md:px-10 md:py-20',
       !wide && 'lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14',

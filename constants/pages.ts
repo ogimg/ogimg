@@ -26,6 +26,11 @@ export const productLinks: SiteLink[] = [
     about: 'Finished designs that open in the editor, every layer editable.',
   },
   {
+    label: 'Showcase',
+    href: '/showcase',
+    about: 'Link cards that people made with ogimg, and their sites.',
+  },
+  {
     label: 'Projects',
     href: '/projects',
     about: 'The designs saved in this browser.',
@@ -134,6 +139,7 @@ export const supportLinks: SiteLink[] = [
 export const pagePaths = [
   '/',
   '/editor',
+  '/showcase',
   '/sponsors',
   '/brand',
   '/credits',

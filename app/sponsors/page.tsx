@@ -18,6 +18,29 @@ export const metadata: Metadata = {
   alternates: { canonical: '/sponsors' },
 }
 
+const topics = [
+  {
+    name: 'A launch',
+    subject: 'ogimg: A launch',
+    note: 'Hi! We are launching [what] on [date], and I would like ogimg to be part of it. Is there room?',
+  },
+  {
+    name: 'A longer spot',
+    subject: 'ogimg: A longer spot',
+    note: 'Hi! I would like to see [company] on the sponsors page for [how long]. What would that take?',
+  },
+  {
+    name: 'A partnership',
+    subject: 'ogimg: A partnership',
+    note: 'Hi! I work on [project]. I think it goes well with ogimg, because [why].',
+  },
+  {
+    name: 'Something else',
+    subject: 'ogimg: Something else',
+    note: 'Hi! I have an idea for ogimg: [idea]',
+  },
+]
+
 export default function SponsorsPage() {
   return (
     <SitePage
@@ -66,7 +89,7 @@ export default function SponsorsPage() {
         title="Something else in mind?"
         text="A launch, a longer spot, a partnership. Pick one, and the note is half written."
       >
-        <NoteCard />
+        <NoteCard topics={topics} legend="What it is about" />
       </SiteSection>
       <div className="relative h-[clamp(260px,34vw,400px)] overflow-hidden">
         <Horizon />

@@ -165,6 +165,11 @@ const parts = [
           If you write to us, we keep your message and address for as long as we
           need them to answer. Anything you post on GitHub is public.
         </p>
+        <p>
+          If you send a card for the{' '}
+          <TextLink href="/showcase">showcase</TextLink>, we show it with the
+          name and link you gave us, until you ask us to take it down.
+        </p>
       </>
     ),
   },
@@ -234,7 +239,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Your work stays yours"
       intro="This is the privacy policy of ogimg, in plain words: what stays on your device, what reaches a server, and for how long."
-      updated="2027-01-02"
+      updated="2027-01-03"
       points={points}
       parts={parts}
     />

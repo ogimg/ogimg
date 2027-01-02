@@ -1,6 +1,15 @@
 import { noEffect } from '../create'
 import type { MarkId, TextLayer } from '../types'
-import { artwork, backdrop, icon, type Template, template, text } from './kit'
+import {
+  artwork,
+  backdrop,
+  caption,
+  icon,
+  picture,
+  type Template,
+  template,
+  text,
+} from './kit'
 
 const dark = '#101116'
 
@@ -48,6 +57,35 @@ const mark = (id: MarkId, x: number, y: number, size: number, color = dark) =>
 
 /** The first ogimg templates, rebuilt from layers you can take apart. */
 export const originals: Template[] = [
+  template(
+    'worth-clicking',
+    'Worth clicking',
+    'Launch',
+    backdrop({ kind: 'solid', color: '#f8f9fb', effect: noEffect }),
+    [
+      picture('printedO', 960, 316, 576, {
+        name: 'Printed O',
+        effect: {
+          kind: 'dither',
+          cell: 4,
+          ink: '#2440ff',
+          paper: '',
+          color: false,
+        },
+      }),
+      icon('ogimg', 74, 70, 60, '#0b0b0d'),
+      text('ogimg', 152.5, 74.5, 50, { weight: 560 }),
+      text('Open Graph\nimages worth\nclicking', 70, 224, 91, {
+        weight: 560,
+        lineHeight: 0.98,
+      }),
+      text('Free, open source, in your browser', 76, 523, 28, {
+        ...caption,
+        tracking: -0.012,
+        color: '#55576a',
+      }),
+    ],
+  ),
   template(
     'altitude',
     'Altitude',
