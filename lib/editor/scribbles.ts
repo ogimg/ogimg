@@ -26,16 +26,16 @@ function head(x: number, y: number, degrees: number, size = 9) {
   return `M${barb(36, size)}L${x} ${y}L${barb(-33, size * 1.1)}`
 }
 
-/**
- * Things a hand would add with a pen. The first arrow is from chanhdai.com by
- * Nguyen Chanh Dai, MIT license, see THIRD_PARTY_NOTICES.md.
- */
+/** Things a hand would add with a pen. */
 export const scribbles: Record<ScribbleId, Scribble> = {
   swoop: {
     label: 'Swoop',
     kind: 'arrow',
     box: [11, 2, 26, 37],
-    strokes: ['M34 4c1 15-5 26-21 30', 'M22 37l-9-3 7.5-8'],
+    strokes: [
+      'M24 3.5C33 6.5 37.5 14 33.5 21.5C30 28 22 32 13 33.5',
+      head(13, 33.5, 170),
+    ],
   },
   hook: {
     label: 'Hook',

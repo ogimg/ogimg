@@ -179,7 +179,7 @@ ogimg is free, and sponsors help keep it that way. Their logos are on the homepa
 
 The code is under the [Apache License 2.0](LICENSE). It does not cover the ogimg name and logo. The [brand page](https://ogimg.dev/brand) has the files and says how to use them. What you make with ogimg is yours, for personal or paid work, with no credit needed.
 
-Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). Logos come from [theSVG](https://github.com/glincker/thesvg), and icons from [Lucide](https://lucide.dev). The handwritten notes are inspired by [chanhdai.com](https://github.com/ncdai/chanhdai.com) by Nguyen Chanh Dai, who also made their font and first arrow. There is a [credits page](https://ogimg.dev/credits), and the [third-party notices](THIRD_PARTY_NOTICES.md) name everyone, with the license texts.
+Fonts are under the [SIL Open Font License](assets/fonts/LICENSE.md). Logos come from [theSVG](https://github.com/glincker/thesvg), and icons from [Lucide](https://lucide.dev). The handwriting in the notes is [Dai Viet](https://chanhdai.com) by Nguyen Chanh Dai. There is a [credits page](https://ogimg.dev/credits), and the [third-party notices](THIRD_PARTY_NOTICES.md) name everyone, with the license texts.
 
 <div align="center">
   <br />

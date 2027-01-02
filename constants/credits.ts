@@ -3,15 +3,16 @@ import type { FontId } from '@/lib/editor/types'
 /** What stands for a credit: a logo of theSVG, or a picture. */
 export type CreditPicture =
   | { logo: string }
-  | { picture: 'arrow' | 'cutout' }
-  | { picture: 'state' | 'toast' | 'theme' | 'color' }
+  | { picture: 'cutout' }
+  | { picture: 'state' | 'toast' | 'color' }
 
 export type Credit = {
   name: string
   by: string
   /** What ogimg uses it for, in one sentence. */
   use: string
-  license: string
+  /** Left out for a service, which has no license to name. */
+  license?: string
   url: string
   show: CreditPicture
 }
@@ -43,15 +44,7 @@ export const artCredits: Credit[] = [
   },
 ]
 
-export const canvasCredits: Credit[] = [
-  {
-    name: 'chanhdai.com',
-    by: 'Nguyen Chanh Dai',
-    use: 'The idea of handwritten notes, the first arrow, and the Dai Viet font.',
-    license: 'MIT',
-    url: 'https://github.com/ncdai/chanhdai.com',
-    show: { picture: 'arrow' },
-  },
+export const cutoutCredits: Credit[] = [
   {
     name: 'U²-Net',
     by: 'Xuebin Qin and co-authors',
@@ -67,6 +60,23 @@ export const canvasCredits: Credit[] = [
     license: 'MIT',
     url: 'https://github.com/microsoft/onnxruntime',
     show: { logo: 'onnx' },
+  },
+]
+
+export const aiCredits: Credit[] = [
+  {
+    name: 'ChatGPT',
+    by: 'OpenAI',
+    use: 'Made most of the pictures in the wallpaper gallery.',
+    url: 'https://chatgpt.com',
+    show: { logo: 'openai' },
+  },
+  {
+    name: 'Claude',
+    by: 'Anthropic',
+    use: 'Drew the editable wallpapers, and helped with the design and the code.',
+    url: 'https://claude.ai',
+    show: { logo: 'claude' },
   },
 ]
 
@@ -126,14 +136,6 @@ export const codeCredits: Credit[] = [
     license: 'MIT',
     url: 'https://github.com/emilkowalski/sonner',
     show: { picture: 'toast' },
-  },
-  {
-    name: 'next-themes',
-    by: 'Paco Coursey',
-    use: 'Light, dark, and the one your computer uses.',
-    license: 'MIT',
-    url: 'https://github.com/pacocoursey/next-themes',
-    show: { picture: 'theme' },
   },
   {
     name: 'react-colorful',

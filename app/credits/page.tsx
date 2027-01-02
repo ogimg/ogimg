@@ -4,7 +4,12 @@ import { CreditList, FontCredits } from '@/components/credits'
 import { Hairline } from '@/components/layout/hairline'
 import { SitePage, SiteSection } from '@/components/site/site-page'
 import { Button } from '@/components/ui/button'
-import { artCredits, canvasCredits, codeCredits } from '@/constants/credits'
+import {
+  aiCredits,
+  artCredits,
+  codeCredits,
+  cutoutCredits,
+} from '@/constants/credits'
 import { NOTICES_URL, SOCIAL_LINKS } from '@/constants/site'
 
 export const metadata: Metadata = {
@@ -29,10 +34,10 @@ export default function CreditsPage() {
       </SiteSection>
       <Hairline />
       <SiteSection
-        title="On the canvas"
-        text="The parts that end up in your picture."
+        title="Background removal"
+        text="The two parts that work together behind that button."
       >
-        <CreditList credits={canvasCredits} />
+        <CreditList credits={cutoutCredits} />
       </SiteSection>
       <Hairline />
       <SiteSection
@@ -40,6 +45,10 @@ export default function CreditsPage() {
         text="Free to use in anything you make. Almost all of them come under the SIL Open Font License."
       >
         <FontCredits />
+      </SiteSection>
+      <Hairline />
+      <SiteSection title="Made with AI" text="Tools that helped make ogimg.">
+        <CreditList credits={aiCredits} />
       </SiteSection>
       <Hairline />
       <SiteSection title="Under the hood" text="What the site is written with.">
