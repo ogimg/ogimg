@@ -616,11 +616,21 @@ export function DrawCards({ layer }: { layer: DrawLayer }) {
       title={layer.highlighter ? 'Highlighter' : 'Pen'}
       icon={Pencil}
     >
-      <ColorField
-        label="Color"
-        value={layer.color}
-        onChange={(color) => patch({ color }, 'color')}
-      />
+      <Row className={layer.highlighter ? 'grid-cols-1' : undefined}>
+        <ColorField
+          label="Color"
+          value={layer.color}
+          onChange={(color) => patch({ color }, 'color')}
+        />
+        {!layer.highlighter && (
+          <ColorField
+            label="Below"
+            value={layer.area ?? ''}
+            clearable
+            onChange={(area) => patch({ area }, 'area')}
+          />
+        )}
+      </Row>
       <SliderField
         label="Width"
         value={layer.strokeWidth}

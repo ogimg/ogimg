@@ -2,11 +2,16 @@
 
 import {
   Captions,
+  ChartSpline,
+  CodeXml,
   Droplet,
+  GitPullRequest,
   LayoutPanelTop,
   type LucideIcon,
   MousePointerClick,
+  Palette,
   Quote,
+  Rocket,
   Signature,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -26,6 +31,11 @@ const groupIcons: Record<PartGroup, LucideIcon> = {
   Cards: LayoutPanelTop,
   Notes: Signature,
   Glass: Droplet,
+  GitHub: GitPullRequest,
+  Graphs: ChartSpline,
+  Code: CodeXml,
+  Design: Palette,
+  Launch: Rocket,
 }
 
 /** Ready-made pieces. Each one lands as a group that stays editable. */

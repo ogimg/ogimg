@@ -223,6 +223,14 @@
   scrollbar-color: var(--tile-strong) transparent;
 }
 
+/* Scrolls sideways only, so a wheel over it still moves the page. */
+@utility scroll-row {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tile-strong) transparent;
+}
+
 /*
  * Drafting paper: a fine grid with a cross at every fourth line. One cross is
  * always in the middle, moved by `--sheet-y`.

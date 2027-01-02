@@ -13,7 +13,7 @@ import {
   TileGrid,
 } from '@/components/fields'
 import { defaultBackdrop } from '@/lib/editor/create'
-import { effectNames, inkPairs } from '@/lib/editor/presets'
+import { effectNames } from '@/lib/editor/presets'
 import {
   isLayout,
   type LayoutId,
@@ -24,8 +24,10 @@ import {
 } from '@/lib/editor/print-layouts'
 import type { Backdrop, Effect, EffectKind, SceneId } from '@/lib/editor/types'
 import { artworkVaries, isArtwork } from '@/lib/render/artwork'
+import { isLineArt } from '@/lib/render/lines'
 import { sceneIds, sceneNames } from '@/lib/render/scenes'
 import { useEditor } from '../../context'
+import { InkPairs } from '../ink-pairs'
 import { ClearSide } from './clear-side'
 import { thumb } from './thumb'
 
@@ -43,8 +45,8 @@ const printName = (kind: EffectKind) =>
 export function ScenePicker({ backdrop }: { backdrop: Backdrop }) {
   const update = useEditor((state) => state.updateBackdrop)
   const { effect, scene } = backdrop
-  const [collection, setCollection] = useState<'scenes' | 'layouts'>(
-    isLayout(scene) ? 'layouts' : 'scenes',
+  const [collection, setCollection] = useState<'scenes' | 'lines' | 'layouts'>(
+    isLayout(scene) ? 'layouts' : isLineArt(scene) ? 'lines' : 'scenes',
   )
   const { ink, paper } = effect
   const scenes = useMemo(
@@ -64,6 +66,10 @@ export function ScenePicker({ backdrop }: { backdrop: Backdrop }) {
         }),
       })),
     [ink, paper],
+  )
+
+  const shown = scenes.filter(
+    ({ id }) => isLineArt(id) === (collection === 'lines'),
   )
 
   // Slightly heavier ink keeps fine rules legible on the small tiles.
@@ -105,6 +111,7 @@ export function ScenePicker({ backdrop }: { backdrop: Backdrop }) {
         value={collection}
         options={[
           { value: 'scenes', label: 'Scenes' },
+          { value: 'lines', label: 'Lines' },
           { value: 'layouts', label: 'Layouts' },
         ]}
         onChange={setCollection}
@@ -131,8 +138,13 @@ export function ScenePicker({ backdrop }: { backdrop: Backdrop }) {
           </TileGrid>
         </section>
       ) : (
-        <TileGrid columns={4} limit={8}>
-          {scenes.map(({ id, design }) => (
+        // The key folds the list again when the other one opens.
+        <TileGrid
+          key={collection}
+          columns={collection === 'lines' ? 3 : 4}
+          limit={collection === 'lines' ? undefined : 8}
+        >
+          {shown.map(({ id, design }) => (
             <Tile
               key={id}
               label={sceneNames[id]}
@@ -228,24 +240,7 @@ export function PrintCard({ backdrop }: { backdrop: Backdrop }) {
           onChange={(kind) => setEffect({ kind })}
         />
       )}
-      <div className="grid grid-cols-8 gap-1.5">
-        {inkPairs.map((pair) => (
-          <button
-            key={pair.name}
-            type="button"
-            title={pair.name}
-            aria-label={`${pair.name} ink`}
-            aria-pressed={
-              effect.ink === pair.ink && effect.paper === pair.paper
-            }
-            onClick={() => setEffect({ ink: pair.ink, paper: pair.paper })}
-            className="pressable aspect-square overflow-hidden rounded-full shadow-panel outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-ink"
-            style={{
-              background: `linear-gradient(135deg, ${pair.ink} 50%, ${pair.paper} 50%)`,
-            }}
-          />
-        ))}
-      </div>
+      <InkPairs value={effect} onChange={setEffect} />
       <Row>
         <ColorField
           label="Ink"

@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import {
+  brandAsset,
+  brandOf,
+  brands,
+  searchBrands,
+} from '../lib/editor/brands.ts'
 import { contrast, isHex } from '../lib/editor/color.ts'
 import { createDesign, defaultBackdrop } from '../lib/editor/create.ts'
 import {
@@ -11,7 +17,12 @@ import {
 } from '../lib/editor/fonts.ts'
 import { actionParts } from '../lib/editor/parts/actions.ts'
 import { cardParts } from '../lib/editor/parts/cards.ts'
+import { codeParts } from '../lib/editor/parts/code.ts'
+import { designParts } from '../lib/editor/parts/design.ts'
+import { githubParts } from '../lib/editor/parts/github.ts'
+import { graphParts } from '../lib/editor/parts/graphs.ts'
 import { themeOf } from '../lib/editor/parts/kit.ts'
+import { launchParts } from '../lib/editor/parts/launch.ts'
 import { noteParts } from '../lib/editor/parts/notes.ts'
 import { proofParts } from '../lib/editor/parts/proof.ts'
 import { wordParts } from '../lib/editor/parts/words.ts'
@@ -33,6 +44,11 @@ const parts = [
   ...actionParts,
   ...cardParts,
   ...noteParts,
+  ...githubParts,
+  ...graphParts,
+  ...codeParts,
+  ...designParts,
+  ...launchParts,
 ]
 
 const designs = {
@@ -167,4 +183,21 @@ test('a key lands hard, comes back lightly and never clips', () => {
   // The same key always sounds the same, and its neighbor does not.
   assert.deepEqual(down, strike({ ...key, way: 'down' }))
   assert.notDeepEqual(down, strike({ ...key, seed: 8, way: 'down' }))
+})
+
+test('every logo is shipped, known by its file and easy to find', () => {
+  assert.equal(new Set(brands.map(({ id }) => id)).size, brands.length)
+  for (const brand of brands) {
+    for (const dark of [false, true]) {
+      const asset = brandAsset(brand, dark)
+      const source = readFileSync(`public${asset}`, 'utf8')
+      assert.equal(brandOf(asset), brand, asset)
+      // A picture on a canvas needs a size, and nothing in it may run.
+      assert.match(source, /<svg[^>]*width="1024" height="1024"/, asset)
+      assert.doesNotMatch(source, /<script|\son\w+=/i, asset)
+    }
+  }
+  assert.equal(brandOf('/samples/board.webp'), undefined)
+  assert.equal(searchBrands('k8s')[0].name, 'Kubernetes')
+  assert.equal(searchBrands('ts')[0].name, 'TypeScript')
 })

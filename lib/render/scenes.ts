@@ -196,6 +196,22 @@ export const sceneNames: Record<FieldId | ArtworkId, string> = {
   mist: 'Mist',
   prism: 'Prism',
   blueprint: 'Guides',
+  petals: 'Petals',
+  beads: 'Beads',
+  mosaic: 'Mosaic',
+  tubes: 'Tubes',
+  comet: 'Comet',
+  ribbon: 'Ribbon',
+  contour: 'Contour',
+  echo: 'Echo',
+  globe: 'Globe',
+  dial: 'Dial',
+  terrain: 'Terrain',
+  rosette: 'Rosette',
+  shell: 'Shell',
+  tiles: 'Tiles',
+  blocks: 'Blocks',
+  arches: 'Arches',
 }
 
 export const sceneIds = Object.keys(sceneNames) as (keyof typeof sceneNames)[]

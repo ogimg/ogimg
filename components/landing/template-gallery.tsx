@@ -8,6 +8,7 @@ import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { Segmented } from '@/components/fields'
 import { Button } from '@/components/ui/button'
+import { useQueryTab } from '@/hooks/use-query-tab'
 import {
   type Template,
   type TemplateGroup,
@@ -17,7 +18,7 @@ import {
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 
-type Filter = 'All' | TemplateGroup
+const filters: ('All' | TemplateGroup)[] = ['All', ...templateGroups]
 
 const features = () =>
   import('@/lib/motion-features').then((module) => module.default)
@@ -125,7 +126,7 @@ function Room({ children }: { children: ReactNode }) {
 }
 
 export function TemplateGallery() {
-  const [filter, setFilter] = useState<Filter>('All')
+  const [filter, setFilter] = useQueryTab('templates', filters)
   const [all, setAll] = useState(false)
   const matching = templates.filter(
     (template) => filter === 'All' || template.group === filter,
@@ -133,6 +134,20 @@ export function TemplateGallery() {
   const shown = all ? matching : matching.slice(0, few)
   const folds = matching.length > few
   const toggle = useRef<HTMLButtonElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
+
+  // On a phone the bar is wider than the screen. The chosen tab stays in view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the tab is read from the page once `filter` has changed it.
+  useEffect(() => {
+    const row = bar.current
+    const tab = row?.querySelector('[aria-checked="true"]')
+    if (!row || !tab) return
+    const [room, place] = [row, tab].map((one) => one.getBoundingClientRect())
+    row.scrollBy({
+      left: place.left + place.width / 2 - (room.left + room.width / 2),
+      behavior: 'smooth',
+    })
+  }, [filter])
 
   function fold() {
     playSound('toggle')
@@ -153,17 +168,13 @@ export function TemplateGallery() {
     <LazyMotion features={features}>
       <MotionConfig reducedMotion="user">
         <div className="px-4 md:px-10">
-          <div className="mx-auto mb-10 max-w-[520px]">
+          <div ref={bar} className="scroll-row -mx-4 mb-10 px-4">
             <Segmented
               label="Template type"
               value={filter}
-              options={(['All', ...templateGroups] as Filter[]).map(
-                (value) => ({
-                  value,
-                  label: value,
-                }),
-              )}
+              options={filters.map((value) => ({ value, label: value }))}
               onChange={setFilter}
+              className="mx-auto w-full min-w-[560px] max-w-[680px]"
             />
           </div>
           <Room>

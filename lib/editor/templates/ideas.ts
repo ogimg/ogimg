@@ -15,6 +15,7 @@ import {
   type Template,
   template,
   text,
+  wall,
 } from './kit'
 
 const plain = (color: string) =>
@@ -46,27 +47,6 @@ const disc = (
     height: size,
     fill,
     ...patch,
-  })
-
-/** A straight stroke between two points. */
-const stroke = (
-  fromX: number,
-  fromY: number,
-  toX: number,
-  toY: number,
-  color: string,
-  weight: number,
-) =>
-  createShape({
-    shape: 'line',
-    name: 'Line',
-    x: (fromX + toX) / 2,
-    y: (fromY + toY) / 2,
-    width: Math.hypot(toX - fromX, toY - fromY),
-    height: weight,
-    strokeWidth: weight,
-    stroke: color,
-    rotation: (Math.atan2(toY - fromY, toX - fromX) * 180) / Math.PI,
   })
 
 const photo = (
@@ -176,21 +156,14 @@ const launch: Template[] = [
 ]
 
 const writing: Template[] = [
-  template('letter', 'Letter', 'Writing', plain('#c8d5e6'), [
-    block(318, 92, 564, 378, '#ffffff', {
-      name: 'Envelope',
-      radius: 8,
-      shadow: 24,
-    }),
-    stroke(322, 97, 600, 300, '#c8d5e6', 4),
-    stroke(878, 97, 600, 300, '#c8d5e6', 4),
-    disc(600, 300, 74, '#d5402c', { name: 'Seal' }),
-    text('The Sunday letter', 600, 516, 50, {
-      font: 'newsreader',
-      weight: 440,
+  template('letter', 'Letter', 'Writing', wall('sunrise'), [
+    text('The Sunday letter', 600, 74, 104, {
+      font: 'instrument',
+      weight: 400,
       align: 'center',
       tracking: -0.03,
-      color: '#1a2433',
+      lineHeight: 1,
+      color: '#1f3340',
     }),
   ]),
   template('marker', 'Marker', 'Writing', plain('#ffffff'), [
@@ -207,63 +180,44 @@ const writing: Template[] = [
       color: '#70707a',
     }),
   ]),
-  template('interview', 'Interview', 'Writing', plain('#2b1230'), [
-    text('“', 690, -40, 1150, {
-      font: 'gloock',
-      weight: 400,
-      tracking: 0,
+  template('interview', 'Interview', 'Writing', wall('peach-veil'), [
+    icon('quote', 72, 72, 64, '#2a1020'),
+    text('I stopped\ncounting the drafts', 72, 254, 116, {
+      weight: 540,
+      tracking: -0.055,
       lineHeight: 1,
-      color: '#ff8fb8',
+      color: '#2a1020',
     }),
-    text('I stopped\ncounting\nthe drafts', 64, 54, 112, {
-      font: 'gloock',
+    text('A conversation with Samir Oyelaran', 77, 520, 32, {
+      ...caption,
+      color: '#7d5566',
+    }),
+  ]),
+  template('issue', 'Issue', 'Writing', wall('coastal-cliffs'), [
+    text('Slow Atlas', 600, 26, 136, {
+      font: 'instrument',
       weight: 400,
+      align: 'center',
       tracking: -0.025,
       lineHeight: 1,
-      color: '#fdeaf1',
+      color: '#ffffff',
     }),
-    text('A conversation with Samir Oyelaran', 68, 534, 30, {
+    text('Issue 12, on the coast', 600, 160, 32, {
       ...caption,
-      color: '#cfa3bd',
+      weight: 500,
+      align: 'center',
+      color: '#ffffff',
     }),
   ]),
-  template('issue', 'Issue', 'Writing', plain('#b9d6c6'), [
-    text('12', 1146, 60, 620, {
-      font: 'gloock',
+  template('sleeper', 'Sleeper', 'Writing', wall('nightfield'), [
+    text('Night train to Trieste', 600, 54, 108, {
+      font: 'instrument',
       weight: 400,
-      align: 'right',
-      tracking: -0.05,
+      align: 'center',
+      tracking: -0.03,
       lineHeight: 1,
-      color: '#123a2c',
+      color: '#f1f5ff',
     }),
-    text('Slow\nAtlas', 64, 50, 92, {
-      font: 'gloock',
-      weight: 400,
-      tracking: -0.02,
-      lineHeight: 1,
-      color: '#123a2c',
-    }),
-    text('The issue about rivers', 68, 534, 30, {
-      ...caption,
-      color: '#2d5c49',
-    }),
-  ]),
-  template('sleeper', 'Sleeper', 'Writing', plain('#172242'), [
-    text('Night train\nto Trieste', 64, 50, 112, {
-      font: 'newsreader',
-      weight: 400,
-      tracking: -0.045,
-      lineHeight: 0.96,
-      color: '#f5ecd9',
-    }),
-    slab(-60, 356, 1180, 190, '#d9472f', { name: 'Carriage', radius: 34 }),
-    ...times(6, (i) =>
-      block(64 + i * 166, 394, 118, 74, i === 3 ? '#172242' : '#ffd98a', {
-        name: 'Window',
-        radius: 12,
-      }),
-    ),
-    slab(0, 566, 1200, 5, '#f5ecd9', { name: 'Rail' }),
   ]),
 ]
 
@@ -367,7 +321,7 @@ const mono = {
 } as const
 
 const docs: Template[] = [
-  template('braces', 'Braces', 'Docs', plain('#f7e463'), [
+  template('braces', 'Braces', 'Code', plain('#f7e463'), [
     text('{', 44, 20, 540, {
       font: 'geist',
       weight: 200,
@@ -395,7 +349,7 @@ const docs: Template[] = [
       color: '#5d560f',
     }),
   ]),
-  template('route', 'Route', 'Docs', plain('#0d0e12'), [
+  template('route', 'Route', 'Code', plain('#0d0e12'), [
     text('GET', 64, 262, 104, { ...mono, color: '#6f7480' }),
     text('/links', 293, 262, 104, { ...mono, color: '#f4f5f7' }),
     text('/:id', 636, 262, 104, { ...mono, color: '#c6f24e' }),
@@ -406,7 +360,7 @@ const docs: Template[] = [
       color: '#a4a8b3',
     }),
   ]),
-  template('minor', 'Minor release', 'Docs', plain('#f4f5f8'), [
+  template('minor', 'Minor release', 'Code', plain('#f4f5f8'), [
     ...(
       [
         ['2', 262, '#d3d7e0'],
@@ -430,7 +384,7 @@ const docs: Template[] = [
       color: '#4b4f5c',
     }),
   ]),
-  template('shortcut', 'Shortcut', 'Docs', plain('#d6e2dc'), [
+  template('shortcut', 'Shortcut', 'Code', plain('#d6e2dc'), [
     block(742, 152, 340, 340, '#16211c', { name: 'Side', radius: 54 }),
     block(742, 118, 340, 340, '#ffffff', {
       name: 'Key',
@@ -460,7 +414,7 @@ const originals: Template[] = [
   template(
     'mesa',
     'Mesa',
-    'Originals',
+    'Art',
     sceneBackdrop('dunes', '#b5361c', '#f6e3d3', {
       seed: 7,
       density: 50,
@@ -479,7 +433,7 @@ const originals: Template[] = [
   template(
     'paper-moon',
     'Paper moon',
-    'Originals',
+    'Art',
     sceneBackdrop('orb', '#e8e4da', '#15171c', {
       seed: 5,
       zoom: 130,
@@ -495,7 +449,7 @@ const originals: Template[] = [
   template(
     'marble',
     'Marble',
-    'Originals',
+    'Art',
     backdrop({ kind: 'wallpaper', wallpaper: 'pearl-pressure' }),
     [
       icon('ring', 674, 116, 62, '#30241e'),

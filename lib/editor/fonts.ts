@@ -1,6 +1,13 @@
 import type { FontId } from './types'
 
-export const fontGroups = ['Sans', 'Serif', 'Mono', 'Display', 'Hand'] as const
+export const fontGroups = [
+  'Sans',
+  'Serif',
+  'Mono',
+  'Display',
+  'Pixel',
+  'Hand',
+] as const
 
 type FontInfo = {
   label: string
@@ -88,7 +95,7 @@ export const fontList: Record<FontId, FontInfo> = {
   },
   departure: {
     label: 'Departure Mono',
-    group: 'Mono',
+    group: 'Pixel',
     weights: [400],
     tracking: -0.03,
   },
@@ -107,7 +114,7 @@ export const fontList: Record<FontId, FontInfo> = {
   bebas: { label: 'Bebas Neue', group: 'Display', weights: [400], tracking: 0 },
   doto: {
     label: 'Doto',
-    group: 'Display',
+    group: 'Pixel',
     weights: range(100, 900),
     tracking: -0.03,
   },
@@ -217,7 +224,7 @@ export const fontList: Record<FontId, FontInfo> = {
   },
   silkscreen: {
     label: 'Silkscreen',
-    group: 'Display',
+    group: 'Pixel',
     weights: [400, 700],
     tracking: -0.06,
   },
@@ -228,6 +235,31 @@ export const fontList: Record<FontId, FontInfo> = {
     tracking: -0.03,
   },
   gochi: { label: 'Gochi Hand', group: 'Hand', weights: [400], tracking: 0 },
+  pasture: {
+    label: 'Pasture',
+    group: 'Pixel',
+    weights: [400],
+    tracking: -0.02,
+  },
+  'pasture-stitch': {
+    label: 'Pasture Stitch',
+    group: 'Pixel',
+    weights: [400],
+    tracking: 0,
+  },
+  'geist-pixel': {
+    label: 'Geist Pixel',
+    group: 'Pixel',
+    weights: [400],
+    tracking: -0.03,
+  },
+  'geist-dots': {
+    label: 'Geist Pixel Dots',
+    group: 'Pixel',
+    weights: [400],
+    tracking: -0.03,
+  },
+  mynerve: { label: 'Mynerve', group: 'Hand', weights: [400], tracking: 0 },
 }
 
 export const fontIds = Object.keys(fontList) as FontId[]

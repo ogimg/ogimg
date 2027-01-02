@@ -259,6 +259,37 @@ const gochi = localFont({
   adjustFontFallback: false,
 })
 
+const pasture = localFont({
+  src: '../assets/fonts/pasture.woff2',
+  weight: '400',
+  preload: false,
+  adjustFontFallback: false,
+})
+const pastureStitch = localFont({
+  src: '../assets/fonts/pasture-stitch.woff2',
+  weight: '400',
+  preload: false,
+  adjustFontFallback: false,
+})
+const geistPixel = localFont({
+  src: '../assets/fonts/geist-pixel.woff2',
+  weight: '400',
+  preload: false,
+  adjustFontFallback: false,
+})
+const geistDots = localFont({
+  src: '../assets/fonts/geist-pixel-dots.woff2',
+  weight: '400',
+  preload: false,
+  adjustFontFallback: false,
+})
+const mynerve = localFont({
+  src: '../assets/fonts/mynerve.woff2',
+  weight: '400',
+  preload: false,
+  adjustFontFallback: false,
+})
+
 const families: Record<FontId, string> = {
   geist: geist.style.fontFamily,
   host: host.style.fontFamily,
@@ -299,6 +330,11 @@ const families: Record<FontId, string> = {
   silkscreen: silkscreen.style.fontFamily,
   shantell: shantell.style.fontFamily,
   gochi: gochi.style.fontFamily,
+  pasture: pasture.style.fontFamily,
+  'pasture-stitch': pastureStitch.style.fontFamily,
+  'geist-pixel': geistPixel.style.fontFamily,
+  'geist-dots': geistDots.style.fontFamily,
+  mynerve: mynerve.style.fontFamily,
 }
 
 export const interfaceFonts = [

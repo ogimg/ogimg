@@ -67,7 +67,41 @@ export function drawPrintLayout(
     }
   }
 
+  /**
+   * The rails and rules of ogimg's own pages. Where they cross sits a small
+   * open square, so the lines stop at its edge.
+   */
+  function crossings(rules: number[]) {
+    const size = mark * 1.3
+    const nodes = rules.flatMap((y) => [left, right].map((x) => ({ x, y })))
+    const square = (path: Path2D, x: number, y: number) =>
+      path.roundRect(x - size / 2, y - size / 2, size, size, size * 0.28)
+    ctx.save()
+    const outside = new Path2D()
+    outside.rect(0, 0, w, h)
+    for (const { x, y } of nodes) square(outside, x, y)
+    ctx.clip(outside, 'evenodd')
+    vertical(left)
+    vertical(right)
+    for (const y of rules) line(left, y, right, y)
+    ctx.restore()
+    ctx.setLineDash([])
+    ctx.lineWidth = weight * 1.3
+    ctx.globalAlpha = Math.min(1, alpha * 1.9)
+    for (const { x, y } of nodes) {
+      const node = new Path2D()
+      square(node, x, y)
+      ctx.stroke(node)
+    }
+  }
+
   switch (id) {
+    case 'sections':
+      crossings([top * 2.4, h - top * 2.4])
+      break
+    case 'page':
+      crossings([h * 0.7])
+      break
     // A fine grid with a cross at every fourth line, and one in the middle.
     case 'drafting': {
       ctx.globalAlpha = alpha * 0.34

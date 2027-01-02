@@ -1,4 +1,5 @@
 import { getAsset } from '../editor/assets'
+import { brandAsset, brandOf } from '../editor/brands'
 import { luminance, rgbToHex } from '../editor/color'
 import { hexToOklch } from '../editor/oklab'
 import type { Design, ImageLayer } from '../editor/types'
@@ -38,4 +39,20 @@ export function logoInk(design: Design, layer: ImageLayer) {
   const below = { ...design, layers: design.layers.slice(0, index) }
   const ink = inkUnder(below, layer)
   return luminance(ink) > 0.5 === tone > 0.6 ? undefined : ink
+}
+
+/** Gives the logos of brands the version made for what is behind them. */
+export function matchBrands(design: Design): Design {
+  let changed = false
+  const layers = design.layers.map((layer, index) => {
+    if (layer.type !== 'image' || layer.hidden) return layer
+    const brand = brandOf(layer.asset)
+    if (!brand?.dark) return layer
+    const below = { ...design, layers: design.layers.slice(0, index) }
+    const asset = brandAsset(brand, luminance(inkUnder(below, layer)) > 0.5)
+    if (asset === layer.asset) return layer
+    changed = true
+    return { ...layer, asset }
+  })
+  return changed ? { ...design, layers } : design
 }

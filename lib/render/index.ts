@@ -1,5 +1,5 @@
 import { getAsset, loadAssets } from '../editor/assets'
-import { readableInk } from '../editor/color'
+import { hexToRgb, readableInk } from '../editor/color'
 import { canBeGlass } from '../editor/glass'
 import type {
   Design,
@@ -67,12 +67,33 @@ function drawShape(ctx: Context, layer: ShapeLayer, scale: number) {
   if (layer.stroke && strokeWidth) ctx.stroke()
 }
 
+/** The space under a line, strongest at its highest point. */
+function drawArea(
+  ctx: Context,
+  points: { x: number; y: number }[],
+  color: string,
+  bottom: number,
+) {
+  const top = Math.min(...points.map(({ y }) => y))
+  const [r, g, b] = hexToRgb(color)
+  const paint = ctx.createLinearGradient(0, top, 0, Math.max(top + 1, bottom))
+  paint.addColorStop(0, `rgba(${r},${g},${b},0.3)`)
+  paint.addColorStop(1, `rgba(${r},${g},${b},0)`)
+  ctx.fillStyle = paint
+  ctx.beginPath()
+  ctx.moveTo(points[0].x, bottom)
+  for (const { x, y } of points) ctx.lineTo(x, y)
+  ctx.lineTo(points[points.length - 1].x, bottom)
+  ctx.fill()
+}
+
 function drawStroke(ctx: Context, layer: DrawLayer) {
   const points = layer.points.map(({ x, y }) => ({
     x: (x - 0.5) * layer.width,
     y: (y - 0.5) * layer.height,
   }))
   if (!points.length) return
+  if (layer.area) drawArea(ctx, points, layer.area, layer.height / 2)
   ctx.strokeStyle = layer.color
   ctx.lineWidth = layer.strokeWidth
   ctx.lineCap = 'round'

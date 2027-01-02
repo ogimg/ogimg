@@ -6,7 +6,11 @@ import { glassFor, toGlass } from '../glass'
 import type { Design, Layer } from '../types'
 import { actionParts } from './actions'
 import { cardParts } from './cards'
+import { codeParts } from './code'
+import { designParts } from './design'
+import { githubParts } from './github'
 import { glassParts } from './glass'
+import { graphParts } from './graphs'
 import {
   type Finish,
   glassTheme,
@@ -14,6 +18,7 @@ import {
   type PartGroup,
   themeOf,
 } from './kit'
+import { launchParts } from './launch'
 import { noteParts } from './notes'
 import { proofParts } from './proof'
 import { wordParts } from './words'
@@ -27,10 +32,20 @@ export const parts: Part[] = [
   ...cardParts,
   ...noteParts,
   ...glassParts,
+  ...githubParts,
+  ...graphParts,
+  ...codeParts,
+  ...designParts,
+  ...launchParts,
 ]
 
 export const partGroups: PartGroup[] = [
   'Words',
+  'Launch',
+  'Code',
+  'GitHub',
+  'Design',
+  'Graphs',
   'Glass',
   'Notes',
   'Proof',

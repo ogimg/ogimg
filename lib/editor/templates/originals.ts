@@ -1,26 +1,10 @@
-import { defaultBackdrop, noEffect } from '../create'
-import type { ArtworkId, Backdrop, MarkId, TextLayer } from '../types'
-import { backdrop, icon, type Template, template, text } from './kit'
-
-/** A painted scene, shown with its own brushwork. */
-const artwork = (
-  scene: ArtworkId,
-  ink: string,
-  paper: string,
-  patch: Partial<Backdrop> = {},
-) =>
-  backdrop({
-    kind: 'scene',
-    scene,
-    density: 50,
-    seed: 0,
-    ...patch,
-    effect: { ...defaultBackdrop.effect, kind: 'none', ink, paper },
-  })
+import { noEffect } from '../create'
+import type { MarkId, TextLayer } from '../types'
+import { artwork, backdrop, icon, type Template, template, text } from './kit'
 
 const dark = '#101116'
 
-const title = (
+export const title = (
   value: string,
   x: number,
   y: number,
@@ -35,7 +19,7 @@ const title = (
     ...patch,
   })
 
-const line = (
+export const line = (
   value: string,
   x: number,
   y: number,
@@ -67,7 +51,7 @@ export const originals: Template[] = [
   template(
     'altitude',
     'Altitude',
-    'Originals',
+    'Art',
     artwork('alpine', '#244df3', '#fdfcf8'),
     [
       mark('peak', 84, 114, 82),
@@ -75,32 +59,20 @@ export const originals: Template[] = [
       line('A new perspective on design.', 84, 213),
     ],
   ),
-  template(
-    'orbit',
-    'Orbit',
-    'Originals',
-    artwork('orbit', '#f8faff', '#101014'),
-    [
-      mark('orbit', 84, 246.5, 82, '#ffffff'),
-      title('Orbit', 183, 236, 90, { font: 'grotesk', color: '#ffffff' }),
-      line('Infrastructure for scale.', 84, 347.5, { color: '#ffffff' }),
-    ],
-  ),
-  template(
-    'folio',
-    'Folio',
-    'Originals',
-    artwork('wave', '#2754f5', '#faf8f4'),
-    [
-      mark('bloom', 84, 436, 68),
-      title('Alex Morgan', 166, 433.5, 66, { weight: 500 }),
-      line('Independent design engineer', 84, 517.5),
-    ],
-  ),
+  template('orbit', 'Orbit', 'Art', artwork('orbit', '#f8faff', '#101014'), [
+    mark('orbit', 84, 246.5, 82, '#ffffff'),
+    title('Orbit', 183, 236, 90, { font: 'grotesk', color: '#ffffff' }),
+    line('Infrastructure for scale.', 84, 347.5, { color: '#ffffff' }),
+  ]),
+  template('folio', 'Folio', 'Art', artwork('wave', '#2754f5', '#faf8f4'), [
+    mark('bloom', 84, 436, 68),
+    title('Alex Morgan', 166, 433.5, 66, { weight: 500 }),
+    line('Independent design engineer', 84, 517.5),
+  ]),
   template(
     'journal',
     'Journal',
-    'Originals',
+    'Art',
     artwork('mist', '#a399ff', '#fafbff', { grain: 10 }),
     [
       title('The quieter web', 600, 202.5, 126, {
@@ -115,7 +87,7 @@ export const originals: Template[] = [
   template(
     'studio',
     'Studio',
-    'Originals',
+    'Art',
     artwork('blueprint', '#374151', '#ffffff'),
     [
       mark('layers', 350, 246.5, 82),
@@ -126,25 +98,19 @@ export const originals: Template[] = [
       line('Art direction & development', 600, 340, { align: 'center' }),
     ],
   ),
-  template(
-    'signal',
-    'Signal',
-    'Originals',
-    artwork('wave', '#b0fa80', '#102119'),
-    [
-      title('Signal v2.0', 84, 337, 78, {
-        font: 'mono',
-        weight: 500,
-        color: '#c5fb97',
-      }),
-      line('Release notes', 84, 435.5, { color: '#c5fb97' }),
-      footer('signal.dev', '#c5fb97'),
-    ],
-  ),
+  template('signal', 'Signal', 'Art', artwork('wave', '#b0fa80', '#102119'), [
+    title('Signal v2.0', 84, 337, 78, {
+      font: 'mono',
+      weight: 500,
+      color: '#c5fb97',
+    }),
+    line('Release notes', 84, 435.5, { color: '#c5fb97' }),
+    footer('signal.dev', '#c5fb97'),
+  ]),
   template(
     'index',
     'Index',
-    'Originals',
+    'Art',
     backdrop({ kind: 'solid', color: '#fa4e2e', effect: noEffect }),
     [
       title('Index®', 84, 186.5, 158, { weight: 700, color: '#261c17' }),
@@ -155,7 +121,7 @@ export const originals: Template[] = [
   template(
     'tide',
     'Tide',
-    'Originals',
+    'Art',
     artwork('mist', '#41d5be', '#fafbff', { grain: 10 }),
     [
       mark('orbit', 456, 246.5, 82),
@@ -166,7 +132,7 @@ export const originals: Template[] = [
   template(
     'forma',
     'Forma',
-    'Originals',
+    'Art',
     artwork('prism', '#ff641c', '#fff9f3', { grain: 10 }),
     [
       mark('bloom', 120, 223.5, 90),

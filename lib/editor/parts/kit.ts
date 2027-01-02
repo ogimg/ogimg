@@ -25,6 +25,11 @@ export type PartGroup =
   | 'Cards'
   | 'Notes'
   | 'Glass'
+  | 'GitHub'
+  | 'Code'
+  | 'Design'
+  | 'Launch'
+  | 'Graphs'
 
 /** What the panels and buttons of a component are made of. */
 export type Finish = 'solid' | 'glass'
@@ -216,6 +221,23 @@ export const surface = (
     strokeWidth: 1.5,
     name: 'Card',
     ...patch,
+  })
+
+/** A small card for one icon or word, standing on the backdrop itself. */
+export const tile = (
+  { card, cardLine }: Theme,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) =>
+  box(x, y, width, height, card, {
+    radius,
+    shadow: 12,
+    stroke: cardLine,
+    strokeWidth: 1.5,
+    name: 'Tile',
   })
 
 /** Someone's initials in a circle. */

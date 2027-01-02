@@ -1,9 +1,16 @@
 'use client'
 
-import { Hexagon, Upload } from 'lucide-react'
+import { Hexagon, Replace, Upload } from 'lucide-react'
 import { Card, ColorField, Segmented } from '@/components/fields'
 import { Button } from '@/components/ui/button'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import { brandOf } from '@/lib/editor/brands'
 import type { ImageLayer } from '@/lib/editor/types'
+import { BrandPicker } from '../brand-picker'
 import { pickFile } from '../pick-file'
 import { useCommands } from '../use-commands'
 
@@ -46,13 +53,28 @@ export function LogoCard({ layer }: { layer: ImageLayer }) {
         clearable
         onChange={(next) => paint(next || undefined, `ink-${layer.id}`)}
       />
-      <Button
-        variant="tile"
-        className="h-11 rounded-[14px] text-[13px]"
-        onClick={() => pickFile((file) => commands.importLogo(file))}
-      >
-        <Upload /> Replace
-      </Button>
+      {brandOf(layer.asset) ? (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="tile" className="h-11 rounded-[14px] text-[13px]">
+              <Replace /> Swap logo
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="left" align="end" className="w-[316px]">
+            <BrandPicker
+              onPick={(brand) => commands.addBrand(brand, layer.id)}
+            />
+          </PopoverContent>
+        </Popover>
+      ) : (
+        <Button
+          variant="tile"
+          className="h-11 rounded-[14px] text-[13px]"
+          onClick={() => pickFile((file) => commands.importLogo(file))}
+        >
+          <Upload /> Replace
+        </Button>
+      )}
     </Card>
   )
 }

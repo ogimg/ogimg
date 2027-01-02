@@ -8,6 +8,7 @@ import {
   type Scheme,
 } from '@/lib/capture/types'
 import { getAsset, loadAssets } from '@/lib/editor/assets'
+import { type Brand, brandAsset } from '@/lib/editor/brands'
 import {
   createDesign,
   createId,
@@ -34,7 +35,7 @@ import {
   renameGroups,
   ungroupLayers,
 } from '@/lib/editor/groups'
-import { type Logo, withLogo } from '@/lib/editor/logo'
+import { type Logo, withBrand, withLogo } from '@/lib/editor/logo'
 import { buildLooks, cardLook, cardLookId } from '@/lib/editor/looks'
 import { type Finish, type Part, placePart } from '@/lib/editor/parts'
 import { type Spot, spotCenter, spotOf } from '@/lib/editor/placement'
@@ -68,7 +69,7 @@ import { importImage, keepImage, toPng } from '@/lib/editor/upload'
 import { randomWallpaper } from '@/lib/editor/wallpapers'
 import { prepareDesign } from '@/lib/render'
 import { downloadBlob, fileName } from '@/lib/render/export'
-import { logoInk } from '@/lib/render/logo'
+import { logoInk, matchBrands } from '@/lib/render/logo'
 import { centerInk, keepReadable } from '@/lib/render/readable'
 import { loadFont, refitText } from '@/lib/render/text'
 import { playSound } from '@/lib/sound'
@@ -183,6 +184,18 @@ function createCommands(store: EditorStore) {
     }))
     select([placed.layer.id])
     useLogos.getState().keep(logo)
+    playSound('add')
+  }
+
+  /** Adds the logo of a language or a tool, or swaps one layer for it. */
+  async function addBrand(brand: Brand, swap?: string) {
+    const files = [brandAsset(brand), brandAsset(brand, true)]
+    await loadAssets(files)
+    const { design, selection, update, select } = get()
+    const [beside] = selection
+    const placed = withBrand(design, brand, { swap, beside })
+    update(() => matchBrands(placed.design))
+    select([placed.layer.id])
     playSound('add')
   }
 
@@ -494,6 +507,7 @@ function createCommands(store: EditorStore) {
       }
     },
     addLogo,
+    addBrand,
 
     /** Takes the background out of a picture, or puts it back. */
     async cutOut(id: string) {

@@ -158,7 +158,7 @@ export function FontPicker({
       <PopoverContent
         side="left"
         align="start"
-        className="flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[300px] flex-col gap-2 p-2"
+        className="flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[336px] max-w-[calc(100vw-24px)] flex-col gap-2 p-2"
       >
         <div className="flex h-11 shrink-0 items-center gap-2.5 rounded-[14px] bg-tile px-3.5 outline-2 outline-transparent focus-within:outline-ink">
           <Search aria-hidden className="size-4 shrink-0 text-faint" />
@@ -186,7 +186,7 @@ export function FontPicker({
                   list.current?.scrollTo({ top: 0 })
                   playSound('tick')
                 }}
-                className="pressable h-7 rounded-full px-2.5 font-medium text-muted-foreground text-xs hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                className="pressable h-7 rounded-full px-2 font-medium text-muted-foreground text-xs hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
               >
                 {name}
               </button>

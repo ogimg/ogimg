@@ -1,23 +1,19 @@
 import { createShape } from '../create'
-import type { GalleryId } from '../gallery'
-import { clearGlass, frostedGlass } from '../glass'
-import type { Glass, MarkId, Point, ShapeLayer } from '../types'
+import { frostedGlass } from '../glass'
+import type { Point } from '../types'
+import { name, pearl, smoke, tile } from './glass-kit'
 import {
   backdrop,
   block,
   caption,
+  clear,
   icon,
   type Template,
   template,
   text,
+  wall,
 } from './kit'
-
-const clear = (patch: Partial<Glass> = {}): Glass => ({
-  ...clearGlass,
-  ...patch,
-})
-const wall = (wallpaper: GalleryId) =>
-  backdrop({ kind: 'wallpaper', wallpaper })
+import { panes } from './panes'
 
 /** A calm ground with a few soft lights, each a color and a place. */
 const lights = (ground: string, ...spots: [string, number, number][]) =>
@@ -37,32 +33,6 @@ const lights = (ground: string, ...spots: [string, number, number][]) =>
       tune: { sharpness: 16 },
     },
   })
-
-/** An app icon: a glass tile with a mark in it. */
-function tile(
-  mark: MarkId,
-  x: number,
-  y: number,
-  size: number,
-  ink: string,
-  glass: Glass,
-  patch: Partial<ShapeLayer> = {},
-) {
-  const inner = size * 0.46
-  return [
-    block(x, y, size, size, '#ffffff', {
-      name: 'Tile',
-      radius: size * 0.29,
-      glass,
-      ...patch,
-    }),
-    icon(mark, x + (size - inner) / 2, y + (size - inner) / 2, inner, ink),
-  ]
-}
-
-const pearl = clear({ edge: 62, bend: 100, frost: 24, tint: 62 })
-const smoke = clear({ edge: 50, bend: 90, frost: 18, tint: 10 })
-const name = { weight: 560, tracking: -0.055 } as const
 
 /** A tile, a name and one line about it. */
 const tiles: Template[] = [
@@ -85,7 +55,7 @@ const tiles: Template[] = [
       }),
     ],
   ),
-  template('onyx', 'Onyx', 'Docs', wall('blue-steel'), [
+  template('onyx', 'Onyx', 'Code', wall('blue-steel'), [
     ...tile('terminal', 80, 68, 136, '#ffffff', smoke),
     text('Halfstep', 76, 244, 98, { ...name, color: '#ffffff' }),
     text('A command line that explains itself', 80, 360, 30, {
@@ -120,7 +90,7 @@ const tiles: Template[] = [
   template(
     'keyring',
     'Keyring',
-    'Docs',
+    'Code',
     lights(
       '#f6f5fb',
       ['#cfd3ff', 0.5, 0.3],
@@ -316,7 +286,8 @@ const photos: Template[] = [
   ]),
 ]
 
-/** The two kinds take turns, so the first rows show both. */
-export const glass: Template[] = photos.flatMap((photo, index) =>
-  tiles[index] ? [tiles[index], photo] : [photo],
-)
+/** The kinds take turns, so the first rows show all of them. */
+export const glass: Template[] = Array.from(
+  { length: Math.max(tiles.length, photos.length, panes.length) },
+  (_, i) => [tiles, photos, panes].flatMap((set) => set.slice(i, i + 1)),
+).flat()

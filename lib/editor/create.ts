@@ -4,6 +4,7 @@ import { penBlue, scribbles } from './scribbles'
 import type {
   Backdrop,
   Design,
+  DrawLayer,
   Effect,
   ImageLayer,
   Layer,
@@ -158,6 +159,23 @@ export function createScribble(
   }
 }
 
+/** A pen line. Its points go from 0 to 1 across its own box. */
+export function createDraw(patch: Partial<DrawLayer> = {}): DrawLayer {
+  return {
+    ...base,
+    id: createId(),
+    type: 'draw',
+    name: 'Drawing',
+    points: [],
+    color: penBlue,
+    strokeWidth: 6,
+    highlighter: false,
+    width: 400,
+    height: 200,
+    ...patch,
+  }
+}
+
 export function createStep(patch: Partial<StepLayer> = {}): StepLayer {
   return {
     ...base,
@@ -257,6 +275,9 @@ export const isBlank = ({ layers, backdrop }: Design) =>
 /** The color a new text or icon layer should use to stay legible. */
 export function backdropPaper(backdrop: Backdrop) {
   if (backdrop.kind === 'scene') return backdrop.effect.paper || '#ffffff'
+  const { print } = backdrop
+  if (backdrop.kind === 'wallpaper' && print && print.kind !== 'none')
+    if (!print.color && print.paper) return print.paper
   if (backdrop.kind === 'gradient' || backdrop.kind === 'wallpaper')
     return backdrop.gradient.stops[0]
   if (backdrop.kind === 'image') return '#17171a'

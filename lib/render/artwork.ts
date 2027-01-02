@@ -1,12 +1,20 @@
 import { getAsset } from '../editor/assets'
 import { hexToRgb } from '../editor/color'
 import type { ArtworkId, SceneId } from '../editor/types'
+import { lineArt } from './lines'
+import { softArt } from './soft'
 import { type Context, createSurface, type Surface } from './surface'
 
 /** Every artwork is painted on this board, then scaled to cover the canvas. */
 const board = { width: 1200, height: 630 }
 
-type Paint = (ctx: Context, ink: string, seed: number) => void
+/** `paper` is empty when the artwork lies on nothing. */
+export type Paint = (
+  ctx: Context,
+  ink: string,
+  seed: number,
+  paper: string,
+) => void
 
 function glow(
   ctx: Context,
@@ -180,6 +188,8 @@ const paints: Record<ArtworkId, Paint> = {
   prism,
   wave,
   blueprint,
+  ...softArt,
+  ...lineArt,
 }
 
 export const isArtwork = (id: SceneId): id is ArtworkId => id in paints
@@ -192,7 +202,12 @@ export const artworkVaries = (id: ArtworkId) =>
 export const artworkAsset = (id: SceneId) =>
   id === 'alpine' ? alpineAsset : ''
 
-type ArtworkOptions = { seed: number; zoom: number; density: number }
+type ArtworkOptions = {
+  seed: number
+  zoom: number
+  density: number
+  paper: string
+}
 
 export function drawArtwork(
   ctx: Context,
@@ -200,7 +215,7 @@ export function drawArtwork(
   ink: string,
   width: number,
   height: number,
-  { seed, zoom, density }: ArtworkOptions,
+  { seed, zoom, density, paper }: ArtworkOptions,
 ) {
   const cover = Math.max(width / board.width, height / board.height)
   const scale = cover * (zoom / 100)
@@ -210,6 +225,6 @@ export function drawArtwork(
   ctx.translate(-board.width / 2, -board.height / 2)
   // 50 is the artwork as painted. Below that the ink thins out.
   ctx.globalAlpha = Math.min(1, density / 50)
-  paints[id](ctx, ink, seed)
+  paints[id](ctx, ink, seed, paper)
   ctx.restore()
 }

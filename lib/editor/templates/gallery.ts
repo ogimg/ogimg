@@ -112,20 +112,30 @@ export const gallery: Template[] = [
       }),
     ],
   ),
-  template('quiet', 'Quiet room', 'Writing', solid('#f0ebdf'), [
-    disc(880, 392, 560, '#e8391f'),
-    text('The shape\nof a quiet\nroom', 60, 48, 158, {
-      font: 'gloock',
-      weight: 400,
-      tracking: -0.025,
-      lineHeight: 0.96,
-      color: '#17120e',
-    }),
-    text('An essay about empty space', 66, 540, 30, {
-      ...caption,
-      color: '#17120e',
-    }),
-  ]),
+  template(
+    'quiet',
+    'Quiet room',
+    'Writing',
+    sceneBackdrop('page', '#1c1b18', '#fcfbf8'),
+    [
+      text('The shape of\na quiet room', 120, 128, 132, {
+        font: 'instrument',
+        weight: 400,
+        tracking: -0.03,
+        lineHeight: 0.98,
+        color: '#1c1b18',
+      }),
+      text('An essay about empty space', 124, 498, 32, {
+        ...caption,
+        color: '#1c1b18',
+      }),
+      text('8 min', 1076, 498, 32, {
+        ...caption,
+        align: 'right',
+        color: '#8d8a82',
+      }),
+    ],
+  ),
   template('oneline', 'One line', 'Launch', solid('#ececf0'), [
     text('Plans that fit\non one line', 64, 60, 88, {
       weight: 600,

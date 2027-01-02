@@ -2,7 +2,7 @@ import { getAsset } from '../editor/assets'
 import { hexToRgb } from '../editor/color'
 import { galleryPath, isGallery } from '../editor/gallery'
 import { isLayout } from '../editor/print-layouts'
-import type { Backdrop } from '../editor/types'
+import type { Backdrop, Effect } from '../editor/types'
 import { artworkAsset, drawArtwork, isArtwork } from './artwork'
 import { drawField, drawTone, effectGrid, imageField } from './effects'
 import { drawGradient, drawWallpaper } from './gradient'
@@ -40,16 +40,27 @@ function drawPhoto(
     shrink(image, width * scale, height * scale, crop),
     backdrop.blur * scale,
   )
-  if (backdrop.kind === 'wallpaper' || backdrop.effect.kind === 'none') {
-    ctx.drawImage(photo, 0, 0, width, height)
-    return
-  }
-  const { cols, rows } = effectGrid(backdrop.effect, width, height)
-  const cells = shrink(photo, cols, rows)
-  const pixels = cells.getContext('2d')?.getImageData(0, 0, cols, rows).data
+  const effect = backdrop.kind === 'image' ? backdrop.effect : backdrop.print
+  if (effect && effect.kind !== 'none')
+    printPicture(ctx, photo, effect, width, height)
+  else ctx.drawImage(photo, 0, 0, width, height)
+}
+
+/** Shows a finished picture as dots, cells or characters. */
+function printPicture(
+  ctx: Context,
+  picture: Surface,
+  effect: Effect,
+  width: number,
+  height: number,
+) {
+  const { cols, rows } = effectGrid(effect, width, height)
+  const pixels = shrink(picture, cols, rows)
+    .getContext('2d')
+    ?.getImageData(0, 0, cols, rows).data
   if (!pixels) return
-  const field = imageField(pixels, cols, rows, backdrop.effect)
-  drawField(ctx, field, backdrop.effect, width, height)
+  const field = imageField(pixels, cols, rows, effect)
+  drawField(ctx, field, effect, width, height)
 }
 
 /**
@@ -91,7 +102,10 @@ function drawScene(
     if (isLayout(scene)) {
       drawPrintLayout(ctx, scene, width, height, effect.ink, backdrop.layout)
     } else {
-      drawArtwork(ctx, scene, effect.ink, width, height, backdrop)
+      drawArtwork(ctx, scene, effect.ink, width, height, {
+        ...backdrop,
+        paper: effect.paper,
+      })
     }
     drawClearing(ctx, backdrop.clear, effect.paper, width, height)
     return
@@ -99,7 +113,10 @@ function drawScene(
   const { canvas, ctx: proof } = createSurface(width, height)
   proof.fillStyle = '#ffffff'
   proof.fillRect(0, 0, width, height)
-  drawArtwork(proof, scene, '#000000', width, height, backdrop)
+  drawArtwork(proof, scene, '#000000', width, height, {
+    ...backdrop,
+    paper: '#ffffff',
+  })
   drawClearing(proof, backdrop.clear, '#ffffff', width, height)
   const { cols, rows } = effectGrid(effect, width, height)
   const pixels = shrink(canvas, cols, rows)
@@ -222,7 +239,12 @@ export function drawBackdrop(
     } else if (backdrop.kind === 'gradient') {
       drawGradient(paint, backdrop.gradient, width, height, density)
     } else if (backdrop.kind === 'wallpaper' && !asset) {
-      drawWallpaper(paint, backdrop, width, height, density)
+      const { print } = backdrop
+      if (print && print.kind !== 'none') {
+        const proof = createSurface(width, height)
+        drawWallpaper(proof.ctx, backdrop, width, height, 1)
+        printPicture(paint, proof.canvas, print, width, height)
+      } else drawWallpaper(paint, backdrop, width, height, density)
     } else if (backdrop.kind === 'image' || backdrop.kind === 'wallpaper') {
       drawPhoto(paint, backdrop, width, height, scale)
       drawClearing(paint, backdrop.clear, backdrop.color, width, height)

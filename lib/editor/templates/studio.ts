@@ -131,7 +131,7 @@ export const studio: Template[] = [
   template(
     'release',
     'Release',
-    'Docs',
+    'Code',
     backdrop({
       kind: 'wallpaper',
       ...dressed('signal', [
@@ -182,7 +182,7 @@ export const studio: Template[] = [
   template(
     'changelog',
     'Changelog',
-    'Docs',
+    'Code',
     backdrop({
       kind: 'solid',
       color: '#ffffff',
@@ -304,7 +304,7 @@ export const studio: Template[] = [
   template(
     'orbital',
     'Orbital',
-    'Docs',
+    'Code',
     backdrop({ kind: 'wallpaper', wallpaper: 'acid-shift' }),
     [
       icon('terminal', 72, 72, 62, '#cfff12'),

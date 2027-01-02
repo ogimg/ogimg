@@ -37,14 +37,14 @@ export function Features() {
       <Feature
         className="lg:col-span-5"
         title="Fonts that go together"
-        text="Thirty-nine open source typefaces, and thirteen pairs that set the whole design in one press."
+        text="Forty-four open source typefaces, and thirteen pairs that set the whole design in one press."
       >
         <Demo id="fonts" />
       </Feature>
       <Feature
         className="lg:col-span-7"
         title="Print any picture in dots"
-        text="Dither, scan, halftone or ASCII, on photos and on fifteen scenes. Pick the ink, the paper and the dot size."
+        text="Dither, scan, halftone or ASCII, on photos and on thirty-one scenes. Pick the ink, the paper and the dot size."
       >
         <Demo id="print" />
       </Feature>

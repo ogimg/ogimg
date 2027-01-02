@@ -33,6 +33,7 @@ import { MixButtons } from './mix-cards'
 import { PictureFields } from './photo-cards'
 import { StudioControls } from './studio-controls'
 import { thumb } from './thumb'
+import { WallpaperStyle } from './wallpaper-style'
 
 const tileOf = (id: WallpaperId, stops?: string[]) => {
   const patch = dressed(id, stops)
@@ -141,6 +142,7 @@ export function WallpaperPicker({ backdrop }: { backdrop: Backdrop }) {
         value={shelf}
         onChange={setShelf}
       />
+      <WallpaperStyle backdrop={backdrop} />
       {shelf === 'Gallery' ? (
         <Gallery backdrop={backdrop} />
       ) : (

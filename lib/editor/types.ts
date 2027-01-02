@@ -49,6 +49,11 @@ export type FontId =
   | 'silkscreen'
   | 'shantell'
   | 'gochi'
+  | 'pasture'
+  | 'pasture-stitch'
+  | 'geist-pixel'
+  | 'geist-dots'
+  | 'mynerve'
 
 export type EffectKind = 'none' | 'dither' | 'diffuse' | 'halftone' | 'ascii'
 
@@ -93,6 +98,18 @@ export type MarkId =
   | 'copy'
   | 'search'
   | 'user'
+  | 'clover'
+  | 'arch'
+  | 'moon'
+  | 'drop'
+  | 'steps'
+  | 'pinwheel'
+  | 'hourglass'
+  | 'branch'
+  | 'pull'
+  | 'merge'
+  | 'fork'
+  | 'issue'
 
 /** Liquid glass. Every value is 0–100. */
 export type Glass = {
@@ -185,6 +202,8 @@ export type DrawLayer = LayerBase & {
   color: string
   strokeWidth: number
   highlighter: boolean
+  /** Colors the space from the line down to the bottom of its box. */
+  area?: string
 }
 
 export type MarkLayer = LayerBase & {
@@ -262,7 +281,25 @@ export type FieldId =
   | 'sweep'
   | 'folds'
 
-/** Painted with brushes and gradients. */
+/** Drawn with hairlines only. See lib/render/lines.ts. */
+export type LineArtId =
+  | 'comet'
+  | 'ribbon'
+  | 'contour'
+  | 'echo'
+  | 'globe'
+  | 'dial'
+  | 'terrain'
+  | 'rosette'
+  | 'shell'
+  | 'tiles'
+  | 'blocks'
+  | 'arches'
+
+/** Light, dots and squares in one ink. See lib/render/soft.ts. */
+export type SoftArtId = 'petals' | 'beads' | 'mosaic' | 'tubes'
+
+/** Painted on a board of a fixed size, then scaled to the canvas. */
 export type ArtworkId =
   | 'alpine'
   | 'orbit'
@@ -270,6 +307,8 @@ export type ArtworkId =
   | 'prism'
   | 'wave'
   | 'blueprint'
+  | SoftArtId
+  | LineArtId
 
 export type SceneId = FieldId | ArtworkId | LayoutId
 
@@ -430,6 +469,8 @@ export type Backdrop = {
   blur: number
   /** Print settings for scenes, and an optional effect for photos. */
   effect: Effect
+  /** The same for a wallpaper. Without it, the wallpaper is shown as painted. */
+  print?: Effect
   pattern: PatternId
   patternColor: string
   patternOpacity: number

@@ -1,3 +1,4 @@
+import { type Brand, brandAsset, brandOf } from './brands'
 import { createImage } from './create'
 import { boxBounds, intersects } from './geometry'
 import type {
@@ -48,7 +49,8 @@ export function logoSpot(design: Design, selection: string[] = []) {
       chosen.length === 1 ? layer.type === 'mark' : isStandIn(layer),
     )
   if (picked) return picked
-  const logo = shown.find(isLogo)
+  // The logos of a tech stack are not the design's own logo.
+  const logo = shown.find((layer) => isLogo(layer) && !brandOf(layer.asset))
   if (logo) return logo
   return shown
     .filter(isStandIn)
@@ -114,4 +116,86 @@ export function withLogo(
   const size = contain(ratio, design.width * 0.3, short * 0.13)
   const layer = createImage({ ...plain, ...size, ...freeCorner(design, size) })
   return { design: { ...design, layers: [...design.layers, layer] }, layer }
+}
+
+const brandImage = (brand: Brand, onDark: boolean) => ({
+  asset: brandAsset(brand, onDark),
+  ratio: 1,
+  name: brand.name,
+  logo: true,
+  radius: 0,
+  shadow: 0,
+})
+
+/** A brand's logo as a layer, by its center. */
+export const createBrand = (
+  brand: Brand,
+  x: number,
+  y: number,
+  size: number,
+  onDark = false,
+) => createImage({ ...brandImage(brand, onDark), x, y, width: size })
+
+/**
+ * Adds a brand's logo. It takes the place of one layer when that is asked for.
+ * Otherwise it lands next to the brand that is selected, so a few in a row
+ * make a row.
+ */
+export function withBrand(
+  design: Design,
+  brand: Brand,
+  { swap, beside }: { swap?: string; beside?: string } = {},
+) {
+  const old = design.layers.find(({ id }) => id === swap)
+  if (old) {
+    const size = Math.min(old.width, old.height)
+    const layer = {
+      ...createBrand(brand, old.x, old.y, size),
+      id: old.id,
+      rotation: old.rotation,
+      opacity: old.opacity,
+      ...(old.group && { group: old.group }),
+    }
+    const layers = design.layers.map((item) => (item === old ? layer : item))
+    return { design: { ...design, layers }, layer }
+  }
+  const isBrand = (layer: Layer) =>
+    isLogo(layer) && Boolean(brandOf(layer.asset))
+  const last = design.layers.find(
+    (layer) => layer.id === beside && isBrand(layer),
+  )
+  const size = last?.width ?? design.width * 0.1
+  const step = size * 1.5
+  if (!last) {
+    const { width, height } = design
+    const layer = createBrand(brand, width / 2, height / 2, size)
+    return { design: { ...design, layers: [...design.layers, layer] }, layer }
+  }
+  // The row it joins: logos as large, as high, and a step from one another.
+  const level = design.layers
+    .filter(
+      (layer) =>
+        isBrand(layer) &&
+        Math.abs(layer.y - last.y) < 1 &&
+        Math.abs(layer.width - size) < 1,
+    )
+    .sort((one, other) => one.x - other.x)
+  const even = level.every(
+    ({ x }, i) => !i || Math.abs(x - level[i - 1].x - step) < 1,
+  )
+  const row = even ? level : [last]
+  const middle = (row[0].x + row[row.length - 1].x) / 2
+  const full = (row.length + 1) * step > design.width * 0.96
+  const layer = createBrand(
+    brand,
+    full ? middle : row[row.length - 1].x + step / 2,
+    full ? last.y + step : last.y,
+    size,
+  )
+  // Everything moves half a step, so the row keeps its middle.
+  const moved = new Set(full ? [] : row.map(({ id }) => id))
+  const layers = design.layers.map((item) =>
+    moved.has(item.id) ? { ...item, x: item.x - step / 2 } : item,
+  )
+  return { design: { ...design, layers: [...layers, layer] }, layer }
 }

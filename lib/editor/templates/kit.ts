@@ -7,10 +7,14 @@ import {
   defaultBackdrop,
 } from '../create'
 import { framedHeight } from '../frames'
+import type { GalleryId } from '../gallery'
+import { clearGlass } from '../glass'
 import { samples } from '../samples'
 import type {
+  ArtworkId,
   Backdrop,
   Design,
+  Glass,
   ImageLayer,
   Layer,
   MarkId,
@@ -20,11 +24,12 @@ import type {
 
 export type TemplateGroup =
   | 'Launch'
+  | 'Code'
+  | 'Data'
   | 'Writing'
   | 'Portfolio'
-  | 'Docs'
-  | 'Originals'
   | 'Glass'
+  | 'Art'
 
 export type Template = {
   id: string
@@ -101,6 +106,31 @@ export const block = (
 
 export const backdrop = (patch: Partial<Backdrop>): Backdrop => ({
   ...defaultBackdrop,
+  ...patch,
+})
+
+/** A gallery photo behind everything. */
+export const wall = (wallpaper: GalleryId) =>
+  backdrop({ kind: 'wallpaper', wallpaper })
+
+/** A painted scene, shown with its own brushwork. */
+export const artwork = (
+  scene: ArtworkId,
+  ink: string,
+  paper: string,
+  patch: Partial<Backdrop> = {},
+) =>
+  backdrop({
+    kind: 'scene',
+    scene,
+    density: 50,
+    seed: 0,
+    ...patch,
+    effect: { ...defaultBackdrop.effect, kind: 'none', ink, paper },
+  })
+
+export const clear = (patch: Partial<Glass> = {}): Glass => ({
+  ...clearGlass,
   ...patch,
 })
 

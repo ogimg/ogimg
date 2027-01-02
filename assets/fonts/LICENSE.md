@@ -1,7 +1,7 @@
 # Font licenses
 
-The fonts in this folder are Latin subsets, packaged by [Fontsource](https://fontsource.org), except for `dai-viet`.
-Each one is distributed under the SIL Open Font License 1.1, printed below.
+The fonts in this folder are Latin subsets, packaged by [Fontsource](https://fontsource.org), except for `dai-viet`, `geist-pixel`, `geist-pixel-dots`, `pasture` and `pasture-stitch`.
+All but the last two are distributed under the SIL Open Font License 1.1, printed below.
 
 - `anton`: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 - `archivo-black`: Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
@@ -19,6 +19,7 @@ Each one is distributed under the SIL Open Font License 1.1, printed below.
 - `fraunces`: Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 - `geist`: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 - `geist-mono`: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+- `geist-pixel`, `geist-pixel-dots`: Copyright (c) 2023 Vercel, in collaboration with basement.studio (https://github.com/vercel/geist-font)
 - `gloock`: Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock)
 - `gochi-hand`: Copyright (c) 2011, Juan Pablo del Peral (juandelperal@htfonts.com), with Reserved Font Names "Gochi" and "Gochi Hand"
 - `host-grotesk`: Copyright 2023 The Host Grotesk Project Authors (https://github.com/Element-Type/HostGrotesk)
@@ -29,6 +30,7 @@ Each one is distributed under the SIL Open Font License 1.1, printed below.
 - `jetbrains-mono`: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 - `lora`: Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
 - `manrope`: Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+- `mynerve`: Copyright 2022 The Mynerve Project Authors (https://github.com/carolinashort/MyNerve)
 - `newsreader`: Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 - `outfit`: Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
 - `playfair-display`: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display"
@@ -42,6 +44,13 @@ Each one is distributed under the SIL Open Font License 1.1, printed below.
 - `syne`: Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
 - `unbounded`: Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 - `young-serif`: Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
+
+## Pasture and Pasture Stitch
+
+Two outline fonts made for ogimg. Every pixel of a bitmap font from the X Window System, in 18 and 10 points, became a square or a stitch.
+They may be used, changed and shared freely under the terms of that font:
+
+> Copyright 1984-1989, 1994 Adobe Systems Incorporated. Copyright 1988, 1994 Digital Equipment Corporation. Adobe is a trademark of Adobe Systems Incorporated which may be registered in certain jurisdictions. Permission to use these trademarks is hereby granted only in association with the images described in this file. Permission to use, copy, modify, distribute and sell this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notices appear in all copies and that both those copyright notices and this permission notice appear in supporting documentation, and that the names of Adobe Systems and Digital Equipment Corporation not be used in advertising or publicity pertaining to distribution of the software without specific, written prior permission. Adobe Systems and Digital Equipment Corporation make no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
 
 ---
 

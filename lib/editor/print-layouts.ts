@@ -1,4 +1,6 @@
 export const layoutNames = {
+  sections: 'Sections',
+  page: 'Page',
   drafting: 'Drafting',
   hairline: 'Hairline',
   rails: 'Rails',
@@ -31,7 +33,7 @@ export function layoutDefaults(id: LayoutId): LayoutSettings {
     weight: 1,
     spacing: id === 'drafting' ? 30 : 14,
     opacity: id === 'drafting' ? 56 : 34,
-    margin: 10,
+    margin: id === 'page' || id === 'sections' ? 7 : 10,
   }
 }
 

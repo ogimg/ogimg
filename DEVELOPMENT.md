@@ -5,7 +5,7 @@ How ogimg is put together, and how to add to it. To get it running, see [Run loc
 - [Project structure](#project-structure)
 - [Website capture](#website-capture)
 - [Checks](#checks)
-- Add a [template](#add-a-template), [component](#add-a-component), [look](#add-a-look), [gradient](#add-a-gradient), [wallpaper](#add-a-wallpaper), [scene](#add-a-scene), [font](#add-a-font), [sound pack](#add-a-sound-pack) or [sponsor](#add-a-sponsor-or-a-contact-address)
+- Add a [template](#add-a-template), [component](#add-a-component), [logo](#add-a-logo), [look](#add-a-look), [gradient](#add-a-gradient), [wallpaper](#add-a-wallpaper), [scene](#add-a-scene), [font](#add-a-font), [sound pack](#add-a-sound-pack) or [sponsor](#add-a-sponsor-or-a-contact-address)
 
 ## Project structure
 
@@ -57,11 +57,15 @@ npm run build
 
 ## Add a template
 
-Add an entry to `lib/editor/templates/studio.ts`. Text is placed by its aligned edge and top, in canvas pixels. `npm test` checks that ids are unique and every image exists.
+Add an entry to a file in `lib/editor/templates`. Drawings for the backdrop live in `lib/render/lines.ts` and `lib/render/soft.ts`. Text is placed by its aligned edge and top, in canvas pixels. `npm test` checks that ids are unique and every image exists.
 
 ## Add a component
 
 A component is a function in `lib/editor/parts` that receives the design's colors and returns layers, placed from its own top left corner. Add it to one of the five lists and it appears in the Components panel, measured, scaled and grouped.
+
+## Add a logo
+
+Put a square SVG in `public/logos`, and a second one ending in `-dark` if it is hard to see on black. Then add its name to `lib/editor/brands.ts`. `npm test` checks that every file is there.
 
 ## Add a look
 

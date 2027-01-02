@@ -25,6 +25,10 @@ const rings = [-2.7, 0, 2.7].map(
     `M${4.6 + shift} ${19.4 + shift}a5.6 10.5 45 1 1 14.8-14.8a5.6 10.5 45 1 1-14.8 14.8Z`,
 )
 
+/** A small ring, for the commits that lines run between. */
+const dot = (x: number, y: number, r = 2.7) =>
+  `M${x} ${y - r}a${r} ${r} 0 1 1 0 ${r * 2}a${r} ${r} 0 0 1 0-${r * 2}Z`
+
 export const marks: Record<MarkId, Mark> = {
   ogimg: {
     label: 'ogimg',
@@ -185,6 +189,103 @@ export const marks: Record<MarkId, Mark> = {
     mode: 'fill',
     paths: [
       'M12 2a5 5 0 1 1 0 10a5 5 0 0 1 0-10ZM12 14c5 0 9 2.6 9 6.2 0 1.1-.8 1.8-1.9 1.8H4.9C3.8 22 3 21.3 3 20.2 3 16.6 7 14 12 14Z',
+    ],
+  },
+  clover: {
+    label: 'Clover',
+    mode: 'fill',
+    paths: [
+      'M11.4 11.4H6.3a4.9 4.9 0 1 1 5.1-5.1ZM12.6 11.4V6.3a4.9 4.9 0 1 1 5.1 5.1ZM12.6 12.6h5.1a4.9 4.9 0 1 1-5.1 5.1ZM11.4 12.6v5.1a4.9 4.9 0 1 1-5.1-5.1Z',
+    ],
+  },
+  arch: {
+    label: 'Arch',
+    mode: 'fill',
+    paths: [
+      'M1.5 22V12.5a10.5 10.5 0 0 1 21 0V22h-4.2v-9.5a6.3 6.3 0 0 0-12.6 0V22Z',
+      'M8 22v-9.5a4 4 0 0 1 8 0V22Z',
+    ],
+  },
+  moon: {
+    label: 'Moon',
+    mode: 'fill',
+    paths: ['M13.2 1.6A10.4 10.4 0 1 0 22.4 14.6 8.2 8.2 0 0 1 13.2 1.6Z'],
+  },
+  drop: {
+    label: 'Drop',
+    mode: 'fill',
+    paths: [
+      'M12 1.2c4.9 5.3 8 9.3 8 13.6a8 8 0 0 1-16 0c0-4.3 3.1-8.3 8-13.6Z',
+    ],
+  },
+  steps: {
+    label: 'Steps',
+    mode: 'fill',
+    paths: ['M2 22v-6.4h6V9.2h6V2.8h8V22Z'],
+  },
+  pinwheel: {
+    label: 'Pinwheel',
+    mode: 'fill',
+    paths: [
+      'M11.4 1.5v9.9H1.5a9.9 9.9 0 0 1 9.9-9.9ZM22.5 11.4h-9.9V1.5a9.9 9.9 0 0 1 9.9 9.9ZM12.6 22.5v-9.9h9.9a9.9 9.9 0 0 1-9.9 9.9ZM1.5 12.6h9.9v9.9a9.9 9.9 0 0 1-9.9-9.9Z',
+    ],
+  },
+  hourglass: {
+    label: 'Hourglass',
+    mode: 'fill',
+    paths: ['M3.4 2h17.2L12 11.6ZM12 12.4 20.6 22H3.4Z'],
+  },
+  branch: {
+    label: 'Branch',
+    mode: 'stroke',
+    paths: [
+      dot(6, 19),
+      dot(6, 5),
+      dot(18, 7),
+      'M6 7.7v8.6',
+      'M18 9.7c0 4-3 5.3-6.6 5.3-3 0-5 .4-5.4 1.3',
+    ],
+  },
+  pull: {
+    label: 'Pull request',
+    mode: 'stroke',
+    paths: [
+      dot(5, 5),
+      dot(5, 19),
+      dot(19, 19),
+      'M5 7.7v8.6',
+      'M19 16.3V9a4 4 0 0 0-4-4h-3',
+      'M14.8 2 11.8 5l3 3',
+    ],
+  },
+  merge: {
+    label: 'Merge',
+    mode: 'stroke',
+    paths: [
+      dot(5.5, 5),
+      dot(5.5, 19),
+      dot(18.5, 13),
+      'M5.5 7.7v8.6',
+      'M5.9 7.6c.8 3.4 4.3 5.4 9.9 5.4',
+    ],
+  },
+  fork: {
+    label: 'Fork',
+    mode: 'stroke',
+    paths: [
+      dot(5.5, 5),
+      dot(18.5, 5),
+      dot(12, 19),
+      'M5.5 7.7v1.5a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3V7.7',
+      'M12 12.2v4.1',
+    ],
+  },
+  issue: {
+    label: 'Issue',
+    mode: 'stroke',
+    paths: [
+      'M12 2.2a9.8 9.8 0 1 1 0 19.6a9.8 9.8 0 0 1 0-19.6Z',
+      dot(12, 12, 1.2),
     ],
   },
 }

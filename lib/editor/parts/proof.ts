@@ -34,8 +34,8 @@ export const proofParts: Part[] = [
     group: 'Proof',
     build: ({ ink, quiet }) =>
       [
-        ['50+', 'wallpapers'],
-        ['39', 'fonts'],
+        ['70+', 'wallpapers'],
+        ['44', 'fonts'],
         ['0', 'sign-ups'],
       ].flatMap(([value, label], i) => [
         ...(i

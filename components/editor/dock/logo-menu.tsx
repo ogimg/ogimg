@@ -1,7 +1,7 @@
 'use client'
 
 import { Hexagon, Upload, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -10,13 +10,16 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Tooltip } from '@/components/ui/tooltip'
+import { isLogo } from '@/lib/editor/logo'
 import { AssetImage } from '../asset-image'
+import { BrandPicker } from '../brand-picker'
+import { useEditorStore } from '../context'
 import { useLogos } from '../logos'
 import { pickFile } from '../pick-file'
 import { useCommands } from '../use-commands'
 import { DockButton } from './button'
 
-/** Upload a logo once, then it is one press away in every design. */
+/** Your own logos, and those of the languages and tools you work with. */
 export function LogoMenu({
   open,
   onOpenChange,
@@ -27,6 +30,20 @@ export function LogoMenu({
   const commands = useCommands()
   const { logos, load, forget } = useLogos()
   useEffect(load, [load])
+  const store = useEditorStore()
+  /**
+   * An icon or a logo that was selected before the menu opened is swapped by
+   * the first press. The ones after that land next to it.
+   */
+  const swap = useRef<string>(undefined)
+  useEffect(() => {
+    if (!open) return
+    const { design, selection } = store.getState()
+    const only = selection.length === 1 && selection[0]
+    const layer = design.layers.find(({ id }) => id === only)
+    swap.current =
+      layer && (layer.type === 'mark' || isLogo(layer)) ? layer.id : undefined
+  }, [open, store])
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <Tooltip label="Logo" keys="G">
@@ -37,12 +54,12 @@ export function LogoMenu({
       <PopoverContent
         side="top"
         sideOffset={14}
-        className="w-[284px]"
+        className="w-[316px]"
         // Focus stays on the canvas, so its shortcuts keep working.
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         {logos.length > 0 && (
-          <ul className="mb-2 grid grid-cols-3 gap-2">
+          <ul className="mb-2 grid grid-cols-4 gap-2">
             {logos.map((logo) => (
               <li key={logo.asset} className="group relative">
                 <PopoverClose
@@ -79,10 +96,14 @@ export function LogoMenu({
         >
           <Upload /> Upload a logo
         </Button>
-        <p className="px-1 pt-2.5 pb-1 text-[12px] text-muted-foreground leading-snug">
-          SVG or a see-through PNG works best. It takes the place of the icon in
-          a template.
-        </p>
+        <div className="mt-2 border-hairline border-t pt-2">
+          <BrandPicker
+            onPick={(brand) => {
+              commands.addBrand(brand, swap.current)
+              swap.current = undefined
+            }}
+          />
+        </div>
       </PopoverContent>
     </Popover>
   )

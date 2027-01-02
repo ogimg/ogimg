@@ -1,8 +1,9 @@
 'use client'
 
 import {
-  BookOpen,
   Briefcase,
+  ChartSpline,
+  CodeXml,
   Droplet,
   type LucideIcon,
   PenLine,
@@ -25,11 +26,12 @@ import { SitesCard } from './sites-card'
 
 const groupIcons: Record<Template['group'], LucideIcon> = {
   Launch: Rocket,
-  Glass: Droplet,
-  Originals: Sparkle,
+  Code: CodeXml,
+  Data: ChartSpline,
   Writing: PenLine,
   Portfolio: Briefcase,
-  Docs: BookOpen,
+  Glass: Droplet,
+  Art: Sparkle,
 }
 
 export function TemplatesPanel({

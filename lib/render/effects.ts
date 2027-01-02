@@ -67,6 +67,33 @@ export function quantize(
 }
 
 const levels = 3
+
+/** A scan that keeps its colors: the same diffusion, once for each channel. */
+function diffuseColors({ cols, rows }: Field, pixels: Uint8ClampedArray) {
+  const output = new Uint8ClampedArray(pixels)
+  const channel = new Float32Array(cols * rows)
+  for (let c = 0; c < 3; c++) {
+    for (let i = 0; i < channel.length; i++)
+      channel[i] = (pixels[i * 4 + c] / 255) * levels
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x
+        const value = Math.min(levels, Math.max(0, Math.round(channel[i])))
+        output[i * 4 + c] = (value / levels) * 255
+        const share = (channel[i] - value) / 8
+        if (x + 1 < cols) channel[i + 1] += share
+        if (x + 2 < cols) channel[i + 2] += share
+        if (y + 1 < rows) {
+          if (x > 0) channel[i + cols - 1] += share
+          channel[i + cols] += share
+          if (x + 1 < cols) channel[i + cols + 1] += share
+        }
+        if (y + 2 < rows) channel[i + cols * 2] += share
+      }
+    }
+  }
+  return output
+}
 const glyphs = ' .:-=+*#%@'
 
 function drawCells(
@@ -85,10 +112,17 @@ function drawCells(
   const mask = useColor
     ? null
     : quantize(field, effect.kind === 'diffuse' ? 'diffuse' : 'dither')
+  const scanned =
+    useColor && effect.kind === 'diffuse' ? diffuseColors(field, pixels) : null
   for (let i = 0; i < cols * rows; i++) {
     const at = i * 4
     const alpha = pixels ? pixels[at + 3] : 255
     if (alpha < 110) continue
+    if (scanned) {
+      image.data.set(scanned.subarray(at, at + 3), at)
+      image.data[at + 3] = 255
+      continue
+    }
     if (useColor) {
       const threshold =
         bayer8[((Math.floor(i / cols) & 7) << 3) | ((i % cols) & 7)]
@@ -119,6 +153,14 @@ function cellColor(field: Field, effect: Effect, index: number) {
   return `rgb(${pixels[at]},${pixels[at + 1]},${pixels[at + 2]})`
 }
 
+/** The glyph shows how light a cell is, so on dark paper its color is vivid. */
+function glyphColor(pixels: Uint8ClampedArray, at: number) {
+  const top = Math.max(pixels[at], pixels[at + 1], pixels[at + 2], 1)
+  const lift = Math.max(1, Math.min(6, 235 / top))
+  const [r, g, b] = [0, 1, 2].map((c) => Math.round(pixels[at + c] * lift))
+  return `rgb(${r},${g},${b})`
+}
+
 const covered = (field: Field, index: number) =>
   !field.pixels || field.pixels[index * 4 + 3] > 110
 
@@ -131,7 +173,8 @@ function drawPaper(
 ) {
   if (!effect.paper) return
   ctx.fillStyle = effect.paper
-  if (!field.pixels) {
+  // In one piece when nothing shows through, so no seams are left between rows.
+  if (field.density.every((_, i) => covered(field, i))) {
     ctx.fillRect(0, 0, width, height)
     return
   }
@@ -194,9 +237,11 @@ function drawAscii(
   height: number,
 ) {
   drawPaper(ctx, field, effect, width, height)
-  const { cols, rows, density } = field
+  const { cols, rows, density, pixels } = field
   const w = width / cols
   const h = height / rows
+  const vivid =
+    effect.color && pixels && effect.paper && luminance(effect.paper) < 0.2
   ctx.font = `600 ${h * 1.02}px ui-monospace, Menlo, Consolas, monospace`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -205,10 +250,14 @@ function drawAscii(
     for (let col = 0; col < cols; col++) {
       const i = row * cols + col
       if (!covered(field, i)) continue
-      const value = effect.color ? Math.max(0.5, density[i]) : density[i]
+      const value =
+        effect.color && !vivid ? Math.max(0.5, density[i]) : density[i]
       const glyph = glyphs[Math.min(9, Math.floor(value * 10))]
       if (glyph === ' ') continue
-      if (effect.color) ctx.fillStyle = cellColor(field, effect, i)
+      if (effect.color)
+        ctx.fillStyle = vivid
+          ? glyphColor(pixels, i * 4)
+          : cellColor(field, effect, i)
       ctx.fillText(glyph, (col + 0.5) * w, (row + 0.5) * h)
     }
   }

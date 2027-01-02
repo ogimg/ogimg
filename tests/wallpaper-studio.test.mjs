@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { isHex } from '../lib/editor/color.ts'
-import { defaultBackdrop } from '../lib/editor/create.ts'
+import {
+  backdropPaper,
+  defaultBackdrop,
+  noEffect,
+} from '../lib/editor/create.ts'
 import {
   galleryGroups,
   galleryIds,
@@ -70,4 +74,17 @@ test('shuffle respects color locks and always produces editable shape and surfac
   const next = shuffleStudio(gradient, false, pixel)
   assert.equal(next.studio.surface, 'Pixel')
   assert.equal(next.studio.size, 54)
+})
+
+test('a wallpaper is only printed when it is asked for', () => {
+  // Designs saved before this carry an effect that wallpapers never used.
+  assert.equal(defaultBackdrop.print, undefined)
+  const wallpaper = { ...defaultBackdrop, kind: 'wallpaper' }
+  const plain = backdropPaper(wallpaper)
+  const print = { ...noEffect, paper: '#123456' }
+  assert.equal(backdropPaper({ ...wallpaper, print }), plain)
+  assert.equal(
+    backdropPaper({ ...wallpaper, print: { ...print, kind: 'dither' } }),
+    '#123456',
+  )
 })

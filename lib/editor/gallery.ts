@@ -31,10 +31,56 @@ export const gallery = {
   'lotus-hour': 'Lotus Hour',
   'sea-glass': 'Sea Glass',
   'summer-rush': 'Summer Rush',
+  hillside: 'Hillside',
+  'white-meadow': 'White Meadow',
+  lavender: 'Lavender',
+  barley: 'Barley',
+  cosmos: 'Cosmos',
+  nightfield: 'Night Field',
+  sunrise: 'Sunrise',
+  sunset: 'Sunset',
+  'reeded-dawn': 'Reeded Dawn',
+  'reeded-tide': 'Reeded Tide',
+  'reeded-dusk': 'Reeded Dusk',
+  'velvet-stage': 'Velvet Stage',
+  'polar-stage': 'Polar Stage',
+  'cobalt-paper': 'Cobalt Paper',
+  'coastal-cliffs': 'Coastal Cliffs',
+  'beach-dunes': 'Beach Dunes',
+  'alpine-lake': 'Alpine Lake',
+  'cofounder-meadow': 'Cofounder Meadow',
 }
 export type GalleryId = keyof typeof gallery
 export const galleryIds = Object.keys(gallery) as GalleryId[]
 export const galleryGroups: { title: string; ids: GalleryId[] }[] = [
+  {
+    title: 'People in nature',
+    ids: ['coastal-cliffs', 'beach-dunes', 'alpine-lake', 'cofounder-meadow'],
+  },
+  {
+    title: 'Meadows',
+    ids: [
+      'hillside',
+      'white-meadow',
+      'lavender',
+      'barley',
+      'cosmos',
+      'nightfield',
+      'sunrise',
+      'sunset',
+    ],
+  },
+  {
+    title: 'Stage & paper',
+    ids: [
+      'reeded-dawn',
+      'reeded-tide',
+      'reeded-dusk',
+      'velvet-stage',
+      'polar-stage',
+      'cobalt-paper',
+    ],
+  },
   {
     title: 'Abstract',
     ids: [

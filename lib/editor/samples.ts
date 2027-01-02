@@ -22,6 +22,10 @@ export const samples = {
   swatches: { asset: '/samples/swatches.webp', ratio: 1200 / 1015 },
   summit: { asset: '/samples/summit.webp', ratio: 1500 / 860 },
   ring: { asset: '/samples/ring.webp', ratio: 1500 / 1000 },
+  /** Modelled for ogimg: a glossy flower, and a ball in greys that is meant to
+   * be printed with an effect. */
+  bloom: { asset: '/samples/bloom.webp', ratio: 1 },
+  ball: { asset: '/samples/ball.webp', ratio: 1 },
 } as const
 
 export type PagePart = {

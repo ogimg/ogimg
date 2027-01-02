@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { brandAsset, getBrand } from '../lib/editor/brands.ts'
 import {
   createDesign,
   createImage,
   createMark,
   createShape,
 } from '../lib/editor/create.ts'
-import { isLogo, logoSpot, withLogo } from '../lib/editor/logo.ts'
+import { isLogo, logoSpot, withBrand, withLogo } from '../lib/editor/logo.ts'
 import { findTemplate } from '../lib/editor/templates/index.ts'
 
 const logo = { asset: 'asset-1', ratio: 2, name: 'Brand' }
@@ -44,4 +45,24 @@ test('icons that are not a brand stay, unless they were picked', () => {
   assert.equal(logoSpot(design), undefined)
   assert.equal(logoSpot(design, ['p']), undefined)
   assert.equal(logoSpot(design, ['s']), search)
+})
+
+test('logos of brands line up around the middle, and can be swapped', () => {
+  let design = createDesign()
+  let beside
+  for (const id of ['react', 'nextjs', 'github']) {
+    const placed = withBrand(design, getBrand(id), { beside })
+    design = placed.design
+    beside = placed.layer.id
+  }
+  const [first, second, third] = design.layers
+  assert.equal(second.x, design.width / 2)
+  assert.equal(second.x - first.x, third.x - second.x)
+  assert.ok(design.layers.every(({ y }) => y === design.height / 2))
+
+  const swapped = withBrand(design, getBrand('vue'), { swap: second.id })
+  assert.equal(swapped.design.layers.length, 3)
+  assert.equal(swapped.layer.id, second.id)
+  assert.equal(swapped.layer.x, second.x)
+  assert.equal(swapped.layer.asset, brandAsset(getBrand('vue')))
 })

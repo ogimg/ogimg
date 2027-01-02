@@ -10,6 +10,7 @@ import {
   type EditorStore,
 } from '@/lib/editor/store'
 import type { Design, Layer } from '@/lib/editor/types'
+import { matchBrands } from '@/lib/render/logo'
 import { keepReadable } from '@/lib/render/readable'
 
 /** The free space on the stage and the artboard that has to fit in it. */
@@ -126,7 +127,9 @@ export function EditorProvider({
   children: ReactNode
 }) {
   const [value] = useState(() => ({
-    store: createEditorStore(design, { onBackdrop: keepReadable }),
+    store: createEditorStore(design, {
+      onBackdrop: (next) => matchBrands(keepReadable(next)),
+    }),
     view: createViewStore(),
   }))
   return <EditorContext value={value}>{children}</EditorContext>
