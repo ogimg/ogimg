@@ -5,6 +5,7 @@ import { Features } from '@/components/landing/features'
 import { Hero } from '@/components/landing/hero'
 import { Playground } from '@/components/landing/playground'
 import { Section } from '@/components/landing/sections'
+import { Stock } from '@/components/landing/stock'
 import { Footer } from '@/components/layout/footer'
 import { Hairline, PageSection, Rails } from '@/components/layout/hairline'
 import { Navbar } from '@/components/layout/navbar'
@@ -62,6 +63,14 @@ export default function Home() {
             <BlurIn>
               <Section id="templates" />
             </BlurIn>
+          </PageSection>
+          <PageSection
+            id="stock"
+            className="pb-0 md:pb-0"
+            title="There is plenty to work with"
+            intro="All of it is free, and every piece opens in the editor."
+          >
+            <Stock />
           </PageSection>
           <PageSection id="faq" title="Good to know">
             <Faq />

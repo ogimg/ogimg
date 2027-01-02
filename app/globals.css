@@ -552,6 +552,18 @@
 @utility wheel {
   animation: wheel 1500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+/*
+ * A strip that slides a little as the page scrolls past it. It starts and ends
+ * `--drift` to the side. Browsers that cannot do this show it standing still.
+ */
+@utility drift {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
 @utility star-land {
   animation: star-land 620ms 1250ms var(--ease-out) both;
 }
@@ -564,6 +576,15 @@
 @keyframes wheel {
   from {
     transform: translateY(0);
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: calc(var(--drift) * -1) 0;
+  }
+  to {
+    translate: var(--drift) 0;
   }
 }
 

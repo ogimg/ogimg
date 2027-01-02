@@ -1,3 +1,4 @@
+import { parts } from '@/lib/editor/parts'
 import { wallpaperCount } from '../own'
 import { Demo } from './demos'
 import { Feature } from './feature'
@@ -30,7 +31,7 @@ export function Features() {
       <Feature
         className="lg:col-span-5"
         title="Drop in a component"
-        text="Code, charts, checklists, buttons and 30 more. They take on your colors and stay editable."
+        text={`Code, charts, checklists, buttons and ${parts.length - 4} more. They take on your colors and stay editable.`}
       >
         <Demo id="parts" />
       </Feature>

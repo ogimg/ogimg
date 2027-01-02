@@ -2,6 +2,7 @@
 
 import { useInView } from 'motion/react'
 import { useId, useRef } from 'react'
+import { RollingNumber } from '@/components/motion/rolling-number'
 import { cn } from '@/lib/utils'
 
 /** Five points, counted from the top, on a circle of `radius`. */
@@ -63,37 +64,6 @@ function GoldStar({ play }: { play: string }) {
   )
 }
 
-/** One wheel of the counter. Each wheel to the right goes round once more. */
-function Wheel({
-  digit,
-  place,
-  play,
-}: {
-  digit: number
-  place: number
-  play: string
-}) {
-  const last = Math.min(place, 2) * 10 + digit
-  return (
-    <span className="mask-y-from-80% block h-6 overflow-hidden">
-      <span
-        className={cn('wheel block', play)}
-        style={{
-          transform: `translateY(${last * -1.5}rem)`,
-          animationDelay: `${450 + place * 90}ms`,
-        }}
-      >
-        {Array.from({ length: last + 1 }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a wheel never changes its order.
-          <span key={i} className="block h-6 leading-6">
-            {i % 10}
-          </span>
-        ))}
-      </span>
-    </span>
-  )
-}
-
 /** The stars on GitHub. They are counted up once, when they come into view. */
 export function StarCount({ stars }: { stars: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -106,18 +76,7 @@ export function StarCount({ stars }: { stars: string }) {
     >
       <GoldStar play={play} />
       <span className="sr-only">{stars} stars</span>
-      <span aria-hidden className="flex tabular-nums">
-        {Array.from(stars, (sign, i) => {
-          const key = `${i}${sign}`
-          return /\d/.test(sign) ? (
-            <Wheel key={key} digit={Number(sign)} place={i} play={play} />
-          ) : (
-            <span key={key} className="leading-6">
-              {sign}
-            </span>
-          )
-        })}
-      </span>
+      <RollingNumber value={stars} delay={450} className="leading-6" />
     </span>
   )
 }
