@@ -67,10 +67,11 @@ export function DesignsMenu() {
 
   async function remove(item: SavedDesign) {
     const sure = await confirm({
-      title: `Delete ${item.design.name}?`,
+      title: `Delete “${item.design.name}”?`,
       description:
         'It is only saved in this browser, so there is no other copy.',
       action: 'Delete',
+      designs: [item.design],
     })
     if (!sure) return
     await deleteDesign(item.id)

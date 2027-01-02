@@ -154,6 +154,8 @@ Every setting is one of the components in `components/fields`:
 | New colors, new layout | The icon turns half a circle with every press |
 | Theme | A clean edge wipes across the page in 700ms. Dark comes down from the top, light comes up from the bottom |
 | Looks on the homepage | One dissolves into the next every 2.8s while in view, and stops as soon as the pointer enters |
+| The 404 | The O simmers: its light pixels warm up and steam climbs pixel by pixel |
+| Stars on GitHub | The digits roll up like a counter the first time they are seen, then the gold star lands. It turns to its next point on hover |
 | Clouds in the hero | They lie along the bottom of the window on any screen. Beside the canvas the dots thin out, then turn pale |
 | Pointer over the clouds | The mist parts around it, is drawn along, gathers at the edge and slowly closes again. It opens with the movement and relaxes when the pointer rests (`components/dither/wind.ts`). Only the clouds move: every dot stays on its grid, so the print has no noise and no lines. The clear sky does not react, and neither does a press |
 | The keyboard | A key lights up in ink and sinks within one frame, and rises in 150ms. It types by itself until someone joins in |

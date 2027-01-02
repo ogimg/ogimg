@@ -1,4 +1,5 @@
-import { Github, Star } from 'lucide-react'
+import { Github } from 'lucide-react'
+import { StarCount } from '@/components/site/star-count'
 import { Button } from '@/components/ui/button'
 import { SOCIAL_LINKS } from '@/constants/site'
 import { githubStars } from '@/lib/github-stars'
@@ -15,13 +16,14 @@ export async function StarButton({ quiet = false }: { quiet?: boolean }) {
       size={quiet ? 'md' : 'lg'}
       asChild
     >
-      <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer">
+      <a
+        href={SOCIAL_LINKS.github}
+        target="_blank"
+        rel="noreferrer"
+        className="group/star"
+      >
         <Github /> Star on GitHub
-        {stars && (
-          <span className="ml-1 flex items-center gap-1 border-current/20 border-l pl-3 tabular-nums">
-            <Star className="size-3.5! fill-current" /> {stars}
-          </span>
-        )}
+        {stars && <StarCount stars={stars} />}
       </a>
     </Button>
   )

@@ -7,10 +7,10 @@
  */
 export const samples = {
   /** ogimg itself, used where the landing page needs a real product. */
-  editor: { asset: '/samples/editor.webp', ratio: 2400 / 1500 },
+  editor: { asset: '/samples/editor.webp', ratio: 2240 / 1720 },
   /** Two close-ups of the editor, for notes on a screenshot. */
-  uiExport: { asset: '/samples/ui-export.webp', ratio: 292 / 208 },
-  uiDetails: { asset: '/samples/ui-details.webp', ratio: 371 / 327 },
+  uiExport: { asset: '/samples/ui-export.webp', ratio: 948 / 954 },
+  uiDetails: { asset: '/samples/ui-details.webp', ratio: 1317 / 1284 },
   /** A cover made and exported with ogimg. */
   cover: { asset: '/samples/pixel-cover.webp', ratio: 2400 / 1500 },
   board: { asset: '/samples/board.webp', ratio: 2400 / 1500 },

@@ -472,6 +472,45 @@
   }
 }
 
+/* Steam in whole pixels. A pixel is one unit of the drawing it is in. */
+@keyframes steam {
+  50% {
+    translate: 0 -1px;
+    opacity: 0.35;
+  }
+}
+
+/* The 404: steam climbs pixel by pixel while the O warms up. */
+@utility wisp {
+  animation: wisp 2.6s linear infinite both;
+  animation-delay: calc(var(--i) * 200ms - 5.2s);
+}
+@utility warm {
+  animation: warm 5.2s ease-in-out infinite;
+}
+
+@keyframes wisp {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  42% {
+    opacity: var(--thin);
+  }
+}
+
+@keyframes warm {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 /* Presses answer at once and settle quickly. */
 @utility pressable {
   transition:
@@ -499,6 +538,51 @@
   stroke-dasharray: 1.02;
   animation: pen-stroke 420ms var(--ease-out) both;
   animation-delay: calc(900ms + var(--i, 0) * 300ms);
+}
+
+/* The star count: wheels that roll up to their digit, then the star lands. */
+@utility wheel {
+  animation: wheel 1500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@utility star-land {
+  animation: star-land 620ms 1250ms var(--ease-out) both;
+}
+@utility star-spark {
+  transform-origin: center;
+  opacity: 0;
+  animation: star-spark 520ms 1430ms var(--ease-out);
+}
+
+@keyframes wheel {
+  from {
+    transform: translateY(0);
+  }
+}
+
+@keyframes star-land {
+  from {
+    transform: rotate(-72deg);
+  }
+  35% {
+    transform: scale(0.72) rotate(-88deg);
+  }
+  70% {
+    transform: scale(1.18) rotate(4deg);
+  }
+}
+
+@keyframes star-spark {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
 }
 
 @keyframes pen-stroke {
@@ -593,7 +677,15 @@
   .focus-in {
     animation: fade-only 200ms ease both;
   }
-  .pen-stroke {
+  .wisp {
+    animation: none;
+    opacity: var(--thin);
+  }
+  .pen-stroke,
+  .warm,
+  .wheel,
+  .star-land,
+  .star-spark {
     animation: none;
   }
   @keyframes fade-only {

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import { DesignCover } from '@/components/design-cover'
 import { DesignPreview } from '@/components/design-preview'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -123,16 +124,11 @@ export function ProjectCard({ item, projects }: ItemProps) {
         href={address(item)}
         aria-label={`Open ${design.name}`}
         className={cn(
-          'pressable grid aspect-[1200/760] place-items-center overflow-hidden rounded-[22px] bg-panel p-4 shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color,transform] duration-150 hover:outline-ink/50',
+          'pressable block rounded-[20px] shadow-panel outline-2 outline-transparent outline-offset-0 transition-[outline-color,transform] duration-150 hover:outline-ink/50',
           chosen && 'outline-ink hover:outline-ink',
         )}
       >
-        <DesignPreview
-          design={design}
-          width={640}
-          label=""
-          className="!w-auto max-h-full max-w-full rounded-[10px] shadow-panel"
-        />
+        <DesignCover design={design} />
       </Link>
       <Checkbox
         aria-label={`Select ${design.name}`}
@@ -143,7 +139,7 @@ export function ProjectCard({ item, projects }: ItemProps) {
           projects.selected.size > 0 && 'opacity-100',
         )}
       />
-      <div className="mt-3 flex items-start gap-2 pl-1">
+      <div className="mt-3 flex items-center gap-2 pl-1">
         <div className="min-w-0 flex-1">
           <ItemName
             item={item}
@@ -151,10 +147,9 @@ export function ProjectCard({ item, projects }: ItemProps) {
             renaming={renaming}
             onDone={() => setRenaming(false)}
           />
-          <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
+          <p className="mt-0.5 flex gap-2 truncate text-[13px] text-muted-foreground">
             {age(updatedAt)}
-            <span className="text-faint">
-              {'  '}
+            <span className="text-faint tabular-nums">
               {Math.round(design.width)} × {Math.round(design.height)}
             </span>
           </p>

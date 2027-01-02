@@ -1,10 +1,11 @@
-import { ArrowUpRight, Coffee, Github, Heart } from 'lucide-react'
+import { Bug, Heart } from 'lucide-react'
 import type { Metadata } from 'next'
 import { Horizon } from '@/components/dither/horizon'
 import { Hairline } from '@/components/layout/hairline'
+import { NoteCard } from '@/components/site/note-card'
 import { SitePage, SiteSection } from '@/components/site/site-page'
 import { StarButton } from '@/components/site/star-button'
-import { UpiCard } from '@/components/site/upi-card'
+import { CoffeeCard, GitHubCard, UpiCard } from '@/components/site/way-card'
 import { SponsorWall } from '@/components/sponsors'
 import { Button } from '@/components/ui/button'
 import { SPONSORS_LINKS } from '@/constants/constant'
@@ -16,21 +17,6 @@ export const metadata: Metadata = {
     'ogimg is free and open source. These are the people and companies that keep it going, and the ways to join them.',
   alternates: { canonical: '/sponsors' },
 }
-
-const ways = [
-  {
-    name: 'GitHub Sponsors',
-    text: 'Once or every month, through your GitHub account.',
-    href: SPONSORS_LINKS.github,
-    icon: Github,
-  },
-  {
-    name: 'Buy Me a Coffee',
-    text: 'A one-off thank you, with a card.',
-    href: SPONSORS_LINKS.buymeacoffee,
-    icon: Coffee,
-  },
-]
 
 export default function SponsorsPage() {
   return (
@@ -54,32 +40,11 @@ export default function SponsorsPage() {
       </SiteSection>
       <Hairline />
       <SiteSection title="Ways to give" text="Any amount helps.">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {ways.map(({ name, text, href, icon: Icon }) => (
-            <a
-              key={name}
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              className="pressable group grid content-between gap-8 rounded-[22px] bg-panel p-6 shadow-panel"
-            >
-              <span className="flex justify-between">
-                <Icon aria-hidden className="size-6" />
-                <ArrowUpRight
-                  aria-hidden
-                  className="size-4.5 text-faint transition-[color,transform] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
-                />
-              </span>
-              <span>
-                <span className="block font-medium text-[17px]">{name}</span>
-                <span className="text-[15px] text-muted-foreground">
-                  {text}
-                </span>
-              </span>
-            </a>
-          ))}
+        <ul className="grid gap-3.5 md:grid-cols-3">
+          <GitHubCard />
+          <CoffeeCard />
           <UpiCard />
-        </div>
+        </ul>
       </SiteSection>
       <Hairline />
       <SiteSection title="Without money" text="This helps just as much.">
@@ -91,10 +56,17 @@ export default function SponsorsPage() {
               target="_blank"
               rel="noreferrer"
             >
-              Report a problem
+              <Bug className="text-danger" /> Report a problem
             </a>
           </Button>
         </div>
+      </SiteSection>
+      <Hairline />
+      <SiteSection
+        title="Something else in mind?"
+        text="A launch, a longer spot, a partnership. Pick one, and the note is half written."
+      >
+        <NoteCard />
       </SiteSection>
       <div className="relative h-[clamp(260px,34vw,400px)] overflow-hidden">
         <Horizon />

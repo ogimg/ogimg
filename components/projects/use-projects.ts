@@ -93,10 +93,11 @@ export function useProjects() {
       const one = gone.length === 1
       const sure = await confirm({
         title: one
-          ? `Delete ${gone[0].design.name}?`
+          ? `Delete “${gone[0].design.name}”?`
           : `Delete ${count(gone.length)}?`,
         description: `${one ? 'It is' : 'They are'} only saved in this browser, so there is no other copy.`,
         action: 'Delete',
+        designs: gone.map(({ design }) => design),
       })
       if (!sure) return
       for (const { id } of gone) await deleteDesign(id)

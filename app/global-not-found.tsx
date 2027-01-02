@@ -1,7 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { Logo, LogoMark } from '@/components/brand/logo'
+import { Logo } from '@/components/brand/logo'
 import { LogoMenu } from '@/components/brand/logo-menu'
+import { SimmeringMark } from '@/components/brand/simmering-mark'
 import { Horizon } from '@/components/dither/horizon'
 import { InkProvider } from '@/components/theme/ink'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
@@ -12,14 +13,14 @@ export const metadata = { title: 'Page not found – ogimg' }
 
 const order = (index: number) => ({ '--i': index }) as CSSProperties
 
-/** The logo stands in for the zero. */
+/** The logo stands in for the zero, and something is cooking in it. */
 const FourZeroFour = () => (
   <p
     aria-hidden
-    className="focus-in flex items-center font-display font-medium text-[clamp(130px,min(27vw,30svh),340px)] leading-[0.78] tracking-[-0.06em]"
+    className="focus-in flex items-center font-display font-medium text-[clamp(120px,min(27vw,28svh),320px)] leading-[0.78] tracking-[-0.06em]"
   >
     4
-    <LogoMark className="mx-[0.07em] size-[0.7em]" />4
+    <SimmeringMark className="mx-[0.07em] size-[0.7em]" />4
   </p>
 )
 
@@ -44,7 +45,7 @@ export default function NotFound() {
             </LogoMenu>
             <ThemeToggle />
           </header>
-          <main className="grid shrink-0 justify-items-center gap-[clamp(20px,4svh,36px)] px-6 pt-[4svh] text-center">
+          <main className="grid shrink-0 justify-items-center gap-[clamp(20px,4svh,36px)] px-6 pt-[max(44px,9svh)] text-center">
             <FourZeroFour />
             <div className="focus-in grid gap-3" style={order(2)}>
               <h1 className="font-display font-medium text-[clamp(28px,4vw,42px)] leading-none tracking-[-0.045em]">

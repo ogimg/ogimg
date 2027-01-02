@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/menu'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import { CoverStack } from './cover-stack'
 import { ProjectCard, ProjectRow } from './project-item'
 import { type Projects, type SortKey, useProjects } from './use-projects'
 
@@ -190,7 +191,7 @@ const NewCard = () => (
   <li className="min-w-0">
     <Link
       href={newProject}
-      className="pressable group relative grid aspect-[1200/760] place-items-center overflow-hidden rounded-[22px] shadow-panel outline-2 outline-transparent outline-offset-2 transition-[outline-color,transform] duration-150 hover:outline-ink/50"
+      className="pressable group relative grid aspect-40/21 [--sheet-y:48px] place-items-center overflow-hidden rounded-[20px] shadow-panel outline-2 outline-transparent outline-offset-0 transition-[outline-color,transform] duration-150 hover:outline-ink/50"
     >
       <DraftingSheet />
       <span className="relative grid size-13 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 ease-out group-hover:scale-108">
@@ -204,15 +205,16 @@ const NewCard = () => (
 const Empty = () => (
   <div className="focus-in relative grid min-h-[480px] flex-1 place-items-center overflow-hidden rounded-[30px] shadow-panel">
     <DraftingSheet />
-    <div className="relative m-5 grid max-w-sm justify-items-center gap-3 rounded-[34px] bg-panel p-8 text-center shadow-float">
+    <div className="group/stack relative m-5 grid max-w-sm justify-items-center rounded-[34px] bg-panel p-8 pt-11 text-center shadow-float">
+      <CoverStack className="mb-9" />
       <h2 className="font-display font-medium text-2xl tracking-[-0.035em]">
         Nothing saved yet
       </h2>
-      <p className="text-[15px] text-muted-foreground leading-relaxed">
+      <p className="mt-2.5 text-balance text-[15px] text-muted-foreground leading-relaxed">
         Paste a link, drop a picture or start from a template. Every design you
         make is kept here, in this browser.
       </p>
-      <Button variant="primary" size="lg" asChild className="mt-2">
+      <Button variant="primary" size="lg" asChild className="mt-6">
         <Link href={newProject}>
           <Plus /> New project
         </Link>

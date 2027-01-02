@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { DesignPreview } from '@/components/design-preview'
 import { createDesign, defaultBackdrop } from '@/lib/editor/create'
+import { boundsToBox, scaleLayer, unionBounds } from '@/lib/editor/geometry'
 import { parts, previewPart } from '@/lib/editor/parts'
 import type { Backdrop, Design } from '@/lib/editor/types'
 import { dressed } from '@/lib/editor/wallpapers'
@@ -10,7 +11,11 @@ import { playSound } from '@/lib/sound'
 import { DemoPicture } from './demo-picture'
 
 /** One of each kind, on a backdrop whose colors it takes on. */
-const shelf = [
+const shelf: {
+  id: string
+  backdrop: Partial<Backdrop>
+  left?: boolean
+}[] = [
   { id: 'code', backdrop: { wallpaper: 'peach-veil' } },
   {
     id: 'stats',
@@ -18,15 +23,29 @@ const shelf = [
   },
   {
     id: 'checklist',
-    backdrop: { wallpaper: 'citron-orbit' },
+    backdrop: { wallpaper: 'violet-fan' },
+    left: true,
   },
   { id: 'chart', backdrop: { wallpaper: 'afterglow' } },
-] satisfies { id: string; backdrop: Partial<Backdrop> }[]
+]
 
 const homeOf = (backdrop: Partial<Backdrop>) =>
   createDesign({
     backdrop: { ...defaultBackdrop, kind: 'wallpaper', ...backdrop },
   })
+
+/** Moves a part to the left margin, a little smaller and still halfway up. */
+function toLeft(design: Design): Design {
+  const box = boundsToBox(unionBounds(design.layers))
+  const edge = { x: box.x - box.width / 2, y: box.y }
+  return {
+    ...design,
+    layers: design.layers.map((layer) => {
+      const small = scaleLayer(layer, edge, 0.82)
+      return { ...small, x: small.x - edge.x + 48 }
+    }),
+  }
+}
 
 /** The editor's own components, built the way the editor builds them. */
 export function PartsDemo() {
@@ -35,9 +54,11 @@ export function PartsDemo() {
 
   useEffect(() => {
     let current = true
-    const built = shelf.flatMap(({ id, backdrop }) => {
+    const built = shelf.flatMap(({ id, backdrop, left }) => {
       const part = parts.find((item) => item.id === id)
-      return part ? previewPart(part, homeOf(backdrop), { height: 470 }) : []
+      if (!part) return []
+      const design = previewPart(part, homeOf(backdrop), { height: 470 })
+      return left ? design.then(toLeft) : design
     })
     Promise.all(built).then((next) => current && setDesigns(next))
     return () => {
@@ -52,6 +73,7 @@ export function PartsDemo() {
         design={design}
         label={`The ${design?.name ?? ''} component`}
         className="aspect-[480/470]"
+        keepLeft={shelf[index].left}
       />
       <div className="grid grid-cols-4 gap-2.5">
         {shelf.map(({ id }, at) => (

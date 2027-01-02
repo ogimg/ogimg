@@ -12,99 +12,101 @@ import {
   defaultBackdrop,
 } from '@/lib/editor/create'
 import { withFrame } from '@/lib/editor/frames'
+import type { GalleryId } from '@/lib/editor/gallery'
 import { samples } from '@/lib/editor/samples'
 import type { Layer } from '@/lib/editor/types'
 import { DemoPicture } from './demo-picture'
 
 type Note = 'point' | 'count' | 'hide'
 
+const pen = '#2440ff'
+
 const picture = (
   sample: { asset: string; ratio: number },
-  width: number,
-  y = 300,
+  place: { x: number; y: number; width: number; radius: number },
 ) =>
-  withFrame(
-    createImage({
-      ...sample,
-      id: 'picture',
-      x: 320,
-      y,
-      width,
-      radius: 20,
-      shadow: 40,
-    }),
-    { frame: 'glass', edge: 12 },
-  )
-
-const step = (value: number, x: number, y: number) =>
-  createStep({ id: `step-${value}`, value, x, y, width: 54, height: 54 })
-
-const secret = (id: string, y: number) =>
-  createRedact({
-    id,
-    x: 268,
-    y,
-    width: 316,
-    height: 38,
-    amount: 13,
-    radius: 8,
+  withFrame(createImage({ ...sample, ...place, id: 'picture', shadow: 46 }), {
+    frame: 'glass',
+    edge: 12,
   })
 
-/** Three screenshots of ogimg, each with the kind of note it needs. */
+const step = (value: number, x: number, y: number) =>
+  createStep({ id: `step-${value}`, value, x, y, width: 52, height: 52 })
+
+const secret = (id: string, y: number, width: number) =>
+  createRedact({
+    id,
+    x: 248 + width / 2,
+    y,
+    width,
+    height: 30,
+    amount: 11,
+    radius: 7,
+  })
+
+/** Three photographs of ogimg, each with the kind of note it needs. */
 const scenes: Record<
   Note,
-  { color: string; ink: string; label: string; layers: Layer[] }
+  { wallpaper: GalleryId; label: string; layers: Layer[] }
 > = {
   point: {
-    color: '#ffe3d6',
-    ink: '#f5411c',
-    label: 'A handwritten note with an arrow to a setting in the export menu',
+    wallpaper: 'peach-veil',
+    label: 'A handwritten note with an arrow to the size of the exported file',
     layers: [
-      picture(samples.uiExport, 500, 256),
+      picture(samples.uiExport, { x: 272, y: 268, width: 400, radius: 38 }),
+      createScribble({
+        id: 'ring',
+        scribble: 'circle',
+        x: 378,
+        y: 303,
+        width: 148,
+        height: 62,
+        strokeWidth: 5,
+        color: pen,
+      }),
       createScribble({
         id: 'arrow',
         scribble: 'bend',
-        x: 312,
-        y: 350,
-        width: 205,
-        height: 90,
-        strokeWidth: 7,
-        rotation: -90,
-        color: '#c8300f',
+        x: 502,
+        y: 384,
+        width: 150,
+        height: 62,
+        strokeWidth: 6,
+        rotation: 74,
+        flip: true,
+        color: pen,
       }),
       createText({
         id: 'note',
-        text: 'Pick 2× for sharp text',
+        text: 'Sharp on any screen',
         font: 'dai-viet',
         weight: 400,
         tracking: -0.04,
         size: 48,
         rotation: -4,
-        x: 62,
-        y: 484,
-        color: '#c8300f',
+        x: 92,
+        y: 486,
+        color: pen,
       }),
     ],
   },
   count: {
-    color: '#dfe4ff',
-    ink: '#2440ff',
+    wallpaper: 'ultra-step',
     label: 'Three numbers show the order: template, canvas, export',
     layers: [
-      picture(samples.editor, 584),
-      step(1, 84, 226),
-      step(2, 312, 226),
-      step(3, 540, 134),
+      picture(samples.editor, { x: 320, y: 300, width: 560, radius: 24 }),
+      step(1, 104, 336),
+      step(2, 310, 306),
+      step(3, 578, 86),
     ],
   },
   hide: {
-    color: '#dcefe2',
-    ink: '#0b8a4b',
+    wallpaper: 'marigold-mesh',
     label: 'Two private addresses are pixelated',
     layers: [
-      picture(samples.uiDetails, 500),
-      secret('page', 363),
-      secret('image', 468),
+      picture(samples.uiDetails, { x: 320, y: 300, width: 500, radius: 28 }),
+      secret('image', 341, 240),
+      secret('page', 389, 218),
     ],
   },
 }
@@ -112,7 +114,7 @@ const scenes: Record<
 /** What notes are for: point at it, put it in order, or keep it private. */
 export function AnnotateDemo() {
   const [note, setNote] = useState<Note>('point')
-  const { color, ink, label, layers } = scenes[note]
+  const { wallpaper, label, layers } = scenes[note]
   const design = useMemo(
     () =>
       createDesign({
@@ -120,18 +122,10 @@ export function AnnotateDemo() {
         name: 'Notes on a screenshot',
         width: 640,
         height: 600,
-        backdrop: {
-          ...defaultBackdrop,
-          kind: 'solid',
-          color,
-          pattern: 'dots',
-          patternColor: ink,
-          patternOpacity: 24,
-          patternSize: 24,
-        },
+        backdrop: { ...defaultBackdrop, kind: 'wallpaper', wallpaper },
         layers,
       }),
-    [note, color, ink, layers],
+    [note, wallpaper, layers],
   )
   return (
     <div className="flex flex-1 flex-col gap-2.5">

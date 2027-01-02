@@ -35,5 +35,7 @@ export const SOCIAL_LINKS = {
     url: 'https://github.com/megh-bari',
     website: 'https://megh.me',
     twitter: '@meghtrix',
+    x: 'https://x.com/meghtrix',
+    email: 'meghbari01@gmail.com',
   },
 } as const

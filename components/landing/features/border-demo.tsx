@@ -29,7 +29,7 @@ const paper = createDesign({
  * the cover are two pictures, so leaning does not paint either of them again.
  */
 export function BorderDemo() {
-  const [edge, setEdge] = useState(26)
+  const [edge, setEdge] = useState(12)
   const [solid, setSolid] = useState(38)
   const { ref, style, events } = useLean<HTMLDivElement>({ rest, reach })
   const cover = useMemo(() => {
@@ -80,7 +80,7 @@ export function BorderDemo() {
           value={edge}
           min={0}
           max={56}
-          reset={26}
+          reset={12}
           unit=" px"
           onChange={setEdge}
         />

@@ -18,7 +18,7 @@ const shown = [
   'blue-prism',
   'citron-orbit',
   'violet-prism',
-  'afterglow',
+  'reeded-poppies',
 ] as const
 type Sample = (typeof shown)[number]
 

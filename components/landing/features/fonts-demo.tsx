@@ -22,16 +22,16 @@ const looks: Record<Name, { paper: string; ink: string; size: number }> = {
 const pairOf = (name: Name) =>
   fontPairs.find((pair) => pair.name === name) ?? fontPairs[0]
 
-/** Puts the words on the bottom margin, however tall the font sets them. */
+/** Centers the words from top to bottom, however tall the font sets them. */
 function settle(design: Design): Design {
   const [title, body] = design.layers
-  const y = design.height - 72 - body.height / 2
-  const above = y - body.height / 2 - 30 - title.height / 2
+  const gap = 30
+  const top = (design.height - title.height - gap - body.height) / 2
   return {
     ...design,
     layers: [
-      { ...title, y: above },
-      { ...body, y },
+      { ...title, y: top + title.height / 2 },
+      { ...body, y: top + title.height + gap + body.height / 2 },
     ],
   }
 }
@@ -95,6 +95,7 @@ export function FontsDemo() {
           design={design}
           label={`A headline and text in ${label}`}
           className="aspect-[800/690]"
+          keepLeft
         />
         <span className="absolute top-4 left-4 rounded-full bg-black/80 px-3 py-1.5 text-white text-xs">
           {label}

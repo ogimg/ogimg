@@ -11,11 +11,14 @@ export const DemoPicture = ({
   design,
   label,
   className,
+  keepLeft,
   children,
 }: {
   design?: Design
   label: string
   className?: string
+  /** Crops only the right side, for words that start at the left. */
+  keepLeft?: boolean
   /** Lies on top of the picture. */
   children?: ReactNode
 }) => (
@@ -30,7 +33,10 @@ export const DemoPicture = ({
         design={design}
         width={960}
         label={label}
-        className="absolute inset-0 size-full object-cover"
+        className={cn(
+          'absolute inset-0 size-full object-cover',
+          keepLeft && 'object-left',
+        )}
       />
     )}
     {children}

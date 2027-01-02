@@ -10,40 +10,45 @@ export const own = {
     'Paste a link and get a preview made from your own site. Free and open source.',
 }
 
-const count = wallpaperIds.length + galleryIds.length
-export const newsTitle = `${count} wallpapers for your next link`
+/** A round number below the real one, so it stays true as more are added. */
+export const wallpaperCount = `${Math.floor((wallpaperIds.length + galleryIds.length) / 10) * 10}+`
+export const newsTitle = `${wallpaperCount} wallpapers for your next link`
 
-/** One of those wallpapers, with the count cut out of glass in front of it. */
+const line = {
+  weight: 600,
+  lineHeight: 1,
+  color: '#ffffff',
+} as const
+
+/** One of those wallpapers. Both lines are as wide, and stay in the open sky. */
 export const newsCover = createDesign({
   id: 'news-cover',
   name: 'Wallpapers',
-  backdrop: { ...defaultBackdrop, kind: 'wallpaper', wallpaper: 'afterglow' },
+  backdrop: {
+    ...defaultBackdrop,
+    kind: 'wallpaper',
+    wallpaper: 'reeded-poppies',
+  },
   layers: [
     createText({
+      ...line,
       id: 'count',
-      text: String(count),
-      x: 600,
-      y: 6,
-      size: 510,
+      text: wallpaperCount,
+      x: 58,
+      y: 28,
+      size: 240,
       font: 'host',
-      weight: 700,
-      align: 'center',
       tracking: -0.06,
-      lineHeight: 1,
-      color: '#ffffff',
-      glass: { edge: 60, bend: 92, frost: 12, tint: 30 },
     }),
     createText({
+      ...line,
       id: 'headline',
       text: 'wallpapers',
-      x: 600,
-      y: 474,
-      size: 92,
+      x: 64,
+      y: 243,
+      size: 93,
       weight: 560,
-      align: 'center',
       tracking: -0.055,
-      lineHeight: 1,
-      color: '#ffffff',
     }),
   ],
 })

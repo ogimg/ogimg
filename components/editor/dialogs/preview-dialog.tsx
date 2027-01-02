@@ -5,7 +5,7 @@ import { useTheme } from 'next-themes'
 import { type ReactNode, useRef, useState } from 'react'
 import { CodeBlock } from '@/components/code-block'
 import { CopyButton } from '@/components/copy-button'
-import { DesignPreview } from '@/components/design-preview'
+import { DesignGlow } from '@/components/design-glow'
 import { Segmented } from '@/components/fields'
 import { LinkCard, type LinkPlace } from '@/components/social/link-card'
 import { PlaceTabs } from '@/components/social/place-tabs'
@@ -254,27 +254,6 @@ const schemes: { value: Scheme; title: string; label: ReactNode }[] = [
   { value: 'dark', title: 'The app in dark mode', label: <Moon /> },
 ]
 
-/**
- * The light a cover throws on the table it lies on: the cover itself, large,
- * soft and pale. So whatever is made, what is behind it suits it.
- */
-const Glow = ({ design }: { design: Design }) => (
-  <span
-    aria-hidden
-    className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
-  >
-    <span className="absolute -inset-[22%] opacity-45 blur-[88px] saturate-150 dark:opacity-40">
-      {/* A few pixels are enough for something this soft. */}
-      <DesignPreview
-        fixed
-        design={design}
-        width={120}
-        className="h-full bg-transparent object-cover"
-      />
-    </span>
-  </span>
-)
-
 function PreviewBody() {
   const design = useEditor((state) => state.design)
   const { resolvedTheme } = useTheme()
@@ -305,7 +284,7 @@ function PreviewBody() {
   return (
     <div className="grid max-h-[calc(100dvh-24px)] overflow-y-auto lg:h-[min(720px,calc(100dvh-24px))] lg:grid-cols-[1fr_440px] lg:overflow-hidden">
       <div className="stage-well relative flex min-w-0 flex-col gap-4 rounded-t-[28px] p-4 lg:rounded-r-none lg:rounded-l-[28px] lg:p-5">
-        <Glow design={design} />
+        <DesignGlow design={design} />
         <div className="relative z-10 flex items-center justify-center gap-2 max-lg:pr-11">
           <PlaceTabs value={place} onChange={setPlace} />
           <Segmented

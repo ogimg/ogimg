@@ -131,7 +131,7 @@ export function Footer() {
           <p>
             Built by{' '}
             <a
-              href={SOCIAL_LINKS.author.website}
+              href={SOCIAL_LINKS.author.x}
               target="_blank"
               rel="noreferrer"
               className={underlined}
