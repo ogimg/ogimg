@@ -276,16 +276,15 @@ export function renderDesign(
   drawLight(ctx, backdrop, width, height)
 }
 
+/** The pictures a design is painted with. */
+export const assetsOf = ({ backdrop, layers }: Design) =>
+  [
+    backdropAsset(backdrop),
+    ...layers.map((layer) => (layer.type === 'image' ? layer.asset : '')),
+  ].filter(Boolean)
+
 /** Loads the fonts and images a design needs, then measures its text. */
 export async function prepareDesign(design: Design): Promise<Design> {
-  await Promise.all([
-    loadFonts(design),
-    loadAssets([
-      backdropAsset(design.backdrop),
-      ...design.layers.map((layer) =>
-        layer.type === 'image' ? layer.asset : '',
-      ),
-    ]),
-  ])
+  await Promise.all([loadFonts(design), loadAssets(assetsOf(design))])
   return fitDesign(design)
 }

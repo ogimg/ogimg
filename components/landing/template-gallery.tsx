@@ -25,6 +25,9 @@ const features = () =>
 /** Two rows on a wide screen. The rest arrives when it is asked for. */
 const few = 6
 
+/** Only cards near the top move. The rest of a long list is simply there. */
+const lively = few * 2
+
 /** Quick to leave, slow to settle, and it never bounces. */
 const glide = {
   type: 'spring',
@@ -48,11 +51,12 @@ function TemplateCard({
   ref?: Ref<HTMLLIElement>
 }) {
   const delay = Math.min(index, few) * 0.035
+  const moves = index < lively
   return (
     <m.li
       ref={ref}
-      layout="position"
-      initial={{ opacity: 0, scale: 0.94, y: 18, filter: 'blur(6px)' }}
+      layout={moves && 'position'}
+      initial={moves && { opacity: 0, scale: 0.94, y: 18, filter: 'blur(6px)' }}
       animate={{
         opacity: 1,
         scale: 1,
@@ -64,7 +68,7 @@ function TemplateCard({
         opacity: 0,
         scale: 0.94,
         filter: 'blur(4px)',
-        transition: { duration: 0.18, ease: 'easeOut' },
+        transition: { duration: moves ? 0.18 : 0, ease: 'easeOut' },
       }}
       transition={{ layout: { ...glide, delay } }}
     >
@@ -84,20 +88,35 @@ function TemplateCard({
   )
 }
 
-/** Follows the height of its content, so the page below moves with the cards. */
+/**
+ * Follows the height of its content, so the page below moves with the cards.
+ * A change taller than the window is made at once, since nobody can see it move.
+ */
 function Room({ children }: { children: ReactNode }) {
   const content = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState<number>()
+  const [{ height, far }, setSize] = useState<{
+    height?: number
+    far?: boolean
+  }>({})
   useEffect(() => {
     const element = content.current
     if (!element) return
-    const observer = new ResizeObserver(() => setHeight(element.offsetHeight))
+    const observer = new ResizeObserver(() => {
+      const next = element.offsetHeight
+      setSize(({ height: last = next }) => ({
+        height: next,
+        far: Math.abs(next - last) > window.innerHeight,
+      }))
+    })
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
   return (
     <div
-      className="transition-[height] duration-420 ease-spring motion-reduce:transition-none"
+      className={cn(
+        'transition-[height] duration-420 ease-spring motion-reduce:transition-none',
+        far && 'transition-none',
+      )}
       style={{ height }}
     >
       <div ref={content}>{children}</div>
@@ -113,6 +132,22 @@ export function TemplateGallery() {
   )
   const shown = all ? matching : matching.slice(0, few)
   const folds = matching.length > few
+  const toggle = useRef<HTMLButtonElement>(null)
+
+  function fold() {
+    playSound('toggle')
+    setAll(!all)
+    if (!all) return
+    // The list above is now much shorter, so the button is brought back.
+    setTimeout(
+      () =>
+        toggle.current?.scrollIntoView({
+          block: 'center',
+          behavior: 'instant',
+        }),
+      60,
+    )
+  }
 
   return (
     <LazyMotion features={features}>
@@ -150,10 +185,8 @@ export function TemplateGallery() {
                 variant="secondary"
                 size="lg"
                 aria-expanded={all}
-                onClick={() => {
-                  setAll(!all)
-                  playSound('toggle')
-                }}
+                ref={toggle}
+                onClick={fold}
                 className="rounded-full"
               >
                 {all ? 'Show fewer' : `View all ${matching.length} templates`}

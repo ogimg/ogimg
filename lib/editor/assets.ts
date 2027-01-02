@@ -11,12 +11,13 @@ type Asset = {
 }
 
 const assets = new Map<string, Asset>()
-const listeners = new Set<() => void>()
+type Listener = (id: string) => void
+const listeners = new Set<Listener>()
 let resolveBlob: (id: string) => Promise<Blob | undefined> = async () =>
   undefined
 
-const notify = () => {
-  for (const listener of listeners) listener()
+const notify = (id: string) => {
+  for (const listener of listeners) listener(id)
 }
 
 /** Lets storage supply uploads that are not in memory yet. */
@@ -24,20 +25,31 @@ export function setAssetResolver(resolver: typeof resolveBlob) {
   resolveBlob = resolver
 }
 
-export function subscribeAssets(listener: () => void) {
+/** Calls back with the id of every picture that arrives or is replaced. */
+export function subscribeAssets(listener: Listener) {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
   }
 }
 
-// `decode()` stalls in background tabs, so wait for the load event.
+// `decode()` stalls in background tabs, so the load event decides.
 const opened = (image: HTMLImageElement, source: string) =>
   new Promise((resolve, reject) => {
     image.onload = resolve
     image.onerror = reject
     image.src = source
   })
+
+/**
+ * Unpacks a picture away from the page. Left until it is first drawn, a large
+ * photo holds up scrolling. It never waits long, because of background tabs.
+ */
+const unpacked = (image: HTMLImageElement) =>
+  Promise.race([
+    image.decode().catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, 250)),
+  ])
 
 function load(id: string, blob?: Blob): Asset {
   const image = new Image()
@@ -53,11 +65,12 @@ function load(id: string, blob?: Blob): Asset {
         : (blob ?? (await resolveBlob(id)))
       if (!file && !id.startsWith('/')) throw new Error('Missing image data.')
       await opened(image, file ? URL.createObjectURL(file) : id)
+      await unpacked(image)
       asset.status = 'ready'
     } catch {
       asset.status = 'error'
     }
-    notify()
+    notify(id)
   })()
   assets.set(id, asset)
   return asset
@@ -93,5 +106,5 @@ export async function replaceAsset(id: string, blob: Blob) {
   const image = new Image()
   await opened(image, URL.createObjectURL(blob))
   assets.set(id, { image, status: 'ready', promise: Promise.resolve() })
-  notify()
+  notify(id)
 }

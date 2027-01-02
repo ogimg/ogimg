@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { subscribeAssets } from '@/lib/editor/assets'
 import type { Design } from '@/lib/editor/types'
-import { prepareDesign, renderDesign } from '@/lib/render'
+import { assetsOf, prepareDesign, renderDesign } from '@/lib/render'
 import { paintSoon } from '@/lib/render/queue'
 import { cn } from '@/lib/utils'
 
@@ -63,7 +63,8 @@ export function DesignPreview({
         setVisible(true)
         observer.disconnect()
       },
-      { rootMargin: '300px' },
+      // Early enough to be painted by the time it is scrolled to.
+      { rootMargin: '600px' },
     )
     observer.observe(canvas.current)
     return () => observer.disconnect()
@@ -94,7 +95,9 @@ export function DesignPreview({
       if (fresh.current) cancel = paintSoon(draw)
       else draw()
     })
-    const stop = subscribeAssets(draw)
+    // Other pictures load all the time. Only its own are a reason to repaint.
+    const own = assetsOf(design)
+    const stop = subscribeAssets((id) => own.includes(id) && draw())
     let timer = 0
     const sizes = new ResizeObserver(() => {
       if (fixed || fresh.current) return

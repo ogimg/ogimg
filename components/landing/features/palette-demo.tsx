@@ -17,7 +17,13 @@ export function PaletteDemo() {
   const [photo, setPhoto] = useState(photos[0])
   const [picked, setPicked] = useState(0)
   const [loaded, setLoaded] = useState(0)
-  useEffect(() => subscribeAssets(() => setLoaded((count) => count + 1)), [])
+  useEffect(
+    () =>
+      subscribeAssets((id) => {
+        if (id === galleryPath(photo)) setLoaded((count) => count + 1)
+      }),
+    [photo],
+  )
   // biome-ignore lint/correctness/useExhaustiveDependencies: `loaded` reruns this once the picture has decoded.
   const palette = useMemo(() => {
     if (typeof window === 'undefined') return []
