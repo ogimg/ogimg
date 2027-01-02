@@ -18,6 +18,7 @@ components/
   landing/            Homepage sections, with live demos in features/
   about/              The letter and the ways to help on the about page
   brand-guide/        The parts of the brand page
+  changelog/          The stories of the changelog and their pictures
   legal/              The frame of the privacy and terms pages
   site/               What the pages beside the landing page share
   showcase/           The cards that people made, and one of them large
@@ -92,6 +93,10 @@ Presets are plain data in `lib/editor/presets.ts`. A new style needs an entry in
 ## Add a wallpaper
 
 A wallpaper is one `paint` function in `lib/render/wallpaper-shader.ts`. It gets the colors as a ramp, a seed, a scale and the strength of the light, and shares the gradient engine. Add its id to `LitId`, and its name and colorways to `lib/editor/wallpapers.ts`. The handmade ones are drawn on a canvas in `lib/render/craft`, with their colors in `lib/editor/crafts.ts`.
+
+## Add to the changelog
+
+When people can see or use something new, add a story to the newest month in `constants/changelog.ts`, in their words and not in ours. A story needs a picture, which is a small component in `components/changelog/pictures.tsx`. Smaller things need no picture: give them an icon, a name and one line under `notes`.
 
 ## Add a card to the showcase
 

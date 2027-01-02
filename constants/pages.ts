@@ -40,6 +40,11 @@ export const productLinks: SiteLink[] = [
     href: '/#faq',
     about: 'Sizes, storage, licensing and how to add the image to a site.',
   },
+  {
+    label: 'Changelog',
+    href: '/changelog',
+    about: 'What is new, month by month, in plain words.',
+  },
 ]
 
 export const projectLinks: SiteLink[] = [
@@ -146,6 +151,7 @@ export const pagePaths = [
   '/editor',
   '/about',
   '/showcase',
+  '/changelog',
   '/sponsors',
   '/brand',
   '/credits',

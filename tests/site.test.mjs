@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { crc32 } from 'node:zlib'
 import { keyboardRows, legendOf } from '../components/keyboard/layout.ts'
 import { badgeTones, neutrals } from '../constants/brand.ts'
+import { changelog } from '../constants/changelog.ts'
 import { UPI_ID } from '../constants/constant.ts'
 import { showcase } from '../constants/showcase.ts'
 import { linkChecks } from '../lib/editor/link-meta.ts'
@@ -148,6 +149,19 @@ test('the signature stays inside its picture', () => {
     for (const [, x, y] of path.matchAll(/([-\d.]+) ([-\d.]+)/g)) {
       assert.ok(+x >= left && +x <= left + width, `x ${x}`)
       assert.ok(+y >= top && +y <= top + height, `y ${y}`)
+    }
+  }
+})
+
+test('every month of the changelog has its own address and ends in full rows', () => {
+  assert.equal(new Set(changelog.map(({ id }) => id)).size, changelog.length)
+  for (const { id, name, stories, notes } of changelog) {
+    assert.equal(id, name.toLowerCase().replace(' ', '-'))
+    assert.equal(stories.filter(({ wide }) => !wide).length % 2, 0, name)
+    for (const group of notes) {
+      const titles = group.items.map(({ title }) => title)
+      assert.equal(new Set(titles).size, titles.length, group.name)
+      assert.equal(titles.length % 2, 0, `${name}, ${group.name}`)
     }
   }
 })
